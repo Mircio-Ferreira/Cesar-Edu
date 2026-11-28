@@ -146,3 +146,9 @@ logs/
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+# --- Documentos locais de planejamento da equipe ---
+/Funcionalidades-Grupo02.md
+/funcionalidades_gabriel.md
+/implementação.md
+/trabalho_em_grupo.md

@@ -1,0 +1,67 @@
+Table CUR_CURSO {
+  CUR_ID bigint [pk, increment]
+  CUR_TITULO varchar(150) [not null]
+  CUR_DESCRICAO varchar(1000) [not null]
+  CUR_SITUACAO varchar(20) [not null]
+  CUR_PROFESSOR varchar(100) [not null]
+}
+
+Table MOD_MODULO {
+  MOD_ID bigint [pk, increment]
+  CUR_ID bigint [not null, ref: > CUR_CURSO.CUR_ID]
+  MOD_TITULO varchar(150) [not null]
+  MOD_DESCRICAO varchar(1000) [not null]
+  MOD_POSICAO int [not null]
+
+  indexes { (CUR_ID, MOD_POSICAO) [unique] }
+}
+
+Table AUL_AULA {
+  AUL_ID bigint [pk, increment]
+  MOD_ID bigint [not null, ref: > MOD_MODULO.MOD_ID]
+  AUL_TITULO varchar(150) [not null]
+  AUL_DESCRICAO varchar(1000) [not null]
+  AUL_DURACAO_MINUTOS int [not null]
+  AUL_CONTEUDO varchar(2048) [not null]
+  AUL_POSICAO int [not null]
+  AUL_SITUACAO varchar(20) [not null]
+
+  indexes { (MOD_ID, AUL_POSICAO) [unique] }
+}
+
+Table MAT_MATERIAL {
+  MAT_ID bigint [pk, increment]
+  AUL_ID bigint [not null, ref: > AUL_AULA.AUL_ID]
+  MAT_TITULO varchar(150) [not null]
+  MAT_DESCRICAO varchar(1000) [not null]
+  MAT_TIPO varchar(30) [not null]
+  MAT_REFERENCIA varchar(2048) [not null]
+}
+
+Table ARM_ARQUIVO_MATERIAL {
+  ARM_ID varchar(36) [pk]
+  ARM_NOME varchar(255) [not null]
+  ARM_TIPO_MIDIA varchar(100) [not null]
+  ARM_CONTEUDO blob [not null]
+}
+
+// Contratos de integração com as funcionalidades de aprendizagem.
+Table MTC_MATRICULA_CURSO {
+  MTC_ID bigint [pk, increment]
+  CUR_ID bigint [not null, ref: > CUR_CURSO.CUR_ID]
+  MTC_SERVIDOR varchar(100) [not null]
+  MTC_SITUACAO varchar(20) [not null]
+}
+
+Table PRA_PROGRESSO_AULA {
+  PRA_ID bigint [pk, increment]
+  MTC_ID bigint [not null, ref: > MTC_MATRICULA_CURSO.MTC_ID]
+  AUL_ID bigint [not null, ref: > AUL_AULA.AUL_ID]
+  PRA_CONCLUIDA boolean [not null]
+}
+
+Table CER_CERTIFICADO {
+  CER_ID bigint [pk, increment]
+  MTC_ID bigint [not null, ref: > MTC_MATRICULA_CURSO.MTC_ID]
+  CER_DATA_EMISSAO date [not null]
+}

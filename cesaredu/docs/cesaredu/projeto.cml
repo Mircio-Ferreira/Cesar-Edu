@@ -8,5 +8,323 @@ ContextMap {
 
 BoundedContext cesaredu implements cesaredu {
 	Module cesaredu {
+		// Responsável: Eric Gonçalves Albuquerque — gerenciamento de contas e perfis.
+		Aggregate Usuario {
+			Entity Usuario {
+				aggregateRoot
+				-UsuarioIdentificador identificador key
+				String nome
+				String cpf
+				String emailContato
+				String perfil
+				boolean ativo
+			}
+			ValueObject UsuarioIdentificador { String valor }
+		}
+
+		// Responsável: Eric Gonçalves Albuquerque — gerenciamento das trilhas.
+		Aggregate TrilhaDeAprendizagem {
+			Entity TrilhaDeAprendizagem {
+				aggregateRoot
+				-TrilhaDeAprendizagemIdentificador identificador key
+				String nome
+				-UsuarioIdentificador gestor
+			}
+			ValueObject TrilhaDeAprendizagemIdentificador { String valor }
+		}
+
+		// Responsável: Eric Gonçalves Albuquerque — associação de professores às trilhas.
+		Aggregate Professor {
+			Entity Professor {
+				aggregateRoot
+				-ProfessorIdentificador identificador key
+				-UsuarioIdentificador usuario
+				-TrilhaDeAprendizagemIdentificador trilha
+			}
+			ValueObject ProfessorIdentificador { String valor }
+		}
+
+		// Responsabilidade compartilhada: Amanda Luz Chaves solicita o acesso;
+		// Eric Gonçalves Albuquerque analisa e aprova ou rejeita a solicitação.
+		Aggregate SolicitacaoAcessoTrilha {
+			Entity SolicitacaoAcessoTrilha {
+				aggregateRoot
+				-SolicitacaoAcessoTrilhaIdentificador identificador key
+				-UsuarioIdentificador servidor
+				-TrilhaDeAprendizagemIdentificador trilha
+				String justificativa
+				String situacao
+				String parecer nullable
+			}
+			ValueObject SolicitacaoAcessoTrilhaIdentificador { String valor }
+		}
+
+		// Responsável: Eric Gonçalves Albuquerque — concessão efetiva de acesso à trilha.
+		Aggregate MatriculaTrilha {
+			Entity MatriculaTrilha {
+				aggregateRoot
+				-MatriculaTrilhaIdentificador identificador key
+				-UsuarioIdentificador servidor
+				-TrilhaDeAprendizagemIdentificador trilha
+				String situacao
+			}
+			ValueObject MatriculaTrilhaIdentificador { String valor }
+		}
+
+		// Responsável: Gabriel Aniceto de Sousa Alencar Barros — CRUD de cursos.
+		Aggregate Curso {
+			Entity Curso {
+				aggregateRoot
+				-CursoIdentificador identificador key
+				String titulo
+				String descricao
+				String situacao
+				-ProfessorIdentificador professorResponsavel
+
+				Repository CursoRepository {
+					@Curso incluir(@Curso agregado);
+					boolean existePorIdentificador(@CursoIdentificador identificador);
+					@Curso buscarPorIdentificador(@CursoIdentificador identificador);
+					void alterar(@Curso agregado);
+					void excluir(@CursoIdentificador identificador);
+					boolean possuiHistorico(@CursoIdentificador identificador);
+				}
+			}
+			ValueObject CursoIdentificador { String valor }
+			Service CursoServico {
+				@Curso incluir(@Curso agregado);
+				@Curso buscar(@CursoIdentificador identificador);
+				void alterar(@Curso agregado);
+				void remover(@CursoIdentificador identificador);
+			}
+		}
+
+		// Responsável: Gabriel Aniceto de Sousa Alencar Barros — CRUD de módulos.
+		Aggregate Modulo {
+			Entity Modulo {
+				aggregateRoot
+				-ModuloIdentificador identificador key
+				-CursoIdentificador curso
+				String titulo
+				String descricao
+				int posicao
+
+				Repository ModuloRepository {
+					@Modulo incluir(@Modulo agregado);
+					boolean existePorIdentificador(@ModuloIdentificador identificador);
+					@Modulo buscarPorIdentificador(@ModuloIdentificador identificador);
+					void alterar(@Modulo agregado);
+					void excluir(@ModuloIdentificador identificador);
+					boolean existeAula(@ModuloIdentificador identificador);
+					boolean existePosicao(@CursoIdentificador curso, int posicao);
+				}
+			}
+			ValueObject ModuloIdentificador { String valor }
+			Service ModuloServico {
+				@Modulo incluir(@Modulo agregado);
+				@Modulo buscar(@ModuloIdentificador identificador);
+				void alterar(@Modulo agregado);
+				void excluir(@ModuloIdentificador identificador);
+			}
+		}
+
+		// Responsável: Gabriel Aniceto de Sousa Alencar Barros — CRUD de aulas.
+		Aggregate Aula {
+			Entity Aula {
+				aggregateRoot
+				-AulaIdentificador identificador key
+				-ModuloIdentificador modulo
+				String titulo
+				String descricao
+				int duracaoMinutos
+				String conteudo
+				int posicao
+				String situacao
+
+				Repository AulaRepository {
+					@Aula incluir(@Aula agregado);
+					boolean existePorIdentificador(@AulaIdentificador identificador);
+					@Aula buscarPorIdentificador(@AulaIdentificador identificador);
+					void alterar(@Aula agregado);
+					void excluir(@AulaIdentificador identificador);
+					boolean possuiProgresso(@AulaIdentificador identificador);
+					boolean existePosicao(@ModuloIdentificador modulo, int posicao);
+				}
+			}
+			ValueObject AulaIdentificador { String valor }
+			Service AulaServico {
+				@Aula incluir(@Aula agregado);
+				@Aula buscar(@AulaIdentificador identificador);
+				void alterar(@Aula agregado);
+				void remover(@AulaIdentificador identificador);
+			}
+		}
+
+		// Responsável: Gabriel Aniceto de Sousa Alencar Barros — CRUD de materiais.
+		Aggregate Material {
+			Entity Material {
+				aggregateRoot
+				-MaterialIdentificador identificador key
+				-AulaIdentificador aula
+				String titulo
+				String descricao
+				String tipo
+				String referencia
+
+				Repository MaterialRepository {
+					@Material incluir(@Material agregado);
+					boolean existePorIdentificador(@MaterialIdentificador identificador);
+					@Material buscarPorIdentificador(@MaterialIdentificador identificador);
+					void alterar(@Material agregado);
+					void excluir(@MaterialIdentificador identificador);
+				}
+			}
+			ValueObject MaterialIdentificador { String valor }
+			Service MaterialServico {
+				@Material incluir(@Material agregado);
+				@Material buscar(@MaterialIdentificador identificador);
+				void alterar(@Material agregado);
+				void excluir(@MaterialIdentificador identificador);
+			}
+		}
+
+		// Responsável: Amanda Luz Chaves — vínculo do servidor usado no acompanhamento do curso.
+		Aggregate MatriculaCurso {
+			Entity MatriculaCurso {
+				aggregateRoot
+				-MatriculaCursoIdentificador identificador key
+				-UsuarioIdentificador servidor
+				-CursoIdentificador curso
+				String situacao
+				int percentualConclusao
+			}
+			ValueObject MatriculaCursoIdentificador { String valor }
+		}
+
+		// Responsável: Amanda Luz Chaves — registro de progresso e conclusão das aulas.
+		Aggregate ProgressoAula {
+			Entity ProgressoAula {
+				aggregateRoot
+				-ProgressoAulaIdentificador identificador key
+				-MatriculaCursoIdentificador matricula
+				-AulaIdentificador aula
+				boolean concluida
+			}
+			ValueObject ProgressoAulaIdentificador { String valor }
+		}
+
+		// Responsável: Amanda Luz Chaves — histórico de atividade de estudo.
+		Aggregate LogEstudo {
+			Entity LogEstudo {
+				aggregateRoot
+				-LogEstudoIdentificador identificador key
+				-UsuarioIdentificador servidor
+				Date data
+			}
+			ValueObject LogEstudoIdentificador { String valor }
+		}
+
+		// Responsável: Amanda Luz Chaves — avaliação dos cursos concluídos.
+		Aggregate AvaliacaoCurso {
+			Entity AvaliacaoCurso {
+				aggregateRoot
+				-AvaliacaoCursoIdentificador identificador key
+				-MatriculaCursoIdentificador matricula
+				int nota
+				String comentario
+			}
+			ValueObject AvaliacaoCursoIdentificador { String valor }
+		}
+
+		// Responsável: Mircio Ferreira dos Santos Neto — criação e gestão de provas.
+		Aggregate Prova {
+			Entity Prova {
+				aggregateRoot
+				-ProvaIdentificador identificador key
+				-CursoIdentificador curso
+				int notaCorte
+				List<Questao> questoes
+			}
+			ValueObject ProvaIdentificador { String valor }
+			ValueObject Questao { String enunciado }
+		}
+
+		// Responsável: Mircio Ferreira dos Santos Neto — execução e resultado das tentativas.
+		Aggregate TentativaProva {
+			Entity TentativaProva {
+				aggregateRoot
+				-TentativaProvaIdentificador identificador key
+				-ProvaIdentificador prova
+				-MatriculaCursoIdentificador matricula
+				int numero
+				int nota
+				int notaCorteAplicada
+			}
+			ValueObject TentativaProvaIdentificador { String valor }
+		}
+
+		// Responsável: Mircio Ferreira dos Santos Neto — comentários e respostas em aulas.
+		Aggregate Comentario {
+			Entity Comentario {
+				aggregateRoot
+				-ComentarioIdentificador identificador key
+				-AulaIdentificador aula
+				-UsuarioIdentificador autor
+				-ComentarioIdentificador comentarioPai nullable
+				String conteudo
+				boolean editado
+			}
+			ValueObject ComentarioIdentificador { String valor }
+		}
+
+		// Responsável: Mircio Ferreira dos Santos Neto — publicação e edição de avisos.
+		Aggregate Aviso {
+			Entity Aviso {
+				aggregateRoot
+				-AvisoIdentificador identificador key
+				-TrilhaDeAprendizagemIdentificador trilha
+				-UsuarioIdentificador gestor
+				String conteudo
+				boolean editado
+			}
+			ValueObject AvisoIdentificador { String valor }
+		}
+
+		// Responsável: Amanda Luz Chaves — certificado decorrente da conclusão do curso.
+		Aggregate Certificado {
+			Entity Certificado {
+				aggregateRoot
+				-CertificadoIdentificador identificador key
+				-MatriculaCursoIdentificador matricula
+				Date dataEmissao
+			}
+			ValueObject CertificadoIdentificador { String valor }
+		}
+
+		// Responsável: Eric Gonçalves Albuquerque — configuração e filtros do dashboard.
+		Aggregate DashboardConfiguracao {
+			Entity DashboardConfiguracao {
+				aggregateRoot
+				-DashboardConfiguracaoIdentificador identificador key
+				-UsuarioIdentificador gestor
+				String filtros
+				String layout
+			}
+			ValueObject DashboardConfiguracaoIdentificador { String valor }
+		}
+
+		// Responsável: Eric Gonçalves Albuquerque — auditoria e desempenho do dashboard.
+		// funcionalidades especificadas no documento Funcionalidades-Grupo02.md.
+		Aggregate DashboardLogConsulta {
+			Entity DashboardLogConsulta {
+				aggregateRoot
+				-DashboardLogConsultaIdentificador identificador key
+				-UsuarioIdentificador gestor
+				String parametros
+				DateTime instante
+				long tempoRespostaMilissegundos
+			}
+			ValueObject DashboardLogConsultaIdentificador { String valor }
+		}
 	}
 }
