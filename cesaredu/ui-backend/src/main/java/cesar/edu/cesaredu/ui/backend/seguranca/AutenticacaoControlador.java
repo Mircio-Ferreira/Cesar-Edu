@@ -16,6 +16,6 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 
 	@Override
 	protected AutenticacaoRecurso recurso() {
-		return new AutenticacaoRecurso(segurancaServico.getUsuario());
+		return new AutenticacaoRecurso(segurancaServico.getUsuario(), segurancaServico.getAutorizacoes());
 	}
 }

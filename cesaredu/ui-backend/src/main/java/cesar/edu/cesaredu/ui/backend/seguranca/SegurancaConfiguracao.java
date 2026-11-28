@@ -25,10 +25,14 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 	UserDetailsService usuarios(PasswordEncoder codificadorSenha) {
 		var administrador = User.withUsername("a").password(codificadorSenha.encode("a"))
 				.authorities(Autorizacao.ADMINISTRADOR.name()).build();
+		var professor = User.withUsername("professor").password(codificadorSenha.encode("professor"))
+				.authorities(Autorizacao.PROFESSOR.name()).build();
+		var servidor = User.withUsername("servidor").password(codificadorSenha.encode("servidor"))
+				.authorities(Autorizacao.SERVIDOR.name()).build();
 
 		var usuario = User.withUsername("u").password(codificadorSenha.encode("u"))
 				.authorities(Autorizacao.USUARIO.name()).build();
 
-		return new InMemoryUserDetailsManager(administrador, usuario);
+		return new InMemoryUserDetailsManager(administrador, professor, servidor, usuario);
 	}
 }
