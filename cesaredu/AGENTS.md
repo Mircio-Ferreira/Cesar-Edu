@@ -51,12 +51,12 @@ Um conceito que pertence a um subdomínio fica no módulo dele, mesmo que outros
 ## Documentação e modelos
 Para cada subdomínio **S**:
 
-- docs/**S**/funcionalidades/*.md (especificações de funcionalidades de **S** no formato Markdown)
+- docs/**S**/<integrante>/funcionalidades.md (especificações de funcionalidades de **S** no formato Markdown, uma pasta por integrante: amanda, eric, gabriel e mircio; o resumo geral fica em docs/**S**/funcionalidades-gerais.md)
 - dominio-**S**/src/test/resources/features/*.feature (especificações de testes de **S** na linguagem Gherkin)
-- docs/**S**/projeto.cml (modelo de projeto de software de **S** na linguagem do Context Mapper)
+- docs/**S**/context-map.cml (modelo de projeto de software de **S** na linguagem do Context Mapper)
 - docs/**S**/projeto.dbml (modelo de projeto de banco de dados relacional de **S** na linguagem DBML)
 
-Os arquivos [compartilhado/projeto.cml](docs/compartilhado/projeto.cml) e [projeto.cml](docs/projeto.cml) complementam o modelo de projeto de software. Já o arquivo [projeto.dbml](docs/projeto.dbml) complementa o modelo do projeto de banco de dados.
+Os arquivos [compartilhado/context-map.cml](docs/compartilhado/context-map.cml) e [context-map.cml](docs/context-map.cml) complementam o modelo de projeto de software. Já o arquivo [projeto.dbml](docs/projeto.dbml) complementa o modelo do projeto de banco de dados.
 
 ## Idioma
 Todos os artefatos do projeto (documentação, modelos, código, comentários, etc.) devem ser escritos em português do Brasil, sempre que possível.

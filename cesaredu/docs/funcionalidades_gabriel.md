@@ -26,7 +26,7 @@ Este documento preserva as quatro funcionalidades, as 16 regras de negócio e su
 
 #### RN 3 — Atualização de curso
 
-- **Descrição:** Apenas o professor responsável ou administrador poderá editar informações, status e demais dados do curso.
+- **Descrição:** Apenas o professor responsável poderá editar informações, status e demais dados do curso.
 - **Consultas:** Buscar curso; verificar professor responsável; atualizar registro.
 - **Complexidade:** Fácil
 

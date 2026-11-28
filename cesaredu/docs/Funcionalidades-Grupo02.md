@@ -2,7 +2,7 @@
 
 **Instituição:** C.E.S.A.R School — Ciência da Computação (Turma A)
 **Disciplina:** Projetos 5 / Engenharia de Requisitos de Software
-**Equipe (Grupo 02):** Amanda Luz Chaves, Eric Gonçalves Albuquerque, Gabriel Aniceto de Sousa Alencar Barros, Mariana Medeiros de Barros Correia, Mircio Ferreira dos Santos Neto, Wiliam de Souza
+**Equipe (Grupo 02):** Amanda Luz Chaves, Eric Gonçalves Albuquerque, Gabriel Aniceto de Sousa Alencar Barros, Mircio Ferreira dos Santos Neto
 
 ## Índice geral
 
@@ -21,8 +21,6 @@
 | MIRCIO-F1 | Gestão de provas de avaliação do curso | Mircio | Professor | Média |
 | MIRCIO-F2 | Gestão de comentários, dúvidas e respostas na aula | Mircio | Aluno / Professor | Fácil |
 | MIRCIO-F3 | Gestão de avisos e notificações do gestor para alunos da trilha | Mircio | Gestor | Fácil |
-
-> Mariana e Wiliam não tiveram documento de funcionalidades entre os arquivos fornecidos.
 
 ---
 
@@ -186,7 +184,7 @@
   O professor consulta os próprios cursos; o servidor visualiza os cursos publicados aos quais tem permissão, com informações principais e estrutura.
   *Consultas:* curso por ID; cursos por professor; cursos publicados; permissão do servidor.
 - **RN 3 — Atualização de curso** *(Fácil)*
-  Somente o professor responsável ou administrador edita informações, status e demais dados.
+  Somente o professor responsável edita informações, status e demais dados.
   *Consultas:* buscar curso; verificar professor responsável; atualizar registro.
 - **RN 4 — Exclusão ou arquivamento de curso** *(Fácil)*
   Curso sem histórico pode ser excluído; com matrículas, progresso ou certificados deve ser arquivado.

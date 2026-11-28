@@ -1,4 +1,4 @@
-import "../compartilhado/projeto.cml"
+import "../compartilhado/context-map.cml"
 
 ContextMap {
 	contains cesaredu, compartilhado

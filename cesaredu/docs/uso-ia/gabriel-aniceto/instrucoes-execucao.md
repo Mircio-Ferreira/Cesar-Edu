@@ -45,6 +45,6 @@ mvn -pl ui-backend -am test
 npm test
 npm run build
 
-# Em cada pasta que contém projeto.cml
-cm validate -i projeto.cml
+# Em cada pasta que contém context-map.cml
+cm validate -i context-map.cml
 ```

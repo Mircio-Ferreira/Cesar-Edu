@@ -1,4 +1,4 @@
-# docs/compartilhado/projeto.cml
+# docs/compartilhado/context-map.cml
 ```
 Domain dominio {
     Subdomain subdominioA {
@@ -25,9 +25,9 @@ BoundedContext compartilhado {
 }
 ```
 
-# docs/subdominioA/projeto.cml
+# docs/subdominioA/context-map.cml
 ```
-import "../compartilhado/projeto.cml"
+import "../compartilhado/context-map.cml"
 
 ContextMap {
 	contains subdominioA, compartilhado
@@ -73,10 +73,10 @@ BoundedContext subdominioA implements subdominioA {
 }
 ```
 
-# docs/subdominioB/projeto.cml
+# docs/subdominioB/context-map.cml
 ```
-import "../compartilhado/projeto.cml"
-import "../subdominioA/projeto.cml"
+import "../compartilhado/context-map.cml"
+import "../subdominioA/context-map.cml"
 
 ContextMap {
 	contains subdominioB, subdominioA, compartilhado
@@ -122,9 +122,9 @@ BoundedContext subdominioB implements subdominioB {
 }
 ```
 
-# docs/subdominioC/projeto.cml
+# docs/subdominioC/context-map.cml
 ```
-import "../compartilhado/projeto.cml"
+import "../compartilhado/context-map.cml"
 
 ContextMap {
 	contains subdominioC, compartilhado
@@ -138,10 +138,10 @@ BoundedContext subdominioC implements subdominioC {
 }
 ```
 
-# docs/projeto.cml
+# docs/context-map.cml
 ```
-import "compartilhado/projeto.cml"
-import "subdominioA/projeto.cml"
-import "subdominioB/projeto.cml"
-import "subdominioC/projeto.cml"
+import "compartilhado/context-map.cml"
+import "subdominioA/context-map.cml"
+import "subdominioB/context-map.cml"
+import "subdominioC/context-map.cml"
 ```
