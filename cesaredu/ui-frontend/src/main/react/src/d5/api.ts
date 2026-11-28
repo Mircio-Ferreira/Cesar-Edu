@@ -70,11 +70,15 @@ function lerCookie(nome: string): string | null {
 async function enviar<T>(caminho: string, opcoes: OpcoesApi): Promise<T> {
   const ehBackend = caminho.startsWith(PREFIXO_BACKEND);
   const headers: Record<string, string> = { Accept: 'application/json', ...opcoes.headers };
-  let body: string | undefined;
+  let body: BodyInit | undefined;
 
   if (opcoes.corpo !== undefined) {
-    headers['Content-Type'] = 'application/json';
-    body = JSON.stringify(opcoes.corpo);
+    if (opcoes.corpo instanceof FormData) {
+      body = opcoes.corpo;
+    } else {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(opcoes.corpo);
+    }
   }
 
   const tokenCsrf = ehBackend ? lerCookie(NOME_COOKIE_CSRF) : null;

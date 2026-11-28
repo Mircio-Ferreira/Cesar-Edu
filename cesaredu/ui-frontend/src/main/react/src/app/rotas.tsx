@@ -26,6 +26,10 @@ export const rotas = [
             path: 'inicio',
             lazy: async () => ({ Component: (await import('./inicio/Inicio')).Inicio }),
           },
+          {
+            path: 'conteudo',
+            lazy: async () => ({ Component: (await import('./conteudo/Conteudo')).Conteudo }),
+          },
         ],
       },
     ],

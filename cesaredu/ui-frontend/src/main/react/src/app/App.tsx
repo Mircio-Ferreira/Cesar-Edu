@@ -23,7 +23,11 @@ export function App() {
             {autenticado && (
               <div className="navbar-collapse show">
                 <ul className="navbar-nav">
-                  {/* Um item de menu por agregado, protegido por autorizacoesDe('agregado')?.buscar */}
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/conteudo">
+                      Cursos e conteúdos
+                    </Link>
+                  </li>
                 </ul>
                 <ul className="navbar-nav ms-auto">
                   <li className="nav-item">
