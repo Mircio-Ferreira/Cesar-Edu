@@ -54,9 +54,10 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Executar `mvn test -pl infraestrutura -am`: suíte aprovada, incluindo 4 testes da ERIC-F3 e 88 cenários de domínio.
 
 ### 8 — Desenvolver backend
-- [ ] Implementar consulta de fila, serviço de aplicação, endpoints REST e Swagger.
-- [ ] Testar com MockMvc e `springSecurity()`, inclusive isolamento entre gestores.
-- [ ] Executar `mvn test -pl ui-backend -am`.
+- [x] Implementar projeção e serviço de aplicação, endpoints REST para solicitar, consultar fila, aprovar e rejeitar, documentação Swagger e autorização no recurso de autenticação.
+- [x] Testar com MockMvc e `springSecurity()`: solicitação e duplicidade, fila isolada por gestor, aprovação com matrícula ativa, parecer mínimo, autenticação e OpenAPI.
+- [x] Executar `mvn test -pl ui-backend`: 14 testes passaram, incluindo os 5 testes da ERIC-F3.
+- [ ] Reexecutar `mvn test -pl ui-backend -am` após resolver 37 `UndefinedStepException` em `CucumberTests` no módulo de domínio, antes de considerar a suíte de todo o reactor verde.
 
 ### 9 — Desenvolver frontend
 - [ ] Implementar rota e interface de homologação, estados, justificativa e navegação da fila.
