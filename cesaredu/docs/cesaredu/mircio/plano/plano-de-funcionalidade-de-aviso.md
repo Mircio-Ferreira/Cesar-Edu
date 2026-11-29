@@ -58,8 +58,12 @@ Um commit por etapa, na branch `funcionalidade_avisos_mircio`. O `push` só depo
 - [x] **Etapa 5 — Testes:** `AvisoStepDefinitions` com Cucumber e Mockito (repositórios em memória e relógio controlado). Todos os `.feature` do módulo rodados: 199 cenários, todos passando (167 dos outros e 32 dos avisos). Teste de sanidade: liberar a leitura do feed para todos e inverter a ordem do feed fez 5 cenários falharem.
 - [x] **Etapa 6 — Banco:** `AVI_AVISO` no `projeto.dbml` (`TDA_ID`, `USU_ID` do gestor, `AVI_CONTEUDO` com 2000, `AVI_INSTANTE` e `AVI_ATUALIZADO_EM` opcional, com índice em `TDA_ID` e `AVI_INSTANTE`). Conferido com `dbml2sql` 10.1.1: 23 tabelas, com as chaves estrangeiras e o índice esperados, e prefixos sem repetição.
 - [x] **Etapa 7 — Infraestrutura:** `AvisoJpa` (trilha e gestor com `@ManyToOne(fetch = LAZY)`), `AvisoJpaRepositorio` (com `listarPorTrilha`, do mais recente ao mais antigo) e `AvisoRepositorio` (identificador que não é número é tratado como inexistente). `AvisoRepositorioTest` com `@DataJpaTest`, 7 testes. Com o repositório presente, o `ui-backend` voltou a montar: 115 testes de infraestrutura e 60 do `ui-backend` passam.
-- [ ] **Etapa 8 — Backend:** projeção, consulta, serviço de aplicação, repositório de consulta restrito pela RN3, `AvisoControlador` com Swagger e o atributo `aviso` no `AutenticacaoRecurso`; teste da API.
-- [ ] **Etapa 9 — Frontend:** adiada.
+- [x] **Etapa 8 — Backend:**
+  - `aplicacao`: `AvisoProjecao` (com `editado` e a data da última atualização), `AvisoOrdenacao`, `AvisoConsulta` (trilha obrigatória), `AvisoAplicacaoServico` e a interface do repositório.
+  - `infraestrutura`: `AvisoAplicacaoRepositorio` e a consulta JPQL, restrita pela RN3 (gestor responsável pela trilha ou aluno com vínculo ativo, conforme o papel do usuário); sem ordenação informada, do mais recente ao mais antigo. `AvisoAplicacaoRepositorioTest`, 8 testes.
+  - `ui-backend`: `AvisoControlador` em `/backend/cesaredu/aviso` com Swagger, mais o endpoint `GET feed?trilha=`, que devolve o feed pelo `FeedDeAvisos`; atributo `aviso` em `AutenticacaoRecurso` e `AutenticacaoControlador`, sem remover o dos outros membros. `AvisoControladorTest` (MockMvc, segurança real e banco em memória), 7 testes: o gestor publica, edita e exclui, e os alunos leem o feed; aluno com vínculo inativo, aluno sem vínculo, professor e gestor de outra trilha recebem 403; só o gestor responsável publica; conteúdo fora do limite e pesquisa sem trilha (422); aviso novo nunca é publicado como editado; autorizações em `/backend/autenticacao`; documentação OpenAPI.
+  - Detalhe da API: um campo `editado` enviado no corpo é ignorado (o "editado" é derivado de `atualizadoEm`), e o corpo do `incluir` não precisa de nenhum `boolean`.
+- [ ] **Etapa 9 — Frontend:** adiada, por decisão do usuário.
 - [ ] **Fechamento:** `mvn clean test -pl '!ui-frontend'` no terminal, registro do uso de IA e `push`.
 
 ## 5. Rastreabilidade prevista
