@@ -104,7 +104,7 @@ public class SolicitacaoTrilhaStepDefinitions {
 		var notificacoes = contexto.notificacoesDe(gestor);
 		assertEquals(1, notificacoes.size());
 		var notificacao = notificacoes.get(0);
-		assertEquals(NotificadorDeGestor.MENSAGEM_MODELO.formatted(servidor, "Trilha " + trilha),
+		assertEquals(NotificadorDeGestor.MENSAGEM_MODELO.formatted(contexto.nomeDe(servidor), "Trilha " + trilha),
 				notificacao.getMensagem());
 		assertEquals(ContextoSolicitacaoTrilha.INSTANTE, notificacao.getInstante());
 		assertFalse(notificacao.isLida());

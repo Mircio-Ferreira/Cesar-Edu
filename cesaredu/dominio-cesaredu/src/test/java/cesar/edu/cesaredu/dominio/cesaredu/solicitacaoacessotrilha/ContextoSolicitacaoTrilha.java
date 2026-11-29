@@ -140,7 +140,7 @@ public class ContextoSolicitacaoTrilha {
 		var matriculaTrilhaServico = new MatriculaTrilhaServico(segurancaServico, matriculaRepositorio,
 				usuarioRepositorio, acessoGestorTrilha, usuarioServico);
 		var publicador = new PublicadorDeEventos(
-				List.of(new NotificadorDeGestor(trilhaRepositorio, notificacaoRepositorio)));
+				List.of(new NotificadorDeGestor(trilhaRepositorio, usuarioRepositorio, notificacaoRepositorio)));
 		servico = new SolicitacaoAcessoTrilhaServico(segurancaServico, solicitacaoRepositorio, usuarioRepositorio,
 				trilhaRepositorio, matriculaRepositorio, acessoGestorTrilha, matriculaTrilhaServico, publicador,
 				Clock.fixed(INSTANTE, ZoneOffset.UTC));
@@ -163,6 +163,10 @@ public class ContextoSolicitacaoTrilha {
 		}
 		usuarioAutenticado = servidor;
 		autorizacoes = List.of(Autorizacao.SERVIDOR.name());
+	}
+
+	public String nomeDe(String login) {
+		return usuarios.get(login).getNome();
 	}
 
 	public String servidorAtual() {

@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.stereotype.Component;
+
 import cesar.edu.cesaredu.aplicacao.cesaredu.outratrilha.OutraTrilhaProjecao;
 import cesar.edu.cesaredu.aplicacao.cesaredu.outratrilha.SituacaoDoPedido;
 import cesar.edu.cesaredu.aplicacao.cesaredu.outratrilha.spi.IOutraTrilhaAplicacaoRepositorio;
@@ -13,6 +15,8 @@ import cesar.edu.cesaredu.dominio.cesaredu.solicitacaoacessotrilha.SituacaoSolic
 import cesar.edu.cesaredu.dominio.cesaredu.trilha.TrilhaDeAprendizagemIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.usuario.UsuarioIdentificador;
 
+/** Não é um repositório de agregado do D5, então o registro automático dele não o encontra: vira bean por `@Component`. */
+@Component
 public final class OutraTrilhaAplicacaoRepositorio implements IOutraTrilhaAplicacaoRepositorio {
 	private final OutraTrilhaJpaRepositorio repositorioJpa;
 
