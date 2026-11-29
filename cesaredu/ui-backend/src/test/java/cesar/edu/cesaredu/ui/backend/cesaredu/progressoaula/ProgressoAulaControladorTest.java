@@ -35,6 +35,8 @@ class ProgressoAulaControladorTest extends AprendizagemControladorTesteBase {
 		var aulas = aulasDoCurso(curso, aluno);
 		assertTrue(aulas.contains("\"concluida\":true"), aulas);
 		assertTrue(aulas.contains("\"concluida\":false"), aulas);
+		assertTrue(aulas.contains("\"duracaoMinutos\":10"), aulas);
+		assertTrue(aulas.contains("\"conteudo\":\"https://exemplo.com/aula\""), aulas);
 		assertTrue(get(SEQUENCIA, aluno).corpo().contains("\"dias\":1"), get(SEQUENCIA, aluno).corpo());
 	}
 

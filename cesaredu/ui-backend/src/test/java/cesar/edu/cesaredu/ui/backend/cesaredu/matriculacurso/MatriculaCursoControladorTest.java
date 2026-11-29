@@ -25,6 +25,34 @@ class MatriculaCursoControladorTest extends AprendizagemControladorTesteBase {
 		assertTrue(pesquisa.corpo().contains(curso.titulo()), pesquisa.corpo());
 		assertTrue(pesquisa.corpo().contains("\"percentualConclusao\":0"), pesquisa.corpo());
 		assertTrue(pesquisa.corpo().contains("\"situacao\":\"ATIVA\""), pesquisa.corpo());
+		assertTrue(pesquisa.corpo().contains("\"professor\":\"professor\""), pesquisa.corpo());
+		assertTrue(pesquisa.corpo().contains("\"totalAulas\":4"), pesquisa.corpo());
+	}
+
+	@Test
+	void cursosDisponiveisTrazOsPublicadosEOCursoSaiDaListaAoMatricular() throws Exception {
+		var curso = criarCurso("PUBLICADO", 2);
+		var rascunho = criarCurso("RASCUNHO", 2);
+		var aluno = aluno("aluno-disponiveis-1");
+
+		var antes = get("/backend/cesaredu/matricula-curso/disponiveis?titulo=" + curso.titulo(), aluno);
+		assertEquals(200, antes.status(), antes.corpo());
+		assertTrue(antes.corpo().contains("\"titulo\":\"" + curso.titulo() + "\""), antes.corpo());
+		assertTrue(antes.corpo().contains("\"totalAulas\":2"), antes.corpo());
+		assertTrue(get("/backend/cesaredu/matricula-curso/disponiveis?titulo=" + rascunho.titulo(), aluno).corpo()
+				.contains("\"projecoes\":[]"));
+
+		assertEquals(200, matricular(curso, aluno).status());
+
+		var depois = get("/backend/cesaredu/matricula-curso/disponiveis?titulo=" + curso.titulo(), aluno);
+		assertTrue(depois.corpo().contains("\"projecoes\":[]"), depois.corpo());
+	}
+
+	@Test
+	void cursosDisponiveisSaoNegadosAProfessorEAdministrador() throws Exception {
+		for (var usuario : new String[] { "professor", "a" }) {
+			assertEquals(403, get("/backend/cesaredu/matricula-curso/disponiveis", basico(usuario)).status(), usuario);
+		}
 	}
 
 	@Test
@@ -106,6 +134,7 @@ class MatriculaCursoControladorTest extends AprendizagemControladorTesteBase {
 		assertEquals(200, documentacao.getStatus(), json);
 		assertTrue(json.contains("\"/backend/cesaredu/matricula-curso/cursos/{curso}/matricular\""), json);
 		assertTrue(json.contains("\"/backend/cesaredu/matricula-curso/pesquisa\""), json);
+		assertTrue(json.contains("\"/backend/cesaredu/matricula-curso/disponiveis\""), json);
 		assertTrue(json.contains("Matricula o aluno autenticado em um curso"), json);
 		assertTrue(json.contains("\"tags\":[\"Matrícula no curso\"]"), json);
 	}

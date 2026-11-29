@@ -126,6 +126,9 @@ class ProgressoAulaAplicacaoRepositorioTest {
 		var aulas = resultado.getProjecoes();
 		assertEquals(List.of("Aula do módulo A", "Aula do módulo B"), aulas.stream().map(a -> a.getAulaTitulo()).toList());
 		assertEquals(List.of("Módulo A", "Módulo B"), aulas.stream().map(a -> a.getModuloTitulo()).toList());
+		assertEquals("Descrição", aulas.get(0).getAulaDescricao());
+		assertEquals(10, aulas.get(0).getDuracaoMinutos());
+		assertEquals("https://exemplo.com/aula", aulas.get(0).getConteudo());
 		assertTrue(aulas.get(0).isConcluida());
 		assertEquals(DATA, aulas.get(0).getDataConclusao().orElseThrow());
 		assertFalse(aulas.get(1).isConcluida());

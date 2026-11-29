@@ -59,6 +59,20 @@ class MatriculaCursoAplicacaoRepositorioTest {
 				entityManager.createNativeQuery("select max(CUR_ID) from CUR_CURSO").getSingleResult().toString());
 	}
 
+	private void inserirAulas(CursoIdentificador curso, int ativas, int desativadas) {
+		entityManager.createNativeQuery(
+				"insert into MOD_MODULO (CUR_ID, MOD_TITULO, MOD_DESCRICAO, MOD_POSICAO) values (?, 'Módulo', 'Descrição', 1)")
+				.setParameter(1, Long.valueOf(curso.toString())).executeUpdate();
+		var modulo = Long.valueOf(entityManager.createNativeQuery("select max(MOD_ID) from MOD_MODULO").getSingleResult().toString());
+		for (var posicao = 1; posicao <= ativas + desativadas; posicao++) {
+			entityManager.createNativeQuery(
+					"insert into AUL_AULA (MOD_ID, AUL_TITULO, AUL_DESCRICAO, AUL_DURACAO_MINUTOS, AUL_CONTEUDO, AUL_POSICAO, AUL_SITUACAO) "
+							+ "values (?, 'Aula', 'Descrição', 10, 'https://exemplo.com/aula', ?, ?)")
+					.setParameter(1, modulo).setParameter(2, posicao)
+					.setParameter(3, posicao <= ativas ? "ATIVA" : "DESATIVADA").executeUpdate();
+		}
+	}
+
 	private void matricular(UsuarioIdentificador servidor, CursoIdentificador curso, int concluidas, int total) {
 		var matricula = repositorio.incluir(MatriculaCurso.nova(servidor, curso));
 		if (concluidas > 0) {
@@ -93,11 +107,24 @@ class MatriculaCursoAplicacaoRepositorioTest {
 		assertEquals("Licitações", projecao.getCursoTitulo());
 		assertEquals(SituacaoMatricula.ATIVA, projecao.getSituacao());
 		assertEquals(25, projecao.getPercentualConclusao());
+		assertEquals("professor1", projecao.getProfessor());
+		assertEquals(0, projecao.getTotalAulas());
 
 		usuario = "aluno2";
 		assertEquals(2, repositorioAplicacao.pesquisar(consultar(Optional.empty())).getTotal());
 		usuario = "aluno3";
 		assertEquals(0, repositorioAplicacao.pesquisar(consultar(Optional.empty())).getTotal());
+	}
+
+	@Test
+	void totalDeAulasContaSomenteAsAulasAtivasDoCurso() {
+		var curso = inserirCurso("Licitações");
+		inserirAulas(curso, 3, 2);
+		matricular(ALUNO, curso, 0, 4);
+
+		var projecao = repositorioAplicacao.pesquisar(consultar(Optional.empty())).getProjecoes().get(0);
+
+		assertEquals(3, projecao.getTotalAulas());
 	}
 
 	@Test

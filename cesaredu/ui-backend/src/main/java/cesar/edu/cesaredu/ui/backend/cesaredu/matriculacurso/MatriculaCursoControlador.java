@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.CursoDisponivelAplicacaoServico;
+import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.CursoDisponivelConsulta;
+import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.CursoDisponivelProjecao;
 import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.MatriculaCursoAplicacaoServico;
 import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.MatriculaCursoConsulta;
 import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.MatriculaCursoProjecao;
@@ -22,6 +25,7 @@ import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.ui.AgregadoControladorAbstrato;
 import dev.sauloaraujo.d5.framework.ui.Backend;
 import dev.sauloaraujo.d5.framework.ui.IPesquisaRecurso;
+import dev.sauloaraujo.d5.framework.ui.PesquisaRecurso;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -40,12 +44,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class MatriculaCursoControlador extends
 		AgregadoControladorAbstrato<MatriculaCursoIdentificador, MatriculaCurso, AgregadoAutorizacoes<MatriculaCurso>, MatriculaCursoProjecao, MatriculaCursoConsulta> {
 	private final MatriculaCursoServico servico;
+	private final CursoDisponivelAplicacaoServico disponiveisServico;
 	private final ISegurancaServico segurancaServico;
 
 	public MatriculaCursoControlador(MatriculaCursoServico servico, MatriculaCursoAplicacaoServico servicoAplicacao,
-			ISegurancaServico segurancaServico) {
+			CursoDisponivelAplicacaoServico disponiveisServico, ISegurancaServico segurancaServico) {
 		super(servico, servicoAplicacao);
 		this.servico = Objects.requireNonNull(servico);
+		this.disponiveisServico = Objects.requireNonNull(disponiveisServico);
 		this.segurancaServico = Objects.requireNonNull(segurancaServico);
 	}
 
@@ -73,5 +79,17 @@ public class MatriculaCursoControlador extends
 	public IPesquisaRecurso<MatriculaCursoProjecao, MatriculaCursoConsulta> pesquisa(
 			@ModelAttribute MatriculaCursoConsulta consulta) {
 		return super.pesquisa(consulta);
+	}
+
+	@GetMapping("disponiveis")
+	@Operation(summary = "Cursos disponíveis para o aluno", description = """
+			Lista, com paginação, os cursos publicados em que o aluno autenticado ainda não está matriculado, com \
+			título, descrição, professor e total de aulas ativas. Pode ser filtrada por trecho do título (titulo). \
+			Quem se matricula em um deles usa a ação matricular.""")
+	@ApiResponse(responseCode = "200", description = "Cursos encontrados, com o total de resultados.")
+	public IPesquisaRecurso<CursoDisponivelProjecao, CursoDisponivelConsulta> disponiveis(
+			@ModelAttribute CursoDisponivelConsulta consulta) {
+		Objects.requireNonNull(consulta);
+		return new PesquisaRecurso<>(consulta, disponiveisServico.pesquisar(consulta));
 	}
 }
