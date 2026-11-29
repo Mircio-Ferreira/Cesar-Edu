@@ -18,7 +18,7 @@ Este documento reproduz o mesmo conteúdo para consulta. Ao alterar um cenário,
 | Regra | Cenários |
 |---|---|
 | RN1 — matrícula ativa | ativa consulta; concluída mantém o acesso; sem matrícula não consulta; inativa e sem matrícula não registram progresso |
-| RN2 — percentual | 25%; 75%; 100% conclui a matrícula; progresso de outro aluno não conta |
+| RN2 — percentual | 25%; 75%; 100% conclui a matrícula; progresso de outro aluno não conta; aula já concluída é recusada sem alterar o percentual nem o log |
 | RN4 — matrícula | curso publicado aceita; curso em rascunho recusado; segunda matrícula recusada; matrícula de outro aluno não impede |
 | RN3 — log e streak | primeiro log e sequência 1; segunda aula no mesmo dia; dia seguinte; pular um dia |
 
@@ -27,7 +27,7 @@ Este documento reproduz o mesmo conteúdo para consulta. Ao alterar um cenário,
 - O acesso ao conteúdo da aula é liberado pelo `AulaServico` (Gabriel), que consulta a matrícula. A RN1 desta funcionalidade é testada na consulta do progresso do curso e no registro de progresso, que são operações da Amanda.
 - Não há cenário de aula que não pertence ao curso da matrícula nem de matrícula inativa voltando a ativa, porque a especificação não trata desses casos.
 - Pular um dia reinicia a sequência em 1. A RN3 diz apenas "dias consecutivos".
-- Não há cenário para concluir novamente uma aula já concluída, porque a especificação não diz o que acontece.
+- Concluir de novo uma aula já concluída é recusado (decisão da Amanda, porque a especificação não diz o que acontece). O cenário confere que o percentual e o log de estudo não mudam.
 - O percentual é a fração de aulas concluídas sobre o total de aulas do curso.
 
 ## Cenários (Gherkin)
@@ -124,6 +124,14 @@ Funcionalidade: Acompanhar o progresso e o consumo de aulas do curso
     E que o aluno "aluno2" concluiu a primeira aula do curso "Licitações"
     Quando eu consulto o progresso do curso "Licitações"
     Então o percentual de conclusão do curso é 0
+
+  Cenário: RN2 - Não é possível concluir a mesma aula duas vezes
+    Dado que possuo matrícula ativa no curso "Licitações"
+    E que concluí a primeira aula do curso "Licitações" em "10/03/2026"
+    Quando eu tento concluir a primeira aula do curso "Licitações"
+    Então a operação é rejeitada porque a aula já foi concluída
+    E o percentual de conclusão do curso é 25
+    E existe apenas um log de estudo em "10/03/2026"
 
   # RN3 - log diário de estudo e contagem de dias consecutivos (streak)
 

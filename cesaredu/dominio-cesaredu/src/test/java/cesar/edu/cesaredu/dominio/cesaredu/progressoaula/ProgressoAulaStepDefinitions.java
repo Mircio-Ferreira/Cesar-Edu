@@ -1,6 +1,7 @@
 package cesar.edu.cesaredu.dominio.cesaredu.progressoaula;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
@@ -103,6 +104,13 @@ public class ProgressoAulaStepDefinitions {
 		assertEquals("concluída", situacao);
 		var matricula = contexto.matriculaDe(contexto.usuario, contexto.cursoAtual);
 		assertTrue(contexto.progressoRepositorio.existeConcluida(matricula.getIdentificador().orElseThrow(), ultimaAula));
+	}
+
+	@Entao("a operação é rejeitada porque a aula já foi concluída")
+	public void rejeitadaAulaJaConcluida() {
+		assertInstanceOf(IllegalStateException.class, contexto.excecao);
+		assertEquals(String.format(ProgressoAulaServico.AULA_JA_CONCLUIDA_MODELO, ultimaAula),
+				contexto.excecao.getMessage());
 	}
 
 	@Entao("nenhum progresso é registrado")

@@ -270,7 +270,7 @@ Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Segui
 6. **Observadores no domínio.** Diverge do "Módulos previstos" de `padrao-projeto.md`. A justificativa está na seção 3.1.
 7. **Certificado.** Está atribuído à Amanda no context map, mas não está em nenhuma funcionalidade dela. Ficou fora do plano. Confirmar com o grupo.
 8. **Pontos abertos da especificação:**
-   - concluir de novo uma aula já concluída (proposta: não faz nada);
+   - concluir de novo uma aula já concluída (decidido: é recusado, com cenário em `progresso-aula.feature`);
    - excluir avaliação (fora do escopo);
    - comentário obrigatório (proposta: opcional).
 

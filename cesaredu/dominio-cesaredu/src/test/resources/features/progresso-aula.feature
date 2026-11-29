@@ -90,6 +90,14 @@ Funcionalidade: Acompanhar o progresso e o consumo de aulas do curso
     Quando eu consulto o progresso do curso "Licitações"
     Então o percentual de conclusão do curso é 0
 
+  Cenário: RN2 - Não é possível concluir a mesma aula duas vezes
+    Dado que possuo matrícula ativa no curso "Licitações"
+    E que concluí a primeira aula do curso "Licitações" em "10/03/2026"
+    Quando eu tento concluir a primeira aula do curso "Licitações"
+    Então a operação é rejeitada porque a aula já foi concluída
+    E o percentual de conclusão do curso é 25
+    E existe apenas um log de estudo em "10/03/2026"
+
   # RN3 - log diário de estudo e contagem de dias consecutivos (streak)
 
   Cenário: RN3 - Primeira aula concluída do dia registra o log e inicia a sequência
