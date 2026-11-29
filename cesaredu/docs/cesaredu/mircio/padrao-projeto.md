@@ -6,7 +6,7 @@
 
 ## Iterator — percurso de coleções sem expor a estrutura
 
-- Problema: as três funcionalidades percorrem coleções. A prova tem questões, e cada questão tem alternativas. Os comentários formam uma árvore, com comentário pai e respostas filhas. O feed tem os avisos da trilha. Se cada serviço percorresse essas estruturas por conta própria, ele ficaria preso à forma como elas são guardadas.
+- Problema: as três funcionalidades percorrem coleções. A prova tem questões, e cada questão tem alternativas. Os comentários formam uma discussão, com um comentário pai e suas respostas (um único nível). O feed tem os avisos da trilha. Se cada serviço percorresse essas estruturas por conta própria, ele ficaria preso à forma como elas são guardadas.
 - Participantes sugeridos:
   - Agregados (coleções): `Prova`, `Comentario` e `FeedDeAvisos`.
   - Iterador: a interface `Iterator` do Java, implementada por `IteradorDeQuestoes`, `IteradorDeComentarios` e `IteradorDeAvisos`.
@@ -19,10 +19,10 @@
 | Funcionalidade | Iterador | O que percorre | Regras atendidas |
 |---|---|---|---|
 | MIRCIO-F1 | `IteradorDeQuestoes` | questões e suas alternativas | RN01 e RN03 (mínimo de 1 questão, 2 alternativas por questão e exatamente 1 correta, na criação e na edição) |
-| MIRCIO-F2 | `IteradorDeComentarios` | o comentário pai e todas as respostas, em profundidade | RN05 (exclusão em cascata) e a exibição ordenada da discussão, com o destaque do professor (RN03) |
+| MIRCIO-F2 | `IteradorDeComentarios` | o comentário pai e suas respostas, por ordem de data | RN05 (exclusão em cascata) e a exibição ordenada da discussão, com o destaque do professor (RN03) |
 | MIRCIO-F3 | `IteradorDeAvisos` | os avisos da trilha, do mais recente ao mais antigo | RN03 (feed só para alunos com vínculo ativo) e RN05 (exclusão do feed) |
 
-As regras de autoria e de conteúdo (F1 RN02, RN04 e RN06, F2 RN01, RN02 e RN04, F3 RN01, RN02 e RN04) ficam nos serviços de domínio e não dependem do Iterator.
+As regras de autoria e de conteúdo (F1 RN02, RN04 e RN06, F2 RN01, RN02, RN04 e RN06, F3 RN01, RN02 e RN04) ficam nos serviços de domínio e não dependem do Iterator.
 
 ## Por que não outros padrões
 

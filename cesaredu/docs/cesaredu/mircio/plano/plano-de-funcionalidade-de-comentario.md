@@ -58,8 +58,8 @@ Cada etapa só começa quando a anterior está concluída. Um commit por etapa.
 
 ### Etapa 1 — Especificar funcionalidade
 Skill: `especificar-funcionalidade`.
-- [ ] Acrescentar a RN6 a `docs/cesaredu/mircio/funcionalidades.md` (F2) e ao resumo em `docs/cesaredu/funcionalidades-gerais.md`.
-- [ ] Atualizar `docs/cesaredu/mircio/padrao-projeto.md`: o `IteradorDeComentarios` percorre o pai e suas respostas por data (um nível).
+- [x] Acrescentar a RN6 a `docs/cesaredu/mircio/funcionalidades.md` (F2), e ajustar a descrição e as entidades para um único nível. O `docs/cesaredu/funcionalidades-gerais.md` só tem a tabela-resumo, sem as regras, então não precisou de mudança.
+- [x] Atualizar `docs/cesaredu/mircio/padrao-projeto.md`: o `IteradorDeComentarios` percorre o pai e suas respostas por data (um nível), e a RN6 entra na lista das regras que ficam no serviço.
 
 ### Etapa 2 — Cenários de teste (BDD)
 Skill: `especificar-testes`.

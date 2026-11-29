@@ -24,9 +24,9 @@
 
 ## MIRCIO-F2 — Gestão de comentários, dúvidas e respostas na aula (Fácil)
 
-**Descrição:** Alunos matriculados e o professor do curso publicam comentários e respostas encadeadas em cada aula, com destaque visual para interações do professor, validação de edição pelo autor e exclusão em cascata de tópicos e respostas.
+**Descrição:** Alunos matriculados e o professor do curso publicam comentários e respostas em cada aula. Um comentário pode ter várias respostas, mas uma resposta não pode ser respondida (um único nível). Há destaque visual para interações do professor, validação de edição pelo autor e exclusão em cascata das respostas.
 
-**Entidades:** Aluno, Professor, Curso, Aula, Matrícula, Comentário (auto-relacionamento: comentário pai e respostas filhas)
+**Entidades:** Aluno, Professor, Curso, Aula, Matrícula, Comentário (auto-relacionamento: comentário pai e respostas filhas, em um único nível)
 
 **Regras de negócio**
 
@@ -35,6 +35,7 @@
 - **RN 3 — Destaque visual e identificação de autoridade do professor** *(Baixa)*: mensagens do professor responsável recebem selo "Professor" e fundo destacado.
 - **RN 4 — Permissão exclusiva para edição de mensagens** *(Baixa)*: só o autor edita sua publicação; mensagens alteradas exibem o indicador "editado".
 - **RN 5 — Exclusão em cascata de comentários e respostas** *(Média)*: o usuário exclui apenas os próprios comentários; ao excluir um comentário pai, todas as respostas são removidas em cascata.
+- **RN 6 — Limite de um nível de resposta** *(Baixa)*: uma resposta não pode ser respondida; toda resposta aponta para um comentário pai, nunca para outra resposta, e pertence à mesma aula do pai.
 
 ## MIRCIO-F3 — Gestão de avisos e notificações do gestor para alunos da trilha (Fácil)
 
