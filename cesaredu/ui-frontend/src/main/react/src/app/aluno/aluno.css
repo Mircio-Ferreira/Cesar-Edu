@@ -1717,3 +1717,19 @@
 .ce .stars button.on {
   color: var(--laranja);
 }
+
+.ce button.ce-card {
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  width: 100%;
+}
+
+.ce button.exit {
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}

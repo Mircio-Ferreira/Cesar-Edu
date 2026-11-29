@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { entrar, mensagemErroAutenticacao, useNotificacoes } from '../../d5';
 import { Marca } from '../aluno/componentes/Logo';
+import { destinoPadrao } from '../aluno/exigir-servidor';
 import '../aluno/aluno.css';
 
 interface Credenciais {
@@ -11,8 +12,8 @@ interface Credenciais {
 }
 
 /** Só aceita retorno para um caminho da própria aplicação, nunca para outro site. */
-function destinoDeRetorno(retorno: string | null): string {
-  return retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : '/';
+function destinoDeRetorno(retorno: string | null, padrao: string): string {
+  return retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : padrao;
 }
 
 /** Tela de entrada, no visual do protótipo (docs/prototipo-telas/login-aluno.html). */
@@ -30,7 +31,13 @@ export function Login() {
     mutationFn: ({ usuario, senha }: Credenciais) => entrar(usuario, senha),
     // replace evita que /login fique no histórico do navegador — senão um "voltar" retornaria
     // para a tela de login.
-    onSuccess: () => navegar(destinoDeRetorno(parametros.get('retorno')), { replace: true }),
+    onSuccess: (usuario) =>
+      navegar(
+        destinoDeRetorno(parametros.get('retorno'), destinoPadrao(usuario.autorizacoes ?? [])),
+        {
+          replace: true,
+        },
+      ),
     onError: (erro) => publicar('erro', mensagemErroAutenticacao(erro), 0),
   });
 

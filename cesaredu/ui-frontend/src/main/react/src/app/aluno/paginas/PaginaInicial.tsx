@@ -1,13 +1,14 @@
 import { Link, redirect } from 'react-router';
 import { clienteConsultas, consultaAutenticacao } from '../../../d5';
 import { Logo, Marca } from '../componentes/Logo';
+import { destinoPadrao } from '../exigir-servidor';
 import '../aluno.css';
 
 /** Quem já tem sessão vai direto para a plataforma; a tela inicial é só para quem ainda não entrou. */
 export async function redirecionarSeAutenticado() {
   const usuario = await clienteConsultas.ensureQueryData(consultaAutenticacao);
   if (usuario) {
-    throw redirect('/inicio');
+    throw redirect(destinoPadrao(usuario.autorizacoes ?? []));
   }
   return null;
 }

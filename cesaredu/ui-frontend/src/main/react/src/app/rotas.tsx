@@ -1,5 +1,6 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { exigirAutenticacao, RotaProtegida } from '../d5';
+import { exigirServidor } from './aluno/exigir-servidor';
 import { ErroRota } from '../d5/bootstrap/ErroRota';
 import { App } from './App';
 
@@ -34,6 +35,24 @@ export const rotas = [
         ErrorBoundary: ErroRota,
         loader: exigirAutenticacao,
         children: [
+          {
+            // Área do servidor (AMANDA-F1, F2 e F3), no visual do protótipo de telas.
+            path: 'aluno',
+            handle: { semBarra: true },
+            loader: exigirServidor,
+            lazy: async () => ({
+              Component: (await import('./aluno/componentes/LayoutAluno')).LayoutAluno,
+            }),
+            children: [
+              { index: true, element: <Navigate to="trilhas" replace /> },
+              {
+                path: 'trilhas',
+                lazy: async () => ({
+                  Component: (await import('./aluno/paginas/Trilhas')).Trilhas,
+                }),
+              },
+            ],
+          },
           {
             path: 'inicio',
             lazy: async () => ({ Component: (await import('./inicio/Inicio')).Inicio }),
