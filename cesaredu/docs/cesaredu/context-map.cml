@@ -188,7 +188,7 @@ BoundedContext cesaredu implements cesaredu {
 			}
 		}
 
-		// Responsável: Amanda Luz Chaves — vínculo do servidor usado no acompanhamento do curso.
+		// Responsável: Amanda Luz Chaves — matrícula do servidor no curso (AMANDA-F2 RN1 e RN4).
 		Aggregate MatriculaCurso {
 			Entity MatriculaCurso {
 				aggregateRoot
@@ -197,11 +197,26 @@ BoundedContext cesaredu implements cesaredu {
 				-CursoIdentificador curso
 				String situacao
 				int percentualConclusao
+
+				Repository MatriculaCursoRepository {
+					@MatriculaCurso incluir(@MatriculaCurso agregado);
+					boolean existePorIdentificador(@MatriculaCursoIdentificador identificador);
+					@MatriculaCurso buscarPorIdentificador(@MatriculaCursoIdentificador identificador);
+					void alterar(@MatriculaCurso agregado);
+					void excluir(@MatriculaCursoIdentificador identificador);
+					boolean existePorServidorECurso(@UsuarioIdentificador servidor, @CursoIdentificador curso);
+					@MatriculaCurso buscarPorServidorECurso(@UsuarioIdentificador servidor, @CursoIdentificador curso);
+				}
 			}
 			ValueObject MatriculaCursoIdentificador { String valor }
+			Service MatriculaCursoServico {
+				@MatriculaCurso incluir(@MatriculaCurso agregado);
+				@MatriculaCurso buscar(@MatriculaCursoIdentificador identificador);
+				@MatriculaCurso buscarPorCurso(@CursoIdentificador curso);
+			}
 		}
 
-		// Responsável: Amanda Luz Chaves — registro de progresso e conclusão das aulas.
+		// Responsável: Amanda Luz Chaves — conclusão das aulas e percentual (AMANDA-F2 RN1 e RN2).
 		Aggregate ProgressoAula {
 			Entity ProgressoAula {
 				aggregateRoot
@@ -209,19 +224,60 @@ BoundedContext cesaredu implements cesaredu {
 				-MatriculaCursoIdentificador matricula
 				-AulaIdentificador aula
 				boolean concluida
+				Date dataConclusao nullable
+
+				Repository ProgressoAulaRepository {
+					@ProgressoAula incluir(@ProgressoAula agregado);
+					boolean existePorIdentificador(@ProgressoAulaIdentificador identificador);
+					@ProgressoAula buscarPorIdentificador(@ProgressoAulaIdentificador identificador);
+					void alterar(@ProgressoAula agregado);
+					void excluir(@ProgressoAulaIdentificador identificador);
+					boolean existeConcluida(@MatriculaCursoIdentificador matricula, @AulaIdentificador aula);
+					int contarConcluidas(@MatriculaCursoIdentificador matricula);
+					int contarAulasDoCurso(@CursoIdentificador curso);
+					boolean aulaPertenceAoCurso(@AulaIdentificador aula, @CursoIdentificador curso);
+				}
 			}
 			ValueObject ProgressoAulaIdentificador { String valor }
+			DomainEvent AulaConcluida {
+				-MatriculaCursoIdentificador matricula
+				-AulaIdentificador aula
+				Date data
+			}
+			Service ProgressoAulaServico {
+				@ProgressoAula concluirAula(@CursoIdentificador curso, @AulaIdentificador aula);
+			}
+			// Observador do Observer: recalcula o percentual e conclui a matrícula em 100%.
+			Service RecalculadorDeProgresso {
+				void notificar(@AulaConcluida evento);
+			}
 		}
 
-		// Responsável: Amanda Luz Chaves — histórico de atividade de estudo.
+		// Responsável: Amanda Luz Chaves — log diário de estudo e streak (AMANDA-F2 RN3).
 		Aggregate LogEstudo {
 			Entity LogEstudo {
 				aggregateRoot
 				-LogEstudoIdentificador identificador key
 				-UsuarioIdentificador servidor
 				Date data
+
+				Repository LogEstudoRepository {
+					@LogEstudo incluir(@LogEstudo agregado);
+					boolean existePorIdentificador(@LogEstudoIdentificador identificador);
+					@LogEstudo buscarPorIdentificador(@LogEstudoIdentificador identificador);
+					void alterar(@LogEstudo agregado);
+					void excluir(@LogEstudoIdentificador identificador);
+					boolean existePorServidorEData(@UsuarioIdentificador servidor, Date data);
+					List<Date> listarDatas(@UsuarioIdentificador servidor);
+				}
 			}
 			ValueObject LogEstudoIdentificador { String valor }
+			// Dias consecutivos de estudo, calculados a partir das datas dos logs (sem coluna própria).
+			ValueObject SequenciaDeEstudo { int dias }
+			// Observador do Observer: grava o log do dia e permite calcular a sequência.
+			Service RegistradorDeLogDeEstudo {
+				void notificar(@AulaConcluida evento);
+			}
 		}
 
 		// Responsável: Amanda Luz Chaves — avaliação dos cursos concluídos.
