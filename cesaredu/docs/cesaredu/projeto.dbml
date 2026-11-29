@@ -159,3 +159,14 @@ Table TEN_TENTATIVA_PROVA {
 
   indexes { (PRO_ID, MTC_ID, TEN_NUMERO) [unique] }
 }
+
+// Notificações aos usuários, como o aviso ao gestor de uma nova solicitação de acesso (AMANDA-F1 RN3).
+Table NOT_NOTIFICACAO {
+  NOT_ID bigint [pk, increment]
+  USU_ID bigint [not null, ref: > USU_USUARIO.USU_ID] // destinatário da notificação
+  NOT_MENSAGEM varchar(500) [not null]
+  NOT_INSTANTE timestamp [not null]
+  NOT_LIDA boolean [not null, default: false]
+
+  indexes { (USU_ID, NOT_INSTANTE) }
+}
