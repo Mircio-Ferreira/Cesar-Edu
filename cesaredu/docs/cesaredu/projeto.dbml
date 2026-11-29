@@ -170,3 +170,19 @@ Table NOT_NOTIFICACAO {
 
   indexes { (USU_ID, NOT_INSTANTE) }
 }
+
+// Avaliação do curso pelo aluno matriculado (AMANDA-F3). A matrícula é única, o que garante uma avaliação por aluno e curso (RN2).
+Table AVC_AVALIACAO_CURSO {
+  AVC_ID bigint [pk, increment]
+  MTC_ID bigint [not null, unique, ref: > MTC_MATRICULA_CURSO.MTC_ID]
+  AVC_NOTA int [not null]
+  AVC_COMENTARIO varchar(1000)
+}
+
+// Média e total das avaliações de cada curso, recalculados a cada avaliação enviada (AMANDA-F3 RN3).
+Table RAC_RESUMO_AVALIACAO_CURSO {
+  RAC_ID bigint [pk, increment]
+  CUR_ID bigint [not null, unique, ref: > CUR_CURSO.CUR_ID]
+  RAC_MEDIA double [not null]
+  RAC_TOTAL int [not null]
+}
