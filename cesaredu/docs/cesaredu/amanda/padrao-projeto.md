@@ -1,28 +1,45 @@
 # Padrões de projeto — Amanda Luz Chaves
 
 **Padrão adotado:** Observer, para as três funcionalidades.
-**Situação:** definido no projeto, ainda não implementado. Os nomes de classes são sugestões.
+**Situação:** implementado na AMANDA-F2 (domínio, testes, banco, infraestrutura, backend e chamadas à API do front). AMANDA-F1 e AMANDA-F3 ainda não foram implementadas, e os nomes de classes delas continuam sendo sugestões.
 **Funcionalidades:** AMANDA-F1 (solicitação de trilhas), AMANDA-F2 (progresso das aulas) e AMANDA-F3 (avaliação do curso).
 
 ## Observer — reações a eventos do aluno
 
 - Problema: um mesmo fato dispara várias consequências independentes. Registrar uma solicitação deve notificar o gestor. Concluir uma aula deve recalcular o percentual do curso, registrar o log diário e atualizar o streak. Enviar uma avaliação deve recalcular a média do curso. Se o serviço chamasse cada consequência diretamente, ele ficaria acoplado a todas elas.
-- Participantes sugeridos:
-  - Eventos (sujeito): `SolicitacaoRegistrada`, `AulaConcluida` e `AvaliacaoEnviada`.
-  - Observadores: `NotificadorDeGestor`, `RecalculadorDeProgresso`, `RegistradorDeLogDeEstudo` e `RecalculadorDeMediaDoCurso`.
-  - Publicador: o serviço de cada funcionalidade, que apenas avisa os observadores registrados.
-- Módulos previstos: `dominio-cesaredu` para os eventos e `aplicacao` ou `infraestrutura` para os observadores.
+- Participantes:
+  - Contrato: `IObservador<E>` (`getTipoEvento` e `notificar`) e `PublicadorDeEventos`, no pacote `cesar.edu.cesaredu.dominio.cesaredu.evento`.
+  - Eventos (sujeito): `AulaConcluida` (F2); `SolicitacaoRegistrada` (F1) e `AvaliacaoEnviada` (F3), ainda por implementar.
+  - Observadores: `RecalculadorDeProgresso` e `RegistradorDeLogDeEstudo` (F2); `NotificadorDeGestor` (F1) e `RecalculadorDeMediaDoCurso` (F3), ainda por implementar.
+  - Publicador: o serviço da funcionalidade, que entrega o evento ao `PublicadorDeEventos`. Na F2, é o `ProgressoAulaServico.concluirAula`.
+- Onde ficou: tudo no `dominio-cesaredu`. Os observadores ficaram no domínio, e não em `aplicacao` ou `infraestrutura` como se previu, porque aplicam regras de negócio (RN02 e RN03). Fora do domínio, eles deixariam o modelo anêmico.
+- Por que uma ação própria: o D5 não oferece gancho depois de `incluir` e `alterar`. Por isso o evento é publicado em uma ação adicional (`concluirAula`), logo depois de gravar.
+- Registro: o D5 registra sozinho só serviços e repositórios. A classe `AprendizagemConfiguracao` (módulo `ui-backend`) cria os observadores e o publicador.
+- Transação: os observadores rodam na mesma transação da requisição. Se um falhar, a conclusão da aula inteira é desfeita.
 - Benefício: o serviço não conhece quem reage ao evento, e novas reações entram sem alterar o fluxo principal.
 
 ## Uso em cada funcionalidade
 
 | Funcionalidade | Evento | Observadores | Regras atendidas |
 |---|---|---|---|
-| AMANDA-F1 | `SolicitacaoRegistrada` | `NotificadorDeGestor` | RN03 (notificação automática ao gestor da trilha) |
-| AMANDA-F2 | `AulaConcluida` | `RecalculadorDeProgresso`, `RegistradorDeLogDeEstudo` | RN02 (percentual e conclusão da matrícula) e RN03 (log diário e streak) |
-| AMANDA-F3 | `AvaliacaoEnviada` | `RecalculadorDeMediaDoCurso` | RN03 (média e total de avaliações do curso) |
+| AMANDA-F1 (pendente) | `SolicitacaoRegistrada` | `NotificadorDeGestor` | RN03 (notificação automática ao gestor da trilha) |
+| AMANDA-F2 (implementada) | `AulaConcluida` | `RecalculadorDeProgresso`, `RegistradorDeLogDeEstudo` | RN02 (percentual e conclusão da matrícula) e RN03 (log diário e streak) |
+| AMANDA-F3 (pendente) | `AvaliacaoEnviada` | `RecalculadorDeMediaDoCurso` | RN03 (média e total de avaliações do curso) |
 
 As regras de validação (F1 RN01 e RN02, F2 RN01 e F3 RN01 e RN02) ficam no serviço, antes de o evento ser publicado. O Observer só atua depois que a operação principal foi aceita.
+
+## Fluxo da F2
+
+```
+ProgressoAulaServico.concluirAula(curso, aula)
+  ├─ valida (matrícula ativa, aula do curso, aula ainda não concluída)
+  ├─ grava ProgressoAula
+  └─ PublicadorDeEventos.publicar(AulaConcluida)
+        ├─ RecalculadorDeProgresso    → percentual; em 100% a matrícula vira CONCLUIDA
+        └─ RegistradorDeLogDeEstudo   → log do dia, se for a primeira aula do dia
+```
+
+A sequência de dias consecutivos (streak) não é guardada em coluna própria: a `SequenciaDeEstudo` a calcula a partir das datas dos logs de estudo. Os testes Cucumber ligam os observadores reais ao publicador, então o Observer é testado de ponta a ponta.
 
 ## Por que não outros padrões
 
