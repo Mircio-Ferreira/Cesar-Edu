@@ -76,3 +76,27 @@ Funcionalidade: Avaliar o curso e dar feedback
     Quando eu avalio o curso "Licitações" com nota 3 e o comentário "Regular"
     Então a nota média do curso "Licitações" é 4,0
     E o curso "Licitações" possui 2 avaliações
+
+  # Nota em estrelas (1 a 5) e comentário opcional de até 1000 caracteres
+
+  Esquema do Cenário: Nota fora do intervalo de 1 a 5 é recusada
+    Dado que possuo matrícula ativa no curso "Licitações"
+    Quando eu tento avaliar o curso "Licitações" com nota <nota> e o comentário "Conteúdo claro"
+    Então a operação é rejeitada porque a nota deve estar entre 1 e 5
+    E o curso "Licitações" continua sem avaliações
+
+    Exemplos:
+      | nota |
+      | 0    |
+      | 6    |
+
+  Cenário: Comentário em branco é aceito, pois é opcional
+    Dado que possuo matrícula ativa no curso "Licitações"
+    Quando eu avalio o curso "Licitações" com nota 3 e o comentário ""
+    Então a avaliação é registrada com sucesso
+
+  Cenário: Comentário com mais de 1000 caracteres é recusado
+    Dado que possuo matrícula ativa no curso "Licitações"
+    Quando eu tento avaliar o curso "Licitações" com nota 3 e um comentário de 1001 caracteres
+    Então a operação é rejeitada porque o comentário deve ter no máximo 1000 caracteres
+    E o curso "Licitações" continua sem avaliações

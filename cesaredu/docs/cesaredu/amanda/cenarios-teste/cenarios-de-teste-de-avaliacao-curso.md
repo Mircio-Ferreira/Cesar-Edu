@@ -20,11 +20,13 @@ Este documento reproduz o mesmo conteúdo para consulta. Ao alterar um cenário,
 | RN1 — matrícula ativa | sem concluir aceita; concluída aceita; sem matrícula e inativa recusadas |
 | RN2 — unicidade | reavaliar atualiza; alunos diferentes coexistem; outro curso não interfere |
 | RN3 — média | primeira avaliação; média de dois alunos; editar recalcula sem mudar o total |
+| Nota e comentário (decisão de projeto) | nota 0 e 6 recusadas (esquema); comentário em branco aceito; comentário de 1001 caracteres recusado |
 
 ## Pontos de atenção
 
-- A especificação não define se o comentário é obrigatório nem a faixa da nota (estrelas). Os cenários usam notas de 1 a 5 e comentário livre.
-- Não há cenário de nota fora da faixa nem de exclusão da avaliação, porque a especificação não define esses casos.
+- A especificação não define a faixa da nota (estrelas) nem se o comentário é obrigatório. Foi decidido, no projeto, que a nota vai de 1 a 5 e que o comentário é opcional, com até 1000 caracteres, e há cenários para esses limites.
+- A matrícula concluída também avalia (RN1); só a matrícula inativa, ou a falta dela, impede.
+- Não há cenário de exclusão da avaliação, porque a especificação não a prevê.
 
 ## Cenários (Gherkin)
 
@@ -107,4 +109,28 @@ Funcionalidade: Avaliar o curso e dar feedback
     Quando eu avalio o curso "Licitações" com nota 3 e o comentário "Regular"
     Então a nota média do curso "Licitações" é 4,0
     E o curso "Licitações" possui 2 avaliações
+
+  # Nota em estrelas (1 a 5) e comentário opcional de até 1000 caracteres
+
+  Esquema do Cenário: Nota fora do intervalo de 1 a 5 é recusada
+    Dado que possuo matrícula ativa no curso "Licitações"
+    Quando eu tento avaliar o curso "Licitações" com nota <nota> e o comentário "Conteúdo claro"
+    Então a operação é rejeitada porque a nota deve estar entre 1 e 5
+    E o curso "Licitações" continua sem avaliações
+
+    Exemplos:
+      | nota |
+      | 0    |
+      | 6    |
+
+  Cenário: Comentário em branco é aceito, pois é opcional
+    Dado que possuo matrícula ativa no curso "Licitações"
+    Quando eu avalio o curso "Licitações" com nota 3 e o comentário ""
+    Então a avaliação é registrada com sucesso
+
+  Cenário: Comentário com mais de 1000 caracteres é recusado
+    Dado que possuo matrícula ativa no curso "Licitações"
+    Quando eu tento avaliar o curso "Licitações" com nota 3 e um comentário de 1001 caracteres
+    Então a operação é rejeitada porque o comentário deve ter no máximo 1000 caracteres
+    E o curso "Licitações" continua sem avaliações
 ```

@@ -30,12 +30,12 @@
 
 ## AMANDA-F3 — Avaliação e feedback do curso pelo aluno (Fácil)
 
-**Descrição:** O aluno atribui nota (estrelas) e comentário a qualquer curso em que esteja matriculado, mesmo sem tê-lo concluído. O sistema armazena a avaliação e atualiza a média geral do curso.
+**Descrição:** O aluno atribui nota (estrelas) e comentário a qualquer curso em que esteja matriculado, mesmo sem tê-lo concluído. A nota vai de 1 a 5 estrelas, e o comentário é opcional, com até 1000 caracteres. O sistema armazena a avaliação e atualiza a média geral do curso.
 
 **Entidades:** Aluno, Curso, Matricula, AvaliacaoCurso
 
 **Regras de negócio**
 
-- **RN 1 — Exigência de matrícula ativa para avaliação** *(Baixa)*: o formulário está disponível a qualquer aluno com matrícula ativa, independentemente de ter concluído.
+- **RN 1 — Exigência de matrícula ativa para avaliação** *(Baixa)*: o formulário está disponível a qualquer aluno com matrícula ativa, independentemente de ter concluído. A matrícula concluída também avalia; só a matrícula inativa, ou a falta de matrícula, impede.
 - **RN 2 — Unicidade e permissão para edição de avaliação** *(Baixa)*: uma avaliação por aluno por curso; se já existir, permite atualizar nota e comentário.
-- **RN 3 — Recálculo automático da nota média do curso** *(Baixa)*: após envio ou alteração, recalcula a média aritmética e atualiza o total de avaliações exibido no catálogo.
+- **RN 3 — Recálculo automático da nota média do curso** *(Baixa)*: após envio ou alteração, recalcula a média aritmética das notas de todas as avaliações do curso e atualiza o total de avaliações exibido no catálogo. Alterar a própria avaliação muda a média, mas não o total.
