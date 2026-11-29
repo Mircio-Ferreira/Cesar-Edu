@@ -53,7 +53,7 @@ Um commit por etapa, na branch `funcionalidade_avisos_mircio`. O `push` só depo
 
 - [x] **Etapa 1 — Especificar funcionalidade:** ajustar `funcionalidades.md` (entidade `Aviso`, RN1 a RN5 com a leitura do vínculo e a data de atualização) e `padrao-projeto.md` (`FeedDeAvisos`).
 - [x] **Etapa 2 — Cenários BDD:** `aviso.feature`, com cenários positivos e negativos para cada regra, e a pasta `cenarios-teste/` com a rastreabilidade.
-- [ ] **Etapa 3 — Context map:** completar o `Aviso` (`instante`, `atualizadoEm`, repositório com `listarPorTrilha` e serviço) e validar.
+- [x] **Etapa 3 — Context map:** `Aviso` completado com `instante`, `atualizadoEm` (opcional, no lugar do `editado`), `AvisoRepository` (com `listarPorTrilha`) e `AvisoServico`. Validado com `validated without errors`. `FeedDeAvisos` e `IteradorDeAvisos` ficam só no código, como `Discussao` e o `IteradorDeComentarios`.
 - [ ] **Etapa 4 — Domínio:** `AvisoIdentificador`, `Aviso`, `FeedDeAvisos`, `IteradorDeAvisos`, `AvisoServico` e `IAvisoRepositorio`.
 - [ ] **Etapa 5 — Testes:** `AvisoStepDefinitions` com Cucumber e Mockito, e a execução de todos os `.feature` do módulo.
 - [ ] **Etapa 6 — Banco:** `AVI_AVISO` no `projeto.dbml`, conferido com `dbml2sql`.
