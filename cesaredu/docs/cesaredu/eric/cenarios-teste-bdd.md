@@ -13,3 +13,16 @@ Os cenários estão distribuídos por agregado: [professor.feature](../../../dom
 | RN5 — Conta e matrícula do servidor | Cadastro cria conta provisória e matrícula ativa; gestor desativa sem apagar o histórico | Matrícula não pode ser reativada, transferida ou excluída; cadastro não autorizado não cria conta nem matrícula |
 
 Cada regra tem cenários de sucesso e rejeição. A autorização fora da trilha e a duplicidade de identidade também verificam que nenhuma matrícula/vinculação parcial é persistida.
+
+## ERIC-F3 — Homologação de solicitações de acesso
+
+Os cenários estão em [solicitacao-acesso-trilha.feature](../../../dominio-cesaredu/src/test/resources/features/solicitacao-acesso-trilha.feature).
+
+| Regra | Cenário positivo | Cenário negativo |
+|---|---|---|
+| RN1 — Fila limitada às solicitações pendentes das trilhas do gestor | Gestor consulta somente a pendência destinada à sua trilha | Usuário sem papel de gestor não consulta a fila; pedidos de outras trilhas ou já decididos não aparecem |
+| RN2 — Parecer mínimo no indeferimento | Rejeição com parecer de pelo menos 10 caracteres | Parecer curto mantém a solicitação pendente |
+| RN3 — Aprovação cria matrícula ativa | Solicitação aprovada cria matrícula ativa para o servidor | Gestor de outra trilha não aprova nem cria matrícula |
+| RN4 — Decisão irreversível e bloqueio de duplicidade | Solicitação é permitida quando não há pendência ou matrícula ativa | Bloqueia nova solicitação com pendência/matrícula ativa e impede nova decisão após aprovação ou rejeição |
+
+Os cenários de autorização e duplicidade também verificam que uma operação negada não cria matrícula.

@@ -25,9 +25,9 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] ERIC-F3 e suas quatro regras estão especificadas em `docs/cesaredu/eric/funcionalidades.md`.
 
 ### 2 — Especificar testes BDD
-- [ ] Criar `dominio-cesaredu/src/test/resources/features/solicitacao-acesso-trilha.feature` com `# language: pt`.
-- [ ] Cobrir cada regra com cenários positivos e negativos.
-- [ ] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
+- [x] Criar `dominio-cesaredu/src/test/resources/features/solicitacao-acesso-trilha.feature` com `# language: pt`.
+- [x] Cobrir cada regra com cenários positivos e negativos, incluindo isolamento por gestor, parecer mínimo, matrícula automática, decisão irreversível e duplicidade.
+- [x] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
 
 ### 3 — Projetar software
 - [ ] Completar `docs/cesaredu/context-map.cml` com serviços, repositórios e objetos de valor dos agregados envolvidos.
