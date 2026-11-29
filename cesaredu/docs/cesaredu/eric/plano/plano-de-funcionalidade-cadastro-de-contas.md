@@ -27,9 +27,9 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Especificar ERIC-F2 em `docs/cesaredu/eric/funcionalidades.md`, incluindo cadastro de professor e servidor.
 
 ### 2 — Especificar testes BDD
-- [ ] Criar `dominio-cesaredu/src/test/resources/features/vinculo-professor-trilha.feature` com `# language: pt`.
-- [ ] Cobrir cada regra de negócio com cenário positivo e negativo, inclusive as contas de servidor e sua matrícula.
-- [ ] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
+- [x] Criar `professor.feature` e `matricula-trilha.feature`, com `# language: pt`.
+- [x] Cobrir cada regra de negócio com cenários positivos e negativos, inclusive as contas de servidor e sua matrícula.
+- [x] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
 
 ### 3 — Projetar software
 - [ ] Completar `docs/cesaredu/context-map.cml` com serviços, repositórios e objetos de valor necessários a Usuario, Professor, TrilhaDeAprendizagem e MatriculaTrilha.
