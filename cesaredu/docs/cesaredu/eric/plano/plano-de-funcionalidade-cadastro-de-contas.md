@@ -37,10 +37,12 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Validar `docs/cesaredu/context-map.cml` com Context Mapper 6.12.0: `has been validated without errors`.
 
 ### 4 — Desenvolver domínio
-- [ ] Implementar os agregados, objetos de valor, serviços e SPIs definidos no modelo, com D5, programação defensiva e `@NullMarked`.
-- [ ] Implementar a proteção do vínculo irrevogável e a autorização do gestor no serviço/proxy, sem usar ADMINISTRADOR.
-- [ ] Implementar unicidade global de CPF/e-mail, credencial provisória e troca obrigatória no primeiro acesso.
-- [ ] Criar matrícula ativa para o servidor cadastrado.
+- [x] Implementar Usuario, TrilhaDeAprendizagem, Professor e MatriculaTrilha, seus identificadores, serviços e SPIs com D5, programação defensiva e `@NullMarked`.
+- [x] Restringir inclusão e consulta ao gestor da trilha nos serviços, sem usar ADMINISTRADOR; atualização/exclusão do vínculo docente são negadas pelo serviço.
+- [x] Validar unicidade global de CPF/e-mail, credencial codificada com troca pendente e troca da credencial pelo próprio usuário.
+- [x] Criar matrícula ativa para o servidor cadastrado.
+- [ ] Implementar o proxy de infraestrutura que também bloqueia alteração/exclusão do vínculo por acesso direto ao repositório (etapa 7).
+- [x] Validar com `mvn -q compile` usando Java 25.
 
 ### 5 — Desenvolver testes
 - [ ] Criar StepDefinitions do agregado e automatizar todos os cenários com Cucumber e Mockito.
