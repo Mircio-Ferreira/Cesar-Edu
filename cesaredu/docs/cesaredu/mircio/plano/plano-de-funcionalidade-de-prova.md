@@ -51,7 +51,7 @@ O modelo de projeto é `docs/cesaredu/context-map.cml` (Context Mapper). Ele imp
 | Gabarito | Cada `Alternativa` tem o indicador `correta`. O gabarito é a alternativa marcada de cada questão. Não há classe separada. |
 | Identificador | Artificial, `ProvaIdentificador` (autoincrementado), como o `CursoIdentificador`. |
 | Referência ao curso | Por `CursoIdentificador`, nunca pelo objeto `Curso`. |
-| Nota de corte | Objeto de valor `NotaCorte` (inteiro de 51 a 100), que valida RN2 na construção. |
+| Nota de corte | `int` de 51 a 100, validado no construtor de `Prova` (RN2). |
 | TentativaDeProva | Agregado próprio, `TentativaProva`. Guarda a `notaCorteAplicada` vigente na época (RN4). A execução da prova pelo aluno não faz parte de F1: o plano entrega só a entidade e a garantia de RN4. |
 | Iterator | `Prova` implementa `Iterable<Questao>` com `IteradorDeQuestoes`. `Questao` implementa `Iterable<Alternativa>`. `ProvaServico` valida RN1 e RN3 com `for` sobre a prova. |
 | Autorização | Ações `incluir`, `buscar`, `alterar` e `excluir` permitidas somente ao professor responsável pelo curso (RN6). Nem o gestor nem o administrador acessam provas, e o servidor também não. O menu "Provas" só aparece para o professor. |
@@ -90,8 +90,8 @@ Skill: `especificar-testes`.
 
 ### Etapa 3 — Projetar software
 Skill: `projetar-software` e `validar-modelo`.
-- [x] Em `docs/cesaredu/context-map.cml`, completar o rascunho com (o `notaCorte` fica `int` no mapa e vira o objeto de valor `NotaCorte` só no código):
-  - `Prova` (raiz): identificador, curso, `NotaCorte`, lista de `Questao`.
+- [x] Em `docs/cesaredu/context-map.cml`, completar o rascunho com:
+  - `Prova` (raiz): identificador, curso, `notaCorte` (`int`), lista de `Questao`.
   - `Questao`: enunciado, lista de `Alternativa`.
   - `Alternativa`: texto, correta.
   - `ProvaServico`: `incluir`, `buscar`, `alterar`, `excluir`.
@@ -101,19 +101,22 @@ Skill: `projetar-software` e `validar-modelo`.
 
 ### Etapa 4 — Desenvolver o domínio
 Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, pacote `cesar.edu.cesaredu.dominio.cesaredu.prova`.
-- [ ] `ProvaIdentificador` (herda de `ObjetoValorStringAbstrato`, implementa `IIdentificador`).
-- [ ] `NotaCorte` (objeto de valor, aceita só 51 a 100).
-- [ ] `Alternativa` e `Questao` (objetos de valor com mais de um atributo, implementam `IObjetoValor`). `Questao` valida o mínimo de 2 alternativas e exatamente 1 correta.
-- [ ] `IteradorDeQuestoes` e `Prova implements IAgregado<ProvaIdentificador>, Iterable<Questao>`. A prova exige ao menos 1 questão.
-- [ ] `ProvaAutorizacoes` e `ProvaServico` (estende `AgregadoServicoAbstrato`):
-  - `criarAutorizacoes`: só o papel PROFESSOR, e só quando é o responsável pelo curso (RN6). Não consultar ADMINISTRADOR nem GESTOR.
-  - `validarInclusao`: identificador vazio, professor responsável pelo curso (RN6), curso existente.
+- [x] `ProvaIdentificador` (herda de `ObjetoValorStringAbstrato`, implementa `IIdentificador`).
+- [x] `Alternativa` e `Questao` (objetos de valor, implementam `IObjetoValor`). `Questao` valida o mínimo de 2 alternativas e exatamente 1 correta (RN1) e implementa `Iterable<Alternativa>`.
+- [x] `IteradorDeQuestoes` e `Prova implements IAgregado<ProvaIdentificador>, Iterable<Questao>`. A prova exige ao menos 1 questão (RN1) e nota de corte de 51 a 100 (RN2). `Prova.gabarito()` percorre as questões com o iterador.
+- [x] `ProvaServico` (estende `AgregadoServicoAbstrato`, usa `AgregadoAutorizacoes<Prova>` direto, pois não há ação adicional):
+  - `criarAutorizacoes`: só o papel PROFESSOR, e só quando é o responsável pelo curso (RN6). Não consulta ADMINISTRADOR nem GESTOR.
+  - `validarInclusao`: identificador vazio, curso existente e professor responsável pelo curso (RN6, `NaoAutorizadoExcecao`).
   - `validarInclusaoAlteracao`: unicidade por curso com `existePorCurso` (RN5).
-  - `validarAlteracao`: o curso da prova não muda, e a prova revalidada passa por RN1 e RN2 (RN3).
-- [ ] `spi/IProvaRepositorio` e `spi/package-info.java`.
-- [ ] Mensagens de erro como constantes públicas no serviço, reutilizáveis nos testes.
-- [ ] Todos os pacotes com `package-info.java` anotado com `@NullMarked`.
-- [ ] Seguir as regras de `programar-defensivamente`: `Objects.requireNonNull` e `Validate` nas entradas.
+  - `validarAlteracao`: o curso da prova não muda (RN3).
+- [x] `spi/IProvaRepositorio` e `spi/package-info.java`.
+- [x] Agregado `TentativaProva` (RN4), no pacote `cesar.edu.cesaredu.dominio.cesaredu.tentativaprova`: `TentativaProvaIdentificador` e `TentativaProva`, com a fábrica `TentativaProva.registrar(prova, matricula, numero, nota)`, que copia a nota de corte da prova para `notaCorteAplicada`, e `isAprovada()`. Sem serviço nem repositório, porque o context map não os declara e a execução da prova pelo aluno não faz parte de F1.
+- [x] `MatriculaCursoIdentificador`, no pacote `...dominio.cesaredu.matriculacurso`, apenas o identificador, necessário para a referência da tentativa à matrícula. O agregado `MatriculaCurso` completo é de outra funcionalidade (a confirmar com a Amanda, para evitar conflito).
+- [x] Mensagens de erro como constantes públicas em `Prova`, `Questao` e `ProvaServico`.
+- [x] Todos os pacotes com `package-info.java` anotado com `@NullMarked`.
+- [x] Programação defensiva: `Objects.requireNonNull` e `Validate` nas entradas.
+- [x] Compilação do domínio conferida com `javac` (sem erros nem avisos). O build Maven completo ainda não foi rodado.
+- Desvios do plano original: não foram criados `NotaCorte` (a nota de corte é um `int` validado em `Prova`, para o JSON do backend mapear direto, como o `notaCorte` do context map) nem `ProvaAutorizacoes` (o serviço usa a classe base).
 
 ### Etapa 5 — Desenvolver os testes
 Skill: `desenvolver-testes`.
@@ -173,7 +176,7 @@ Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`.
 | Regra | Cenário em `prova.feature` | Onde é aplicada |
 |---|---|---|
 | RN1 | criação com questões e alternativas inválidas | `Questao`, `Prova`, `IteradorDeQuestoes` |
-| RN2 | nota de corte 50 recusada e 51 aceita | `NotaCorte` |
+| RN2 | nota de corte 50 recusada e 51 aceita | `Prova` (construtor) |
 | RN3 | edição que viola RN1 ou RN2 | `ProvaServico.validarAlteracao` |
 | RN4 | alteração da nota não muda tentativa antiga | `TentativaProva.notaCorteAplicada` |
 | RN5 | segunda prova no mesmo curso | `ProvaServico.validarInclusaoAlteracao`, `existePorCurso`, índice único em `PRO_PROVA.CUR_ID` |
