@@ -53,7 +53,8 @@ public class AvaliacaoCursoControlador {
 			@RequestBody AvaliacaoCursoRequisicao requisicao) {
 		Objects.requireNonNull(curso);
 		Objects.requireNonNull(requisicao);
-		servico.avaliar(curso, requisicao.nota(), requisicao.comentario());
+		// Comentário ausente equivale a comentário em branco, que o domínio trata como "sem comentário".
+		servico.avaliar(curso, requisicao.nota(), Objects.requireNonNullElse(requisicao.comentario(), ""));
 		return servicoAplicacao.minha(curso);
 	}
 
