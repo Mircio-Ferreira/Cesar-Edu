@@ -7,7 +7,7 @@
 **Padrão de projeto:** Observer (ver [padrao-projeto.md](../padrao-projeto.md))
 **Fonte da especificação:** [funcionalidades.md](../funcionalidades.md)
 **Cenários:** [cenarios-teste-bdd.md](../cenarios-teste-bdd.md)
-**Situação:** F2 e F1 implementadas na branch `funcionalidades_amanda` (a F1 sem telas); F3 ainda não começou. As telas da F2 (hooks, componentes, páginas, rotas e menu) e o endpoint de cursos disponíveis foram feitos e depois retirados da branch, por decisão da Amanda, e continuam na branch `backup/telas-amanda-f2`.
+**Situação:** F2, F1 e F3 implementadas na branch `funcionalidades_amanda` (F1 e F3 sem telas, só as chamadas à API). Os testes da F3 passaram no Maven da Amanda (domínio, infraestrutura e `ui-backend`); o context map também foi validado pelo Context Mapper, sem erros. As telas da F2 (hooks, componentes, páginas, rotas e menu) e o endpoint de cursos disponíveis foram feitos e depois retirados da branch, por decisão da Amanda, e continuam na branch `backup/telas-amanda-f2`.
 
 Um único plano cobre as três funcionalidades, porque elas compartilham o agregado `MatriculaCurso` e a infraestrutura do Observer.
 
@@ -136,13 +136,14 @@ Skill: `especificar-funcionalidade`.
 
 ### Etapa 2 — Especificar testes (BDD)
 Skill: `especificar-testes`.
-- [x] `progresso-aula.feature` (12 cenários), `avaliacao-curso.feature` (10) e `solicitacao-trilha.feature` (10, mais dois esquemas).
+- [x] `progresso-aula.feature` (12 cenários), `avaliacao-curso.feature` (14 execuções, com nota de 1 a 5 e comentário) e `solicitacao-trilha.feature` (10, mais dois esquemas).
 - [ ] Renomear `solicitacao-trilha.feature` para `solicitacao-acesso-trilha.feature`, porque a skill pede o nome do agregado.
 - [ ] Trocar "secretaria" por "gestor da trilha" no `Contexto` e nos cenários de RN3 da F1.
 - [x] F2: cenários de matrícula (RN4) em `progresso-aula.feature`; RN1 passou a ser testada na consulta do progresso e no registro de progresso, com cenário da matrícula concluída. 17 cenários.
 - [x] F2: o cenário de outro aluno ganhou o `Quando` ("Progresso de outro aluno não altera o meu percentual").
 - [x] F2: mudanças copiadas para `cenarios-de-teste-de-progresso-aula.md`.
-- [ ] F1 e F3: copiar as mudanças quando forem feitas.
+- [ ] F1: copiar as mudanças quando forem feitas.
+- [x] F3: as decisões (nota de 1 a 5, comentário opcional de até 1000 caracteres, matrícula concluída também avalia) foram copiadas para `cenarios-de-teste-de-avaliacao-curso.md`.
 
 ### Etapa 3 — Projetar software
 Skills: `projetar-software` e `validar-modelo`.
@@ -156,7 +157,8 @@ Skills: `projetar-software` e `validar-modelo`.
   - `Notificacao` (destinatario, mensagem, instante, lida) e o repositório dele.
   - Eventos como `DomainEvent`: `SolicitacaoRegistrada`, `AulaConcluida` e `AvaliacaoEnviada`.
 - [x] F2: blocos `MatriculaCurso`, `ProgressoAula` (com `DomainEvent AulaConcluida` e o observador `RecalculadorDeProgresso`) e `LogEstudo` (com `SequenciaDeEstudo` e o observador `RegistradorDeLogDeEstudo`) completados e validados sem erros. O validador foi rodado pela Amanda no terminal, porque o sandbox da IA não acessa o Maven Central.
-- [ ] F3 e F1: completar os blocos e validar.
+- [ ] F1: completar os blocos e validar.
+- [x] F3: blocos `AvaliacaoCurso` (com `Repository`, `DomainEvent AvaliacaoEnviada` e `Service AvaliacaoCursoServico`) e `ResumoAvaliacaoCurso` (com `RecalculadorDeMediaDoCurso`) reescritos no `context-map.cml`. Validados pela Amanda com o Context Mapper 6.12.0, sem erros.
 
 ### Etapa 4 — Desenvolver o domínio
 Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agregado em `cesar.edu.cesaredu.dominio.cesaredu`.
@@ -170,10 +172,10 @@ Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agreg
   - `matriculacurso`: `MatriculaCurso`, `SituacaoMatricula`, `MatriculaCursoServico` e `spi/IMatriculaCursoRepositorio`. Métodos de domínio: `permiteAcesso()` e `atualizarProgresso(concluidas, total)`.
   - `progressoaula`: `ProgressoAula`, `ProgressoAulaIdentificador`, `AulaConcluida`, `ProgressoAulaAutorizacoes` (ação `concluirAula`), `ProgressoAulaServico.concluirAula(matricula, aula)` e `RecalculadorDeProgresso`.
   - `logestudo`: `LogEstudo`, `LogEstudoIdentificador`, `SequenciaDeEstudo` e `RegistradorDeLogDeEstudo`.
-- [ ] **F3** — `avaliacaocurso`:
-  - `AvaliacaoCurso` (nota de 1 a 5), `AvaliacaoCursoIdentificador` e `AvaliacaoEnviada`.
-  - `AvaliacaoCursoAutorizacoes` (ação `avaliar`) e `AvaliacaoCursoServico.avaliar`, que cria ou altera conforme RN2.
-  - `ResumoAvaliacaoCurso` e `RecalculadorDeMediaDoCurso`.
+- [x] **F3** — compilado com `javac` junto com o D5, sem erros:
+  - `avaliacaocurso`: `AvaliacaoCurso` (nota de 1 a 5 e comentário opcional de até 1000 caracteres, com `nova` e `reavaliar`), `AvaliacaoCursoIdentificador`, `AvaliacaoEnviada` e `spi/IAvaliacaoCursoRepositorio`.
+  - `AvaliacaoCursoServico.avaliar(curso, nota, comentario)`: exige matrícula ativa ou concluída (RN1), cria ou altera a avaliação da matrícula (RN2) e publica `AvaliacaoEnviada` depois de gravar. Usa `AgregadoAutorizacoes` do D5 (sem classe de autorizações própria): só o servidor avalia, só o dono consulta e altera, ninguém exclui.
+  - `resumoavaliacaocurso`: `ResumoAvaliacaoCurso` (média e total), `ResumoAvaliacaoCursoIdentificador`, `spi/IResumoAvaliacaoCursoRepositorio` e o observador `RecalculadorDeMediaDoCurso` (RN3).
 - [x] **F1** — compilado com `javac -Xlint:all`, sem erros nem avisos:
   - `notificacao`: `Notificacao`, `NotificacaoIdentificador`, `SolicitacaoRegistrada`, `NotificadorDeGestor` e `spi/INotificacaoRepositorio`.
   - `solicitacaoacessotrilha`: `Justificativa` (arquivo novo) e a alteração **só aditiva** em `SolicitacaoAcessoTrilhaServico` (do Eric, com autorização da Amanda): construtor extra com `PublicadorDeEventos` e `Clock`, em que o construtor antigo passa a delegar com um publicador vazio, e o `solicitar` valida a justificativa e publica o evento depois de gravar.
@@ -183,7 +185,7 @@ Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agreg
 Skill: `desenvolver-testes`.
 - [x] Adicionado `cucumber-picocontainer` 7.34.8 (escopo `test`) ao `dominio-cesaredu/pom.xml`, com autorização da Amanda, e criado `ContextoAluno` (`...dominio.cesaredu.matriculacurso`, em `src/test/java`), o estado compartilhado: usuário atual, relógio, repositórios em memória e última exceção. Assim as frases comuns às três `.feature` ("que sou o aluno", "que possuo matrícula ativa no curso") têm uma só step definition. Confirmar com o grupo, porque muda o `pom` (risco 5).
 - [x] F2: `MatriculaCursoStepDefinitions` (frases comuns de aluno e matrícula) e `ProgressoAulaStepDefinitions` (progresso e log de estudo).
-- [ ] F3: `AvaliacaoCursoStepDefinitions`. Repositórios e `ISegurancaServico` simulados com Mockito, com mapas em memória.
+- [x] F3: `AvaliacaoCursoStepDefinitions` (55 frases de passo, cada uma casando com exatamente uma definição) e `ContextoAluno` estendido com os repositórios da avaliação e do resumo e com o `RecalculadorDeMediaDoCurso` ligado ao publicador. As 14 execuções passaram em um executor descartável que chama os mesmos passos. Depois, a Amanda rodou o `mvn test -pl dominio-cesaredu -am` e passou.
 - [x] F1: `ContextoSolicitacaoTrilha` e `SolicitacaoTrilhaStepDefinitions`. O contexto é próprio, e não o `CadastroTrilhaCenario` do Eric, porque cada classe de passos dele cria o seu contexto e o dele monta o serviço sem publicador. As frases de contexto são distintas das dele. Os 13 cenários (10, com os esquemas) passaram em uma simulação e **no `mvn test -pl dominio-cesaredu -am` da Amanda: 129 testes (a soma de todos os cenários dos `.feature`), 0 falhas e 10 erros, que são os 10 cenários da F3, ainda sem passos**.
 - [ ] Os observadores reais ficam ligados ao `PublicadorDeEventos` nos testes, para que os cenários de RN2 e RN3 testem o Observer de ponta a ponta.
 - [ ] Não alterar `CucumberTests`.
@@ -197,11 +199,13 @@ Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
 | `MTC_MATRICULA_CURSO` | MTC (existe) | + `MTC_PERCENTUAL_CONCLUSAO` int. Índice único (`CUR_ID`, `MTC_SERVIDOR`). |
 | `PRA_PROGRESSO_AULA` | PRA (existe) | + `PRA_DATA_CONCLUSAO` date. Índice único (`MTC_ID`, `AUL_ID`). |
 | `LES_LOG_ESTUDO` | LES | `LES_ID`, `LES_SERVIDOR`, `LES_DATA`. Índice único (`LES_SERVIDOR`, `LES_DATA`). |
-| `AVC_AVALIACAO_CURSO` | AVC | `AVC_ID`, `MTC_ID` (fk, **único**, garante RN2), `AVC_NOTA`, `AVC_COMENTARIO`. |
+| `AVC_AVALIACAO_CURSO` | AVC | `AVC_ID`, `MTC_ID` (fk, **único**, garante RN2), `AVC_NOTA`, `AVC_COMENTARIO` (1000, opcional). |
+| `RAC_RESUMO_AVALIACAO_CURSO` | RAC | `RAC_ID`, `CUR_ID` (fk, **único**: uma linha por curso), `RAC_MEDIA`, `RAC_TOTAL`. Mantida pelo observador. |
 | `RAC_RESUMO_AVALIACAO_CURSO` | RAC | `RAC_ID`, `CUR_ID` (fk, único), `RAC_MEDIA`, `RAC_TOTAL`. |
 | `SAT_SOLICITACAO_ACESSO_TRILHA` | SAT | Já existe (ERIC-F3). A F1 não alterou. |
 | `NOT_NOTIFICACAO` | NOT | `NOT_ID`, `USU_ID` (fk do destinatário), `NOT_MENSAGEM` (500), `NOT_INSTANTE`, `NOT_LIDA`. Índice (`USU_ID`, `NOT_INSTANTE`). |
 
+- [x] F3: `AVC_AVALIACAO_CURSO` e `RAC_RESUMO_AVALIACAO_CURSO` acrescentadas; os prefixos não colidem com nenhum em uso. Sintaxe do DBML não validada.
 - [x] F1: `NOT_NOTIFICACAO` acrescentada; o prefixo `NOT` não colide com nenhum em uso. Sintaxe do DBML não validada (sem `dbml2sql` no ambiente da IA).
 
 ### Etapa 7 — Infraestrutura do domínio
@@ -209,6 +213,7 @@ Skill: `desenvolver-infraestrutura-dominio-d5`.
 - [ ] Mover `MatriculaCursoJpa` e `ProgressoAulaJpa` de `infraestrutura...integracao` para `...matriculacurso` e `...progressoaula`, **mantendo o nome das classes**. Assim as consultas JPQL do Gabriel (`from MatriculaCursoJpa m`) continuam funcionando. Atualizar o import em `MatriculaReferenciaJpaRepositorio` (Mircio). Não pode haver duas entidades com o mesmo nome.
 - [ ] Na consulta do Gabriel, trocar `m.situacao = 'ATIVA'` por `m.situacao in ('ATIVA', 'CONCLUIDA')`, depois de combinar com ele.
 - [x] F2 e F1: entidades JPA, interfaces Spring Data, repositórios e testes `@DataJpaTest`. Na F1: `NotificacaoJpa`, `NotificacaoRepositorio` e `OutraTrilhaAplicacaoRepositorio` (consulta de leitura, com dois `select` simples montados em Java). As entidades do Eric só são lidas.
+- [x] F3: `AvaliacaoCursoJpa` e `ResumoAvaliacaoCursoJpa` (em `integracao`, como as entidades da F2), `AvaliacaoCursoRepositorio` (com soma e contagem das notas por curso via JPQL) e `ResumoAvaliacaoCursoRepositorio`, com o teste `@DataJpaTest` `AvaliacaoCursoRepositorioTest`. Aprovados no `mvn test -pl infraestrutura -am` da Amanda.
 - [ ] `mvn test -pl infraestrutura -am`, incluindo os testes já existentes do Gabriel e do Mircio.
 
 ### Etapa 8 — Backend
@@ -216,15 +221,15 @@ Skill: `desenvolver-backend-d5`.
 - [x] F2: `AprendizagemConfiguracao` no `ui-backend` (pacote `...ui.backend.aprendizagem`; o nome do plano era `EventosConfiguracao`): beans `Clock`, `RecalculadorDeProgresso`, `RegistradorDeLogDeEstudo`, `PublicadorDeEventos` e `SequenciaDeEstudoAplicacaoServico`.
 - [x] F2 `aplicacao`: projeções, consultas, ordenações, serviços e SPIs de "Meus cursos" (`matriculacurso`) e "Aulas do curso com progresso" (`progressoaula`), mais `logestudo.SequenciaDeEstudoAplicacaoServico`.
 - [x] F2 `infraestrutura`: `MatriculaCursoAplicacaoRepositorio` e `ProgressoAulaAplicacaoRepositorio`, com as consultas JPQL nos `...JpaRepositorio` da própria Amanda e testes `@DataJpaTest`. A lista de aulas exige matrícula ativa ou concluída (RN1).
-- [ ] F3: avaliações do curso e resumo (média e total).
+- [x] F3 `aplicacao`: `AvaliacaoCursoAplicacaoServico` (`resumo` e `minha`) e as projeções `ResumoAvaliacaoProjecao` e `MinhaAvaliacaoProjecao`. A `AprendizagemConfiguracao` passou a registrar o `RecalculadorDeMediaDoCurso`, sem o qual o evento não teria observador, e esse serviço.
 - [x] F1: "outras trilhas" do aluno (`GET /backend/cesaredu/outra-trilha`, com `DISPONIVEL`, `PENDENTE` e `REJEITADA`) e "minhas notificações" (`GET /backend/cesaredu/notificacao/minhas`).
 - [x] F2 controladores:
   - `/backend/cesaredu/matricula-curso`: `POST cursos/{curso}/matricular` (endpoint dedicado, sem corpo, por decisão da Amanda) e `GET pesquisa` ("Meus cursos"). Os endpoints herdados do D5 continuam existindo, mas alterar e excluir são negados a todos.
   - `/backend/cesaredu/progresso-aula`: `POST cursos/{curso}/aulas/{aula}/concluir`, `GET pesquisa?curso=...` e `GET sequencia`.
-- [ ] F3: `/backend/cesaredu/avaliacao-curso` (ação `avaliar`, pesquisa).
+- [x] F3 controlador `/backend/cesaredu/avaliacao-curso`, com Swagger: `POST cursos/{curso}/avaliar` (corpo `{nota, comentario}`), `GET cursos/{curso}/minha` e `GET cursos/{curso}/resumo`. Não herda do controlador abstrato do D5, porque a F3 não tem pesquisa. Teste de ponta a ponta `AvaliacaoCursoControladorTest` (8 testes). Aprovado no `mvn test` do `ui-backend` da Amanda, depois de uma correção do NullAway (o comentário ausente passa como texto vazio).
 - [x] F1: o `POST solicitar` já existia no controlador do Eric e agora aplica a RN2 e a RN3 pelo serviço, sem alterar o controlador. Controladores novos: `OutraTrilhaControlador` e `NotificacaoControlador`, com Swagger. A `AprendizagemConfiguracao` registra o `NotificadorDeGestor` e os serviços de leitura. `SolicitacaoTrilhaControladorTest` (10 testes de ponta a ponta) cobre o fluxo inteiro.
 - [x] F2: `AutenticacaoRecurso` e `AutenticacaoControlador` (do Mircio, alterados com autorização da Amanda) ganharam `matriculaCurso` e `progressoAula`.
-- [ ] F3: acrescentar as autorizações do agregado com item no menu. A F1 não precisou: ela não tem menu no backend.
+- F3: sem item de menu nem autorizações em `AutenticacaoRecurso`, como a F1 (sem telas). O Mircio não foi alterado.
 - [x] F2: testes de controlador com MockMvc, segurança real e banco em memória (`MatriculaCursoControladorTest` e `ProgressoAulaControladorTest`, com a base `AprendizagemControladorTesteBase`), e Swagger (`@Tag`, `@Operation`, `@ApiResponse`) nos endpoints novos. **Pendente:** rodar no Maven (`mvn test -pl ui-backend -am -Dtest='*ControladorTest,*RepositorioTest' -Dsurefire.failIfNoSpecifiedTests=false`).
 - Desvio: o "outro aluno" dos testes é autenticado com `user("aluno2")` do Spring Security Test, então a `SegurancaConfiguracao` **não** foi alterada.
 
@@ -245,7 +250,7 @@ Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Segui
 - [ ] Build do frontend e teste manual com o backend.
 - [x] F2: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a situação "implementado" e o local dos observadores.
 - [x] F1: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a F1 implementada.
-- [ ] F3: atualizar a rastreabilidade quando for implementada.
+- [x] F3: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a F3 implementada.
 - [x] F2 e F1: `docs/uso-ia/amanda-luz/` atualizado com o que foi gerado com apoio de IA.
 - [ ] Commits pequenos, por etapa, em português, com `(AMANDA-Fx)` no título.
 
@@ -276,13 +281,18 @@ Os cenários estão em `solicitacao-trilha.feature` (10 cenários, 13 execuçõe
 
 Frontend: as chamadas à API estão em `solicitacao-trilha-api.ts`, testadas em `solicitacao-trilha-api.test.ts` (8 testes). Telas, rotas e menu não foram feitos.
 
-### AMANDA-F3 (prevista)
+### AMANDA-F3 (implementada)
 
-| Regra | Cenários | Onde será aplicada |
-|---|---|---|
-| F3 RN1 | sem concluir, concluída, sem matrícula, inativa | `AvaliacaoCursoServico.avaliar` e `MatriculaCurso.permiteAcesso` |
-| F3 RN2 | reavaliar atualiza, alunos diferentes, outro curso | `AvaliacaoCursoServico.avaliar` (`buscarPorMatricula`) e `AVC.MTC_ID` único |
-| F3 RN3 | primeira, média de dois, editar sem mudar o total | `AvaliacaoEnviada`, `RecalculadorDeMediaDoCurso`, `ResumoAvaliacaoCurso` |
+Os cenários estão em `avaliacao-curso.feature` (14 execuções). Aprovados no `mvn test` do domínio, da infraestrutura e do `ui-backend`, rodado pela Amanda.
+
+| Regra | Cenários | Domínio | Banco | Endpoint | Testes automatizados |
+|---|---|---|---|---|---|
+| RN1 — matrícula ativa ou concluída, sem exigir conclusão | 4: ativa sem concluir; concluída; sem matrícula; inativa | `AvaliacaoCursoServico.avaliar`, `MatriculaCurso.permiteAcesso` | `MTC_MATRICULA_CURSO` | `POST .../avaliacao-curso/cursos/{curso}/avaliar` | `AvaliacaoCursoControladorTest.alunoMatriculadoAvaliaOCursoSemTerloConcluido`, `alunoSemMatriculaNaoAvalia` |
+| RN2 — uma avaliação por aluno e curso, editável | 3: reavaliar atualiza; alunos diferentes; outro curso | `AvaliacaoCursoServico.avaliar` (`existePorMatricula`, `reavaliar`) | `AVC_AVALIACAO_CURSO` (`MTC_ID` único) | `POST .../avaliar`, `GET .../minha` | `AvaliacaoCursoRepositorioTest.alterarMantemUmaUnicaAvaliacaoDaMatricula`; `AvaliacaoCursoControladorTest.reavaliarAtualizaAAvaliacaoSemDuplicar`, `cadaAlunoVeSomenteAPropriaAvaliacao` |
+| RN3 — média e total recalculados | 3: primeira; média de dois; editar sem mudar o total | `AvaliacaoEnviada`, `RecalculadorDeMediaDoCurso`, `ResumoAvaliacaoCurso` | `RAC_RESUMO_AVALIACAO_CURSO` (`CUR_ID` único) | `GET .../cursos/{curso}/resumo` | `AvaliacaoCursoRepositorioTest.somaEContaAsAvaliacoesApenasDoCurso`, `guardaEAlteraOResumoDoCurso`; `AvaliacaoCursoControladorTest.mediaEOTotalSaoRecalculadosAoLongoDasAvaliacoes` |
+| Nota de 1 a 5 e comentário opcional de até 1000 caracteres | 4: nota 0 e 6 (esquema); comentário em branco; comentário de 1001 caracteres | construtor de `AvaliacaoCurso` | `AVC_NOTA`, `AVC_COMENTARIO` (1000) | `POST .../avaliar` (422) | `AvaliacaoCursoControladorTest.notaForaDoIntervaloEComentarioLongoSaoRecusados`, `comentarioEOpcional` |
+
+Frontend: as chamadas à API estão em `avaliacao-curso-api.ts`, testadas em `avaliacao-curso-api.test.ts` (7 testes; o `npm test` passou com 38 testes no total). Telas, rotas e menu não foram feitos.
 
 ## 6. Riscos e pontos a confirmar
 
@@ -296,7 +306,7 @@ Frontend: as chamadas à API estão em `solicitacao-trilha-api.ts`, testadas em 
 8. **Pontos abertos da especificação:**
    - concluir de novo uma aula já concluída (decidido: é recusado, com cenário em `progresso-aula.feature`);
    - excluir avaliação (fora do escopo);
-   - comentário obrigatório (proposta: opcional).
+   - comentário obrigatório (decidido: opcional, com até 1000 caracteres).
 
 ## 7. Dependência das funcionalidades do Eric
 

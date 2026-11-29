@@ -16,7 +16,15 @@ import java.util.Map;
 import java.util.Optional;
 
 import cesar.edu.cesaredu.dominio.cesaredu.aula.AulaIdentificador;
+import cesar.edu.cesaredu.dominio.cesaredu.avaliacaocurso.AvaliacaoCurso;
+import cesar.edu.cesaredu.dominio.cesaredu.avaliacaocurso.AvaliacaoCursoIdentificador;
+import cesar.edu.cesaredu.dominio.cesaredu.avaliacaocurso.AvaliacaoCursoServico;
+import cesar.edu.cesaredu.dominio.cesaredu.avaliacaocurso.spi.IAvaliacaoCursoRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.curso.Curso;
+import cesar.edu.cesaredu.dominio.cesaredu.resumoavaliacaocurso.RecalculadorDeMediaDoCurso;
+import cesar.edu.cesaredu.dominio.cesaredu.resumoavaliacaocurso.ResumoAvaliacaoCurso;
+import cesar.edu.cesaredu.dominio.cesaredu.resumoavaliacaocurso.ResumoAvaliacaoCursoIdentificador;
+import cesar.edu.cesaredu.dominio.cesaredu.resumoavaliacaocurso.spi.IResumoAvaliacaoCursoRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.curso.CursoIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.curso.SituacaoCurso;
 import cesar.edu.cesaredu.dominio.cesaredu.curso.spi.ICursoRepositorio;
@@ -75,10 +83,15 @@ public class ContextoAluno {
 	public final Map<String, MatriculaCurso> matriculas = new HashMap<>();
 	public final Map<String, ProgressoAula> progressos = new HashMap<>();
 	public final List<LogEstudo> logs = new ArrayList<>();
+	public final Map<String, AvaliacaoCurso> avaliacoes = new HashMap<>();
+	public final Map<String, ResumoAvaliacaoCurso> resumos = new HashMap<>();
 
 	public final RelogioDeTeste relogio = new RelogioDeTeste();
 	public final MatriculaCursoServico matriculaServico;
 	public final ProgressoAulaServico progressoServico;
+	public final AvaliacaoCursoServico avaliacaoServico;
+	public final IAvaliacaoCursoRepositorio avaliacaoRepositorio = mock(IAvaliacaoCursoRepositorio.class);
+	public final IResumoAvaliacaoCursoRepositorio resumoRepositorio = mock(IResumoAvaliacaoCursoRepositorio.class);
 	public final IMatriculaCursoRepositorio matriculaRepositorio = mock(IMatriculaCursoRepositorio.class);
 	public final IProgressoAulaRepositorio progressoRepositorio = mock(IProgressoAulaRepositorio.class);
 	public final ILogEstudoRepositorio logRepositorio = mock(ILogEstudoRepositorio.class);
@@ -89,6 +102,8 @@ public class ContextoAluno {
 	private int proximaMatricula = 1;
 	private int proximoProgresso = 1;
 	private int proximoLog = 1;
+	private int proximaAvaliacao = 1;
+	private int proximoResumo = 1;
 
 	public String usuario = "";
 	public CursoIdentificador cursoAtual = new CursoIdentificador("0");
@@ -101,13 +116,17 @@ public class ContextoAluno {
 		simularMatriculas();
 		simularProgressos();
 		simularLogs();
+		simularAvaliacoes();
 
 		var publicador = new PublicadorDeEventos(List.of(
 				new RecalculadorDeProgresso(matriculaRepositorio, progressoRepositorio),
-				new RegistradorDeLogDeEstudo(matriculaRepositorio, logRepositorio)));
+				new RegistradorDeLogDeEstudo(matriculaRepositorio, logRepositorio),
+				new RecalculadorDeMediaDoCurso(avaliacaoRepositorio, resumoRepositorio)));
 		matriculaServico = new MatriculaCursoServico(segurancaServico, matriculaRepositorio, cursoRepositorio);
 		progressoServico = new ProgressoAulaServico(segurancaServico, progressoRepositorio, matriculaRepositorio,
 				publicador, relogio);
+		avaliacaoServico = new AvaliacaoCursoServico(segurancaServico, avaliacaoRepositorio, matriculaRepositorio,
+				publicador);
 	}
 
 	private void simularCursos() {
@@ -165,6 +184,69 @@ public class ContextoAluno {
 				.getOrDefault(chamada.getArgument(1), List.of()).contains(chamada.getArgument(0)));
 	}
 
+	private void simularAvaliacoes() {
+		when(avaliacaoRepositorio.incluir(any())).thenAnswer(chamada -> {
+			AvaliacaoCurso avaliacao = chamada.getArgument(0);
+			var identificador = new AvaliacaoCursoIdentificador(String.valueOf(proximaAvaliacao++));
+			var incluida = new AvaliacaoCurso(Optional.of(identificador), avaliacao.getMatricula(), avaliacao.getNota(),
+					avaliacao.getComentario());
+			avaliacoes.put(identificador.toString(), incluida);
+			return incluida;
+		});
+		org.mockito.Mockito.doAnswer(chamada -> {
+			AvaliacaoCurso avaliacao = chamada.getArgument(0);
+			avaliacoes.put(avaliacao.getIdentificador().orElseThrow().toString(), avaliacao);
+			return null;
+		}).when(avaliacaoRepositorio).alterar(any());
+		when(avaliacaoRepositorio.existePorIdentificador(any()))
+				.thenAnswer(chamada -> avaliacoes.containsKey(chamada.getArgument(0).toString()));
+		when(avaliacaoRepositorio.buscarPorIdentificador(any())).thenAnswer(chamada -> {
+			var avaliacao = avaliacoes.get(chamada.getArgument(0).toString());
+			if (avaliacao == null) {
+				throw new AgregadoInexistenteExcecao(
+						String.format(AvaliacaoCursoServico.IDENTIFICADOR_INEXISTENTE_MODELO, chamada.getArgument(0)));
+			}
+			return avaliacao;
+		});
+		when(avaliacaoRepositorio.existePorMatricula(any())).thenAnswer(
+				chamada -> avaliacoes.values().stream().anyMatch(a -> a.getMatricula().equals(chamada.getArgument(0))));
+		when(avaliacaoRepositorio.buscarPorMatricula(any())).thenAnswer(chamada -> avaliacoes.values().stream()
+				.filter(a -> a.getMatricula().equals(chamada.getArgument(0))).findFirst()
+				.orElseThrow(() -> new AgregadoInexistenteExcecao("Matrícula sem avaliação")));
+		when(avaliacaoRepositorio.somarNotasDoCurso(any())).thenAnswer(chamada -> avaliacoesDoCurso(chamada.getArgument(0))
+				.stream().mapToInt(AvaliacaoCurso::getNota).sum());
+		when(avaliacaoRepositorio.contarDoCurso(any()))
+				.thenAnswer(chamada -> avaliacoesDoCurso(chamada.getArgument(0)).size());
+
+		when(resumoRepositorio.incluir(any())).thenAnswer(chamada -> {
+			ResumoAvaliacaoCurso resumo = chamada.getArgument(0);
+			var identificador = new ResumoAvaliacaoCursoIdentificador(String.valueOf(proximoResumo++));
+			var incluido = new ResumoAvaliacaoCurso(Optional.of(identificador), resumo.getCurso(), resumo.getMedia(),
+					resumo.getTotal());
+			resumos.put(resumo.getCurso().toString(), incluido);
+			return incluido;
+		});
+		org.mockito.Mockito.doAnswer(chamada -> {
+			ResumoAvaliacaoCurso resumo = chamada.getArgument(0);
+			resumos.put(resumo.getCurso().toString(), resumo);
+			return null;
+		}).when(resumoRepositorio).alterar(any());
+		when(resumoRepositorio.existePorCurso(any()))
+				.thenAnswer(chamada -> resumos.containsKey(chamada.getArgument(0).toString()));
+		when(resumoRepositorio.buscarPorCurso(any())).thenAnswer(chamada -> {
+			var resumo = resumos.get(chamada.getArgument(0).toString());
+			if (resumo == null) {
+				throw new AgregadoInexistenteExcecao("Curso sem resumo de avaliações");
+			}
+			return resumo;
+		});
+	}
+
+	private List<AvaliacaoCurso> avaliacoesDoCurso(CursoIdentificador curso) {
+		return avaliacoes.values().stream()
+				.filter(a -> matriculas.get(a.getMatricula().toString()).getCurso().equals(curso)).toList();
+	}
+
 	private void simularLogs() {
 		when(logRepositorio.incluir(any())).thenAnswer(chamada -> {
 			LogEstudo log = chamada.getArgument(0);
@@ -201,6 +283,16 @@ public class ContextoAluno {
 	}
 
 	// ----- apoio aos steps -----
+
+	/** A avaliação do servidor para o curso, ou `null` se ele ainda não avaliou. */
+	public AvaliacaoCurso avaliacaoDe(String servidor, CursoIdentificador curso) {
+		var matricula = matriculaDe(servidor, curso);
+		if (matricula == null) {
+			return null;
+		}
+		return avaliacoes.values().stream().filter(a -> a.getMatricula().equals(matricula.getIdentificador().orElseThrow()))
+				.findFirst().orElse(null);
+	}
 
 	public UsuarioIdentificador usuarioAtual() {
 		return new UsuarioIdentificador(usuario);
