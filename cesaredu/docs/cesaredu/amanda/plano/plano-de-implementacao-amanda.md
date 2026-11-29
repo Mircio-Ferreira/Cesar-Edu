@@ -7,7 +7,7 @@
 **Padrão de projeto:** Observer (ver [padrao-projeto.md](../padrao-projeto.md))
 **Fonte da especificação:** [funcionalidades.md](../funcionalidades.md)
 **Cenários:** [cenarios-teste-bdd.md](../cenarios-teste-bdd.md)
-**Situação:** F2, F1 e F3 implementadas na branch `funcionalidades_amanda` (F1 e F3 sem telas, só as chamadas à API). Os testes da F3 passaram no Maven da Amanda (domínio, infraestrutura e `ui-backend`); o context map também foi validado pelo Context Mapper, sem erros. As telas da F2 (hooks, componentes, páginas, rotas e menu) e o endpoint de cursos disponíveis foram feitos e depois retirados da branch, por decisão da Amanda, e continuam na branch `backup/telas-amanda-f2`.
+**Situação:** F2, F1 e F3 implementadas na branch `funcionalidades_amanda` (com as telas do servidor, no visual do protótipo). Os testes da F3 passaram no Maven da Amanda (domínio, infraestrutura e `ui-backend`); o context map também foi validado pelo Context Mapper, sem erros. As telas foram refeitas na branch `telas`, no visual do `docs/prototipo-telas`, e o endpoint de cursos disponíveis voltou do backup. Os testes de frontend passam (88), mas o visual não foi conferido em um navegador pela IA, e o backend restaurado (cursos disponíveis) ainda não foi rodado no Maven.
 
 Um único plano cobre as três funcionalidades, porque elas compartilham o agregado `MatriculaCurso` e a infraestrutura do Observer.
 
@@ -234,20 +234,22 @@ Skill: `desenvolver-backend-d5`.
 - Desvio: o "outro aluno" dos testes é autenticado com `user("aluno2")` do Spring Security Test, então a `SegurancaConfiguracao` **não** foi alterada.
 
 ### Etapa 9 — Frontend
-**F1 (feito, só os endpoints):** `solicitacao-trilha-api.ts` tem `listarOutrasTrilhas`, `solicitarAcessoATrilha`, `listarMinhasNotificacoes` e `justificativaValida` (a mesma regra dos 10 a 500 caracteres no navegador), com 8 testes. Telas, rotas e menu não foram feitos. As telas da F2 estão em `backup/telas-amanda-f2`.
-
-Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Seguir o protótipo em `docs/prototipo-telas` (submódulo), em especial `slides/apresentacao-amanda.html`.
-- [ ] Rotas `lazy` com loader:
-  - `/cesaredu/meus-cursos`
-  - `/cesaredu/curso/:id/progresso`
-  - `/cesaredu/curso/:id/avaliacao`
-  - `/cesaredu/solicitacao-acesso-trilha/inclusao` e `/pesquisa`
-- [ ] Barra de progresso, indicador de streak, estrelas de avaliação e formulário de justificativa com contador de caracteres (React Hook Form).
-- [ ] Menu "Meus cursos" e "Solicitar acesso a trilha", visíveis só ao `SERVIDOR`.
+Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Telas no visual do protótipo em `docs/prototipo-telas` (submódulo), organizadas por funcionalidade em `app/aluno/` (`componentes`, `hooks`, `modelo`, `paginas`, `teste`), com TanStack Query e React Hook Form. As chamadas à API continuam em `app/aprendizagem/`.
+- [x] **Visual:** `aluno/aluno.css` é o `style.css` do protótipo isolado sob `.ce`, para não colidir com o Bootstrap; as classes que o Bootstrap também define ganharam o prefixo `ce-` (`ce-row`, `ce-col`, `ce-card`, `ce-btn`, `ce-badge`, `ce-progress`, `ce-modal`, `ce-toast`).
+- [x] **Tela inicial pública** (`/`) e **login** no visual do protótipo; quem já tem sessão vai para a plataforma (servidor para `/aluno/trilhas`, os demais para `/inicio`).
+- [x] **Área do servidor** (`/aluno`, só `SERVIDOR`, sem a barra escura do restante da aplicação), com menu lateral Trilhas, Avisos e Solicitar acesso:
+  - `trilhas`: progresso nos meus cursos, sequência de estudo, meus cursos com nota média (F3), cursos disponíveis com o modal "Iniciar curso" e a seção "Outras trilhas" (F1).
+  - `cursos/:curso` e `cursos/:curso/aulas/:aula` (F2): módulos e aulas, "Marcar como concluída", progresso do curso e modal "Aula concluída".
+  - `cursos/:curso/avaliar` (F3), mais as estrelas de atalho e o modal "Avaliar curso" na aula.
+  - `solicitar` (F1): o formulário com a justificativa de 10 a 500 caracteres e o contador.
+  - `avisos` (F1): as minhas notificações.
+- [x] **Testes:** Testing Library com o `fetch` simulado, rodando as rotas reais (`npm test`, 88 testes aprovados; `tsc` e `vite build` sem erros).
+- **Fora do que o backend entrega, e por isso fora das telas:** nome e secretaria da trilha do aluno, quantidade de cursos e aulas das outras trilhas, "Meus pedidos", mural de avisos do gestor, vídeo, materiais e comentários da aula, e a prova do curso.
+- **Arquivos compartilhados alterados:** `rotas.tsx` (tela inicial e rotas do aluno), `App.tsx` (esconde a barra nas rotas com `handle.semBarra`), `login/Login.tsx` (só o visual e o destino padrão) e uma asserção de `App.test.tsx`.
 
 ### Etapa 10 — Fechamento
 - [ ] `mvn test` completo, com todos os cenários Cucumber verdes, incluindo os de colegas.
-- [ ] Build do frontend e teste manual com o backend.
+- [x] Build do frontend (`vite build`) sem erros. **Pendente:** teste manual com o backend, no navegador, pela Amanda.
 - [x] F2: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a situação "implementado" e o local dos observadores.
 - [x] F1: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a F1 implementada.
 - [x] F3: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a F3 implementada.
@@ -267,7 +269,7 @@ Cada regra está ligada ao que a aplica, ao banco, à API e aos testes que a exe
 | RN3 — log diário de estudo e sequência de dias | 4: primeiro log; mesmo dia não duplica; dia seguinte; pular um dia | `RegistradorDeLogDeEstudo`, `SequenciaDeEstudo`, `SequenciaDeEstudoAplicacaoServico` | `LES_LOG_ESTUDO` (único por servidor e data) | `GET .../progresso-aula/sequencia` | `LogEstudoRepositorioTest`; `ProgressoAulaControladorTest.alunoSemEstudoTemSequenciaZero` e `concluirUmaAulaAtualizaOPercentualOLogEAsAulas` |
 | RN4 — matrícula em curso publicado, uma por curso | 4: curso publicado; curso em rascunho recusado; segunda matrícula recusada; matrícula de outro aluno não impede | `MatriculaCurso.nova`, `MatriculaCursoServico` | `MTC_MATRICULA_CURSO` (único por curso e servidor) | `POST .../matricula-curso/cursos/{curso}/matricular` | `MatriculaCursoControladorTest` (matricular, duplicada, rascunho, inexistente, perfis); `MatriculaCursoRepositorioTest.umServidorNaoTemDuasMatriculasNoMesmoCurso` |
 
-Frontend: as chamadas à API estão em `aprendizagem-api.ts`, testadas em `aprendizagem-api.test.ts` (8 testes). Telas, rotas e menu ainda não foram feitos.
+Frontend: as chamadas à API estão em `aprendizagem-api.ts`, testadas em `aprendizagem-api.test.ts` (8 testes). As telas estão em `app/aluno` (etapa 9).
 
 ### AMANDA-F1 (implementada)
 
@@ -279,7 +281,7 @@ Os cenários estão em `solicitacao-trilha.feature` (10 cenários, 13 execuçõe
 | RN2 — justificativa de 10 a 500 caracteres | 7 execuções: 0, 9 e 501 recusados; 10 e 500 aceitos; só espaços; espaços nas pontas | `Justificativa`, usada em `SolicitacaoAcessoTrilhaServico.solicitar` | (sem coluna nova) | `POST .../solicitar` (422 com a mensagem da regra) | `SolicitacaoTrilhaControladorTest.justificativaForaDoTamanhoEhRecusadaENaoGravaNemNotifica` e `justificativaNosLimitesEhAceita`; `justificativaValida` em `solicitacao-trilha-api.test.ts` |
 | RN3 — notificação ao gestor da trilha | 4: gestor da trilha notificado; outro gestor não; pedido recusado por justificativa inválida e por duplicidade não notificam | `SolicitacaoRegistrada`, `NotificadorDeGestor`, `Notificacao` | `NOT_NOTIFICACAO` | `GET .../notificacao/minhas` | `NotificacaoRepositorioTest`; `SolicitacaoTrilhaControladorTest.gestorDaTrilhaRecebeANotificacaoEOutrosUsuariosNao` e `pedidoDuplicadoEhRecusadoENaoGeraNovaNotificacao` |
 
-Frontend: as chamadas à API estão em `solicitacao-trilha-api.ts`, testadas em `solicitacao-trilha-api.test.ts` (8 testes). Telas, rotas e menu não foram feitos.
+Frontend: as chamadas à API estão em `solicitacao-trilha-api.ts`, testadas em `solicitacao-trilha-api.test.ts` (8 testes). As telas estão em `app/aluno` (etapa 9).
 
 ### AMANDA-F3 (implementada)
 
@@ -292,7 +294,7 @@ Os cenários estão em `avaliacao-curso.feature` (14 execuções). Aprovados no 
 | RN3 — média e total recalculados | 3: primeira; média de dois; editar sem mudar o total | `AvaliacaoEnviada`, `RecalculadorDeMediaDoCurso`, `ResumoAvaliacaoCurso` | `RAC_RESUMO_AVALIACAO_CURSO` (`CUR_ID` único) | `GET .../cursos/{curso}/resumo` | `AvaliacaoCursoRepositorioTest.somaEContaAsAvaliacoesApenasDoCurso`, `guardaEAlteraOResumoDoCurso`; `AvaliacaoCursoControladorTest.mediaEOTotalSaoRecalculadosAoLongoDasAvaliacoes` |
 | Nota de 1 a 5 e comentário opcional de até 1000 caracteres | 4: nota 0 e 6 (esquema); comentário em branco; comentário de 1001 caracteres | construtor de `AvaliacaoCurso` | `AVC_NOTA`, `AVC_COMENTARIO` (1000) | `POST .../avaliar` (422) | `AvaliacaoCursoControladorTest.notaForaDoIntervaloEComentarioLongoSaoRecusados`, `comentarioEOpcional` |
 
-Frontend: as chamadas à API estão em `avaliacao-curso-api.ts`, testadas em `avaliacao-curso-api.test.ts` (7 testes; o `npm test` passou com 38 testes no total). Telas, rotas e menu não foram feitos.
+Frontend: as chamadas à API estão em `avaliacao-curso-api.ts`, testadas em `avaliacao-curso-api.test.ts` (7 testes; o `npm test` passou com 38 testes no total). As telas estão em `app/aluno` (etapa 9).
 
 ## 6. Riscos e pontos a confirmar
 
