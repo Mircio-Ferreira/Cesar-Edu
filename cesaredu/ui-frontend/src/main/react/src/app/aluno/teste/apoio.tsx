@@ -1,8 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
-import type { ReactElement } from 'react';
-import { createMemoryRouter, type RouteObject } from 'react-router';
+import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+import { clienteConsultas } from '../../../d5';
+import { rotas } from '../../rotas';
 import type {
   CursoDisponivelProjecao,
   MatriculaCursoProjecao,
@@ -65,19 +66,23 @@ export function json(corpo: unknown, status = 200) {
   return Response.json(corpo, { status });
 }
 
-/** Renderiza as rotas dadas, em um roteador em memória, com um cliente de consultas novo (sem repetir tentativas). */
-export function renderizarRotas(rotas: RouteObject[], caminho: string) {
-  const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+/** Responde ao `fetch` por prefixo de endereço; o que não está no mapa devolve 404. */
+export function simularBackend(respostas: Record<string, () => Response>) {
+  const fetchSimulado = vi.fn(async (caminho: string, _opcoes?: RequestInit) => {
+    const chave = Object.keys(respostas).find((prefixo) => caminho.startsWith(prefixo));
+    return chave ? respostas[chave]!() : new Response(null, { status: 404 });
+  });
+  vi.stubGlobal('fetch', fetchSimulado);
+  return fetchSimulado;
+}
+
+/** Renderiza a aplicação inteira (as rotas reais) em um roteador em memória, no caminho dado. */
+export function renderizarAplicacao(caminho: string) {
   const roteador = createMemoryRouter(rotas, { initialEntries: [caminho] });
   render(
-    <QueryClientProvider client={cliente}>
+    <QueryClientProvider client={clienteConsultas}>
       <RouterProvider router={roteador} />
     </QueryClientProvider>,
   );
   return roteador;
-}
-
-/** Renderiza um único elemento dentro de uma rota. */
-export function renderizarPagina(elemento: ReactElement, caminho = '/', padrao = '/') {
-  return renderizarRotas([{ path: padrao, element: elemento }], caminho);
 }

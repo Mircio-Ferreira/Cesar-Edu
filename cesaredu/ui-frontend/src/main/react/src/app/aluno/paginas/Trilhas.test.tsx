@@ -1,35 +1,23 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter } from 'react-router';
-import { RouterProvider } from 'react-router/dom';
 import { clienteConsultas } from '../../../d5';
-import { rotas } from '../../rotas';
-import { cursoDisponivelDeExemplo, json, matriculaDeExemplo, pesquisa } from '../teste/apoio';
+import {
+  cursoDisponivelDeExemplo,
+  json,
+  matriculaDeExemplo,
+  pesquisa,
+  renderizarAplicacao,
+  simularBackend,
+} from '../teste/apoio';
 
 const SERVIDOR = { usuario: 'ana', autorizacoes: ['SERVIDOR'] };
 
-/** Responde ao `fetch` por endereço; o que não está no mapa devolve 404. */
-function simularBackend(respostas: Record<string, () => Response>) {
-  const fetchSimulado = vi.fn(async (caminho: string, _opcoes?: RequestInit) => {
-    const chave = Object.keys(respostas).find((prefixo) => caminho.startsWith(prefixo));
-    return chave ? respostas[chave]!() : new Response(null, { status: 404 });
-  });
-  vi.stubGlobal('fetch', fetchSimulado);
-  return fetchSimulado;
-}
-
-function renderizar(caminho: string) {
-  const roteador = createMemoryRouter(rotas, { initialEntries: [caminho] });
-  render(
-    <QueryClientProvider client={clienteConsultas}>
-      <RouterProvider router={roteador} />
-    </QueryClientProvider>,
-  );
-  return roteador;
-}
-
 describe('Trilhas do servidor', () => {
+  beforeEach(() => {
+    // O roteador de rotas.tsx é criado na importação e pode ter guardado uma sessão anônima.
+    clienteConsultas.clear();
+  });
+
   afterEach(() => {
     clienteConsultas.clear();
     vi.unstubAllGlobals();
@@ -64,7 +52,7 @@ describe('Trilhas do servidor', () => {
   it('mostra os cursos com progresso, a sequência de estudo e a nota média', async () => {
     backendComCursos();
 
-    renderizar('/aluno/trilhas');
+    renderizarAplicacao('/aluno/trilhas');
 
     expect(await screen.findByRole('heading', { name: 'Licitações' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Ética' })).toBeInTheDocument();
@@ -88,7 +76,7 @@ describe('Trilhas do servidor', () => {
     });
     const usuario = userEvent.setup();
 
-    const roteador = renderizar('/aluno/trilhas');
+    const roteador = renderizarAplicacao('/aluno/trilhas');
     await usuario.click(await screen.findByRole('button', { name: /Contratos/ }));
 
     const modal = screen.getByRole('dialog');
@@ -109,7 +97,7 @@ describe('Trilhas do servidor', () => {
     });
     const usuario = userEvent.setup();
 
-    renderizar('/aluno/trilhas');
+    renderizarAplicacao('/aluno/trilhas');
     await usuario.click(await screen.findByRole('button', { name: /Contratos/ }));
     await usuario.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Iniciar curso' }),
@@ -126,7 +114,7 @@ describe('Trilhas do servidor', () => {
       '/backend/cesaredu/matricula-curso/disponiveis': () => json(pesquisa([])),
     });
 
-    renderizar('/aluno/trilhas');
+    renderizarAplicacao('/aluno/trilhas');
 
     expect(await screen.findByText('Você ainda não iniciou nenhum curso.')).toBeInTheDocument();
     expect(
@@ -138,7 +126,7 @@ describe('Trilhas do servidor', () => {
     backendComCursos({ '/backend/sair': () => new Response(null, { status: 204 }) });
     const usuario = userEvent.setup();
 
-    const roteador = renderizar('/aluno');
+    const roteador = renderizarAplicacao('/aluno');
 
     await vi.waitFor(() => expect(roteador.state.location.pathname).toBe('/aluno/trilhas'));
     expect(await screen.findByRole('link', { name: 'Trilhas' })).toHaveClass('on');
@@ -153,7 +141,7 @@ describe('Trilhas do servidor', () => {
       '/backend/autenticacao': () => json({ usuario: 'gestor', autorizacoes: ['GESTOR'] }),
     });
 
-    const roteador = renderizar('/aluno/trilhas');
+    const roteador = renderizarAplicacao('/aluno/trilhas');
 
     expect(
       await screen.findByRole('heading', { name: 'Bem-vindo ao Cesaredu' }),
@@ -169,7 +157,7 @@ describe('Trilhas do servidor', () => {
       '/backend/cesaredu/progresso-aula/sequencia': () => json({ dias: 0 }),
     });
 
-    const roteador = renderizar('/');
+    const roteador = renderizarAplicacao('/');
 
     expect(await screen.findByRole('heading', { name: 'Trilhas' })).toBeInTheDocument();
     expect(roteador.state.location.pathname).toBe('/aluno/trilhas');

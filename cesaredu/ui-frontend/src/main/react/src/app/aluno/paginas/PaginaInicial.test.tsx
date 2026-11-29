@@ -16,6 +16,11 @@ function renderizar(caminho: string) {
 }
 
 describe('Tela inicial e login', () => {
+  beforeEach(() => {
+    // O roteador de rotas.tsx é criado na importação e pode ter guardado uma sessão anônima.
+    clienteConsultas.clear();
+  });
+
   afterEach(() => {
     clienteConsultas.clear();
     vi.unstubAllGlobals();

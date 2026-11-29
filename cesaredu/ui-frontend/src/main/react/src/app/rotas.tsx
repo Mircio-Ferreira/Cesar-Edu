@@ -51,6 +51,18 @@ export const rotas = [
                   Component: (await import('./aluno/paginas/Trilhas')).Trilhas,
                 }),
               },
+              {
+                path: 'cursos/:curso',
+                lazy: async () => ({
+                  Component: (await import('./aluno/paginas/Curso')).Curso,
+                }),
+              },
+              {
+                path: 'cursos/:curso/aulas/:aula',
+                lazy: async () => ({
+                  Component: (await import('./aluno/paginas/Aula')).Aula,
+                }),
+              },
             ],
           },
           {

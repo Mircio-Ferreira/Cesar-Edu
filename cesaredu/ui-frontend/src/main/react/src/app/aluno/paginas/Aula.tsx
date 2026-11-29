@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { BarraDeProgresso } from '../componentes/BarraDeProgresso';
+import { Carregando, ErroDaConsulta } from '../componentes/Estados';
+import { ListaDeEtapas } from '../componentes/ListaDeEtapas';
+import { Migalhas } from '../componentes/Migalhas';
+import { ModalAulaConcluida } from '../componentes/ModalAulaConcluida';
+import { Selo } from '../componentes/Selo';
+import { useAulasDoCurso } from '../hooks/useAulasDoCurso';
+import { useConcluirAula } from '../hooks/useConcluirAula';
+import { useMatriculaDoCurso } from '../hooks/useMatriculaDoCurso';
+import { formatarData, formatarDuracao } from '../modelo/aulas';
+
+/** Só endereços http ou https viram link, para um conteúdo malformado nunca virar `javascript:`. */
+function enderecoSeguro(conteudo: string): string | null {
+  try {
+    const url = new URL(conteudo);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Tela da aula (aluno-aula.html): o conteúdo, "Marcar como concluída" e o progresso do curso. */
+export function Aula() {
+  const { curso = '', aula: identificador = '' } = useParams();
+  const { matricula } = useMatriculaDoCurso(curso);
+  const aulas = useAulasDoCurso(curso);
+  const concluir = useConcluirAula(curso);
+  const [modalAberto, setModalAberto] = useState(false);
+
+  if (aulas.isPending) {
+    return <Carregando texto="Carregando a aula..." />;
+  }
+  if (aulas.isError) {
+    return <ErroDaConsulta erro={aulas.error} />;
+  }
+
+  const organizado = aulas.data;
+  const aula = organizado.aulas.find((item) => item.aula === identificador);
+  if (!aula) {
+    return (
+      <>
+        <div className="notice red" role="alert">
+          <b>Aula não encontrada neste curso.</b>
+        </div>
+        <div>
+          <Link className="ce-btn sec" to={`/aluno/cursos/${curso}`}>
+            Voltar ao curso
+          </Link>
+        </div>
+      </>
+    );
+  }
+
+  const titulo = matricula?.cursoTitulo ?? 'Curso';
+  const modulo = organizado.modulos.find((item) =>
+    item.aulas.some((outra) => outra.aula === aula.aula),
+  );
+  const endereco = enderecoSeguro(aula.conteudo);
+  const proxima = organizado.aulas.find((item) => !item.concluida && item.aula !== aula.aula);
+
+  function marcarComoConcluida() {
+    concluir.mutate(aula!.aula, { onSuccess: () => setModalAberto(true) });
+  }
+
+  return (
+    <>
+      <Migalhas
+        itens={[
+          { rotulo: 'Trilhas', para: '/aluno/trilhas' },
+          { rotulo: titulo, para: `/aluno/cursos/${curso}` },
+          { rotulo: `Módulo ${modulo?.numero ?? ''}`.trim() },
+        ]}
+      />
+      <div className="page-head">
+        <div>
+          <h1>
+            {aula.numero} {aula.aulaTitulo}
+          </h1>
+          <p>
+            {titulo}
+            {matricula && ` · Prof. ${matricula.professor}`}
+          </p>
+        </div>
+      </div>
+
+      <div className="yt">
+        <div className="ce-col">
+          <div className="video">
+            {endereco ? (
+              <a
+                className="play"
+                href={endereco}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Abrir o conteúdo da aula"
+              />
+            ) : (
+              <span className="small">Esta aula não tem um endereço de conteúdo válido.</span>
+            )}
+          </div>
+
+          <div className="ce-row between" style={{ justifyContent: 'flex-end' }}>
+            <div className="ce-row">
+              {aula.concluida && (
+                <div className="ce-row" style={{ gap: 8 }}>
+                  <Selo rotulo="Concluída" tom="verde" />
+                  {aula.dataConclusao && (
+                    <span className="small muted">em {formatarData(aula.dataConclusao)}</span>
+                  )}
+                </div>
+              )}
+              <button
+                type="button"
+                className="ce-btn accent"
+                disabled={aula.concluida || concluir.isPending}
+                onClick={marcarComoConcluida}
+              >
+                Marcar como concluída
+              </button>
+            </div>
+          </div>
+          {concluir.isError && <ErroDaConsulta erro={concluir.error} />}
+
+          <div className="ce-card">
+            <h2>Sobre a aula</h2>
+            <p className="muted">{aula.aulaDescricao}</p>
+            <span className="small muted">Duração: {formatarDuracao(aula.duracaoMinutos)}</span>
+          </div>
+        </div>
+
+        <div className="ce-col">
+          <div className="ce-card compact">
+            <div className="ce-row between">
+              <h2>Progresso do curso</h2>
+              <b style={{ fontSize: 18 }}>{organizado.percentual}%</b>
+            </div>
+            <BarraDeProgresso
+              percentual={organizado.percentual}
+              rotulo={`Progresso em ${titulo}`}
+            />
+            <ListaDeEtapas aulas={organizado.aulas} curso={curso} atual={aula.aula} />
+          </div>
+        </div>
+      </div>
+
+      <ModalAulaConcluida
+        aberto={modalAberto}
+        curso={curso}
+        proxima={proxima?.aula}
+        aoFechar={() => setModalAberto(false)}
+      />
+    </>
+  );
+}
