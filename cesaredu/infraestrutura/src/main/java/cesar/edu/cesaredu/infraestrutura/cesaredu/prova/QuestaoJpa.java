@@ -9,6 +9,7 @@ import cesar.edu.cesaredu.dominio.cesaredu.prova.Questao;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -32,7 +33,8 @@ public class QuestaoJpa {
 	@Size(max = Questao.TAMANHO_ENUNCIADO)
 	private String enunciado;
 
-	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+	// O agregado é carregado por inteiro: as consultas GET não executam em transação.
+	@OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "QUE_ID", nullable = false)
 	@OrderColumn(name = "ALT_INDICE")
 	private List<AlternativaJpa> alternativas = new ArrayList<>();

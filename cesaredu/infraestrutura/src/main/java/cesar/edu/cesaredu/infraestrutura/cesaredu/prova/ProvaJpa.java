@@ -39,7 +39,8 @@ public class ProvaJpa implements IAgregadoJpa<Prova> {
 	@Column(name = "PRO_NOTA_CORTE")
 	private int notaCorte;
 
-	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+	// O agregado é carregado por inteiro: as consultas GET não executam em transação.
+	@OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "PRO_ID", nullable = false)
 	@OrderColumn(name = "QUE_INDICE")
 	private List<QuestaoJpa> questoes = new ArrayList<>();

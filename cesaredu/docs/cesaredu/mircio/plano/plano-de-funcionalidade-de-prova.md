@@ -150,10 +150,13 @@ Skill: `desenvolver-infraestrutura-dominio-d5`. Módulo `infraestrutura`, pacote
 
 ### Etapa 8 — Backend
 Skill: `desenvolver-backend-d5`.
-- [ ] Módulo `aplicacao`: `ProvaProjecao`, `ProvaOrdenacao`, `ProvaConsulta`, `ProvaAplicacaoServico` e `spi/IProvaAplicacaoRepositorio`.
-- [ ] Módulo `infraestrutura`: `ProvaAplicacaoRepositorio` (com `AplicacaoRepositorioTest`).
-- [ ] Módulo `ui-backend`: `ProvaControlador` com `@RequestMapping(Backend.PREFIXO + "cesaredu/prova")`.
-- [ ] Acrescentar o atributo `prova` em `AutenticacaoRecurso` e o `ProvaServico` no construtor do `AutenticacaoControlador`, para o menu do frontend.
+- [x] Módulo `aplicacao` (`...aplicacao.cesaredu.prova`): `ProvaProjecao` (identificador, curso, título do curso, nota de corte e quantidade de questões), `ProvaOrdenacao` (`CURSO_TITULO`, `NOTA_CORTE`), `ProvaConsulta` (filtro por trecho do título do curso), `ProvaAplicacaoServico` e `spi/IProvaAplicacaoRepositorio`.
+- [x] Módulo `infraestrutura`: `ProvaAplicacaoRepositorio`, que só devolve as provas dos cursos do professor autenticado (RN6), com a consulta JPQL paginada em `ProvaJpaRepositorio`. `ProvaAplicacaoRepositorioTest` com 7 testes (filtro por professor, por título, ordenação, paginação e caracteres coringa do `like`).
+- [x] Módulo `ui-backend`: `ProvaControlador` em `/backend/cesaredu/prova` (incluir, alterar, excluir, pesquisa e as telas de inclusão, alteração e exclusão herdadas do D5).
+- [x] `AutenticacaoRecurso` e `AutenticacaoControlador` ganharam o atributo `prova` (autorizações do usuário sobre a prova, para o menu do frontend). O atributo `autorizacoes` que já existia foi mantido.
+- [x] `ProvaControladorTest` (MockMvc, banco em memória, segurança real): professor responsável inclui, pesquisa, altera e exclui; segunda prova para o curso e nota de corte 50 são recusadas; servidor e administrador recebem 403; `GET /backend/autenticacao` informa as autorizações da prova. 5 testes, todos passando.
+- Correção descoberta pelo teste de API: as coleções de questões e alternativas passaram a ser carregadas com `FetchType.EAGER`, porque as consultas GET não rodam em transação e o carregamento tardio lançava `LazyInitializationException`.
+- Observação: consultar uma prova que não existe responde 403, e não 404, porque o framework confere a autorização antes da existência e a autorização depende do curso da prova.
 
 ### Etapa 9 — Frontend
 Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`.
