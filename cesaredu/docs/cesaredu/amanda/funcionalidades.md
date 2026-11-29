@@ -5,15 +5,15 @@
 
 ## AMANDA-F1 — Solicitação de acesso a outras trilhas de aprendizagem pelo aluno (Fácil)
 
-**Descrição:** O aluno (servidor público municipal) solicita inscrição em trilhas de outras secretarias, justificando o pedido. O sistema registra a solicitação para análise do gestor e gera notificação automatizada para a liderança responsável.
+**Descrição:** O aluno (servidor público municipal) solicita acesso a trilhas de que ainda não participa, justificando o pedido. O sistema registra a solicitação para análise do gestor da trilha e gera uma notificação automática para ele. A decisão (aprovar ou rejeitar) é da ERIC-F3.
 
-**Entidades:** Aluno, TrilhaDeAprendizagem, SolicitacaoTrilha, Notificacao, Gestor
+**Entidades:** Aluno, TrilhaDeAprendizagem, SolicitacaoAcessoTrilha, MatriculaTrilha, Notificacao, Gestor
 
 **Regras de negócio**
 
-- **RN 1 — Unicidade de solicitação pendente ou aprovada** *(Baixa)*: não permite nova solicitação se já houver solicitação pendente ou matrícula/vínculo ativo na trilha.
+- **RN 1 — Unicidade de solicitação pendente ou aprovada** *(Baixa)*: não permite nova solicitação se o aluno já tiver solicitação pendente para a trilha ou matrícula ativa nela. Solicitação já rejeitada não impede um novo pedido. O bloqueio é aplicado pelo serviço da solicitação de acesso, que a ERIC-F3 também usa.
 - **RN 2 — Validação de justificativa obrigatória** *(Baixa)*: justificativa com mínimo de 10 e máximo de 500 caracteres válidos; impede envio em branco ou só com espaços.
-- **RN 3 — Notificação automática ao gestor da trilha** *(Baixa)*: ao registrar a solicitação, emite notificação ao gestor responsável pela secretaria da trilha.
+- **RN 3 — Notificação automática ao gestor da trilha** *(Baixa)*: ao registrar a solicitação, emite uma notificação ao gestor responsável pela trilha solicitada. Solicitação recusada pelas regras não gera notificação.
 
 ## AMANDA-F2 — Progresso e consumo de aulas do curso pelo aluno (Média)
 

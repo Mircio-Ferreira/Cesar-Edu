@@ -365,6 +365,39 @@ BoundedContext cesaredu implements cesaredu {
 			}
 		}
 
+		// Responsável: Amanda Luz Chaves — notificação ao gestor da trilha (AMANDA-F1 RN3).
+		Aggregate Notificacao {
+			Entity Notificacao {
+				aggregateRoot
+				-NotificacaoIdentificador identificador key
+				-UsuarioIdentificador destinatario
+				String mensagem
+				DateTime instante
+				boolean lida
+
+				Repository NotificacaoRepository {
+					@Notificacao incluir(@Notificacao agregado);
+					boolean existePorIdentificador(@NotificacaoIdentificador identificador);
+					@Notificacao buscarPorIdentificador(@NotificacaoIdentificador identificador);
+					void alterar(@Notificacao agregado);
+					void excluir(@NotificacaoIdentificador identificador);
+					List<Notificacao> listarPorDestinatario(@UsuarioIdentificador destinatario);
+				}
+			}
+			ValueObject NotificacaoIdentificador { String valor }
+			// Evento do Observer: publicado pelo serviço da solicitação depois de gravar o pedido.
+			DomainEvent SolicitacaoRegistrada {
+				-SolicitacaoAcessoTrilhaIdentificador solicitacao
+				-UsuarioIdentificador servidor
+				-TrilhaDeAprendizagemIdentificador trilha
+				DateTime instante
+			}
+			// Observador do Observer: busca o gestor da trilha e grava a notificação para ele.
+			Service NotificadorDeGestor {
+				void notificar(@SolicitacaoRegistrada evento);
+			}
+		}
+
 		// Responsável: Amanda Luz Chaves — avaliação dos cursos concluídos.
 		Aggregate AvaliacaoCurso {
 			Entity AvaliacaoCurso {
