@@ -22,18 +22,19 @@
 - **RN 9 — Média geral de notas e índice de reprovação por curso** *(Média)*: média aritmética das notas finais por curso e percentual de tentativas abaixo do mínimo, sinalizando cursos de dificuldade atípica ou material insuficiente.
 - **RN 10 — Taxa de evasão e desempenho comparativo entre trilhas** *(Alta)*: percentual de abandono de cursos antes da conclusão no prazo, comparando engajamento, média de notas e satisfação entre trilhas.
 
-## ERIC-F2 — Cadastro de contas e vinculação fixo-irrevogável de professores da trilha (Fácil)
+## ERIC-F2 — Cadastro de contas de professores e servidores da trilha (Fácil)
 
-**Descrição:** Permite que o gestor cadastre novos professores vinculados à sua trilha. O cadastro gera uma conta com credencial provisória, que deve ser alterada no primeiro acesso. O vínculo professor–trilha é fixo e permanente.
+**Descrição:** Permite que o gestor cadastre professores vinculados à sua trilha e servidores matriculados nela. O cadastro gera uma conta com credencial provisória, que deve ser alterada no primeiro acesso. O vínculo professor–trilha é fixo e permanente; a matrícula do servidor é ativa e segue o fluxo de solicitações de acesso da ERIC-F3.
 
-**Entidades:** Gestor, Professor, TrilhaDeAprendizagem, VinculoProfessorTrilha, Usuario
+**Entidades:** Gestor, Professor, Servidor, TrilhaDeAprendizagem, VinculoProfessorTrilha, MatriculaTrilha, Usuario
 
 **Regras de negócio**
 
-- **RN 1 — Permissão exclusiva do gestor da trilha** *(Baixa)*: apenas gestores ativos cadastram e vinculam professores às suas trilhas.
-- **RN 2 — Unicidade de CPF e e-mail no cadastro** *(Baixa)*: impede o cadastro de professor com CPF ou e-mail já existente para qualquer perfil.
-- **RN 3 — Credencial provisória e indicador de primeiro acesso** *(Baixa)*: ao criar a conta, gera senha provisória e marca a alteração obrigatória como pendente; no primeiro login exige nova senha antes de liberar a navegação.
+- **RN 1 — Permissão exclusiva do gestor da trilha** *(Baixa)*: apenas gestores ativos cadastram e vinculam professores ou servidores às suas próprias trilhas.
+- **RN 2 — Unicidade de CPF e e-mail no cadastro** *(Baixa)*: impede o cadastro de professor ou servidor com CPF ou e-mail já existente para qualquer perfil.
+- **RN 3 — Credencial provisória e indicador de primeiro acesso** *(Baixa)*: ao criar qualquer uma das contas, gera senha provisória e marca a alteração obrigatória como pendente; no primeiro login exige nova senha antes de liberar a navegação.
 - **RN 4 — Atribuição fixa e irrevogável à trilha** *(Média)*: o vínculo é permanente; o sistema bloqueia alteração ou exclusão após a confirmação do cadastro.
+- **RN 5 — Cadastro de servidor e matrícula ativa** *(Baixa)*: o gestor ativo pode cadastrar um servidor na própria trilha; a conta recebe credencial provisória e a matrícula é criada ativa. A matrícula não é irrevogável e não substitui nem reabre solicitações de acesso da ERIC-F3.
 
 ## ERIC-F3 — Gestão e homologação de solicitações de acesso interdisciplinar a outras trilhas (Fácil)
 

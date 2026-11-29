@@ -1,0 +1,66 @@
+# Plano da ERIC-F3 — Homologação de solicitações de acesso
+
+**Responsável:** Eric Gonçalves Albuquerque
+**Perfil:** Gestor
+**Complexidade:** Fácil
+**Subdomínio:** cesaredu
+**Padrão de projeto:** Proxy (`SolicitacaoAcessoProtegida`)
+**Fonte:** [funcionalidades.md](../funcionalidades.md) e [padrao-projeto.md](../padrao-projeto.md)
+
+## Escopo
+
+O gestor consulta solicitações pendentes destinadas às suas trilhas e aprova ou rejeita cada uma. A aprovação cria matrícula ativa; a rejeição exige parecer com no mínimo 10 caracteres. Decisões são irreversíveis e solicitações duplicadas são bloqueadas quando há pedido pendente ou matrícula ativa.
+
+## Decisões de projeto
+
+- Usar o papel `GESTOR`; não autorizar regras de negócio com `ADMINISTRADOR`.
+- A autorização e o escopo da decisão ficam garantidos pelo proxy, que só delega após verificar gestor, trilha e situação pendente.
+- Reutilizar os rascunhos existentes de `SolicitacaoAcessoTrilha` e `MatriculaTrilha` no context map, completando-os antes da implementação.
+
+## Etapas
+
+Cada etapa começa após a anterior estar concluída; manter um commit por etapa.
+
+### 1 — Especificar funcionalidade
+- [x] ERIC-F3 e suas quatro regras estão especificadas em `docs/cesaredu/eric/funcionalidades.md`.
+
+### 2 — Especificar testes BDD
+- [ ] Criar `dominio-cesaredu/src/test/resources/features/solicitacao-acesso-trilha.feature` com `# language: pt`.
+- [ ] Cobrir cada regra com cenários positivos e negativos.
+- [ ] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
+
+### 3 — Projetar software
+- [ ] Completar `docs/cesaredu/context-map.cml` com serviços, repositórios e objetos de valor dos agregados envolvidos.
+- [ ] Modelar o proxy, aprovação, rejeição e criação de matrícula.
+- [ ] Validar o modelo e confirmar `validated without errors`.
+
+### 4 — Desenvolver domínio
+- [ ] Implementar serviços e SPIs com D5, programação defensiva e `@NullMarked`.
+- [ ] Implementar proxy de autorização/imutabilidade, justificativa mínima, decisão irreversível e matrícula automática.
+- [ ] Usar `NaoAutorizadoExcecao` ao decidir solicitação de trilha de outro gestor.
+
+### 5 — Desenvolver testes
+- [ ] Criar StepDefinitions com Cucumber e Mockito; não alterar `CucumberTests`.
+- [ ] Executar `mvn test -pl dominio-cesaredu -am`.
+
+### 6 — Projetar banco
+- [ ] Acrescentar as tabelas necessárias ao arquivo compartilhado `docs/cesaredu/projeto.dbml`.
+
+### 7 — Desenvolver infraestrutura
+- [ ] Implementar JPA, repositórios e proxies, com testes `@DataJpaTest`.
+- [ ] Executar `mvn test -pl infraestrutura -am`.
+
+### 8 — Desenvolver backend
+- [ ] Implementar consulta de fila, serviço de aplicação, endpoints REST e Swagger.
+- [ ] Testar com MockMvc e `springSecurity()`, inclusive isolamento entre gestores.
+- [ ] Executar `mvn test -pl ui-backend -am`.
+
+### 9 — Desenvolver frontend
+- [ ] Implementar rota e interface de homologação, estados, justificativa e navegação da fila.
+- [ ] Restringir a interface às autorizações do gestor.
+
+## Fechamento
+
+- [ ] Executar os testes relevantes e verificar o build.
+- [ ] Atualizar o registro de uso de IA em `docs/uso-ia/eric-goncalves/`.
+- [ ] Revisar o diff e confirmar que artefatos `target/` não foram incluídos.

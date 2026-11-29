@@ -1,0 +1,71 @@
+# Plano da ERIC-F2 — Cadastro de contas da trilha
+
+**Responsável:** Eric Gonçalves Albuquerque
+**Perfil:** Gestor
+**Complexidade:** Fácil
+**Subdomínio:** cesaredu
+**Padrão de projeto:** Proxy (`VinculoProfessorTrilhaProtegido`)
+**Fonte:** [funcionalidades.md](../funcionalidades.md) e [padrao-projeto.md](../padrao-projeto.md)
+
+## Escopo
+
+O gestor cadastra professores com vínculo permanente à sua trilha e servidores com matrícula ativa na trilha. Ambos recebem conta com credencial provisória, troca obrigatória no primeiro acesso e CPF/e-mail únicos entre todos os perfis. A matrícula do servidor não é irrevogável e não substitui o fluxo da ERIC-F3.
+
+## Decisões confirmadas
+
+- O papel de negócio é `GESTOR`; `ADMINISTRADOR` não será usado para autorizar regras.
+- O cadastro só pode ser feito por gestor ativo e na trilha sob sua responsabilidade.
+- O cadastro de servidor cria uma matrícula ativa; ela permanece sujeita ao fluxo de acesso interdisciplinar da ERIC-F3.
+- O vínculo professor–trilha é permanente: inclusão permitida, alteração e exclusão bloqueadas pelo proxy.
+- CPF e e-mail são únicos globalmente, sem distinção por perfil.
+
+## Etapas
+
+Cada etapa começa após a anterior estar concluída; manter um commit por etapa.
+
+### 1 — Especificar funcionalidade
+- [x] Especificar ERIC-F2 em `docs/cesaredu/eric/funcionalidades.md`, incluindo cadastro de professor e servidor.
+
+### 2 — Especificar testes BDD
+- [ ] Criar `dominio-cesaredu/src/test/resources/features/vinculo-professor-trilha.feature` com `# language: pt`.
+- [ ] Cobrir cada regra de negócio com cenário positivo e negativo, inclusive as contas de servidor e sua matrícula.
+- [ ] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
+
+### 3 — Projetar software
+- [ ] Completar `docs/cesaredu/context-map.cml` com serviços, repositórios e objetos de valor necessários a Usuario, Professor, TrilhaDeAprendizagem e MatriculaTrilha.
+- [ ] Modelar o proxy e as operações de cadastro conforme o padrão definido.
+- [ ] Validar o Context Mapper e confirmar `validated without errors`.
+
+### 4 — Desenvolver domínio
+- [ ] Implementar os agregados, objetos de valor, serviços e SPIs definidos no modelo, com D5, programação defensiva e `@NullMarked`.
+- [ ] Implementar a proteção do vínculo irrevogável e a autorização do gestor no serviço/proxy, sem usar ADMINISTRADOR.
+- [ ] Implementar unicidade global de CPF/e-mail, credencial provisória e troca obrigatória no primeiro acesso.
+- [ ] Criar matrícula ativa para o servidor cadastrado.
+
+### 5 — Desenvolver testes
+- [ ] Criar StepDefinitions do agregado e automatizar todos os cenários com Cucumber e Mockito.
+- [ ] Não alterar `CucumberTests`.
+- [ ] Executar `mvn test -pl dominio-cesaredu -am`.
+
+### 6 — Projetar banco
+- [ ] Acrescentar ao `docs/cesaredu/projeto.dbml` as tabelas necessárias, respeitando o modelo compartilhado do subdomínio.
+
+### 7 — Desenvolver infraestrutura
+- [ ] Implementar entidades JPA, repositórios Spring Data, conversores e proxies.
+- [ ] Criar testes `@DataJpaTest`, inclusive constraints de unicidade e imutabilidade do vínculo.
+- [ ] Executar `mvn test -pl infraestrutura -am`.
+
+### 8 — Desenvolver backend
+- [ ] Implementar projeções/consultas, serviço de aplicação, endpoints REST, Swagger e autenticação/autorização de GESTOR.
+- [ ] Testar endpoints com `@SpringBootTest`, MockMvc e `springSecurity()`, incluindo acesso negado e persistência.
+- [ ] Executar `mvn test -pl ui-backend -am`.
+
+### 9 — Desenvolver frontend
+- [ ] Implementar rotas e telas de cadastro de professor e servidor, seguindo os padrões existentes.
+- [ ] Exibir as operações somente a gestor autorizado e validar o fluxo de primeira troca de senha.
+
+## Fechamento
+
+- [ ] Executar os testes relevantes e verificar o build.
+- [ ] Atualizar o registro de uso de IA em `docs/uso-ia/eric-goncalves/`.
+- [ ] Revisar o diff e confirmar que artefatos `target/` não foram incluídos.

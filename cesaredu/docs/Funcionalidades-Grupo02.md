@@ -9,7 +9,7 @@
 | ID | Funcionalidade | Membro | Perfil | Complexidade |
 |----|----------------|--------|--------|--------------|
 | ERIC-F1 | Dashboard analítico de métricas, indicadores e filtros interativos do gestor | Eric | Gestor | Alta |
-| ERIC-F2 | Cadastro de contas e vinculação fixo-irrevogável de professores da trilha | Eric | Gestor | Fácil |
+| ERIC-F2 | Cadastro de contas de professores e servidores da trilha | Eric | Gestor | Fácil |
 | ERIC-F3 | Gestão e homologação de solicitações de acesso interdisciplinar a outras trilhas | Eric | Gestor | Fácil |
 | AMANDA-F1 | Solicitação de acesso a outras trilhas de aprendizagem pelo aluno | Amanda | Aluno | Fácil |
 | AMANDA-F2 | Progresso e consumo de aulas do curso pelo aluno | Amanda | Aluno | Média |
@@ -65,26 +65,29 @@
   Percentual de abandono de cursos antes da conclusão no prazo, comparando engajamento, média de notas e satisfação entre trilhas.
   *Consultas:* histórico de matrículas ativas vs. canceladas/expiradas por curso, com agrupamento comparativo entre trilhas.
 
-## ERIC-F2 — Cadastro de contas e vinculação fixo-irrevogável de professores da trilha (Fácil)
+## ERIC-F2 — Cadastro de contas de professores e servidores da trilha (Fácil)
 
-**Descrição:** Permite que o gestor cadastre novos professores vinculados à sua trilha. O cadastro gera uma conta com credencial provisória que deve ser obrigatoriamente alterada no primeiro acesso. O vínculo professor–trilha é fixo e permanente, não podendo ser alterado ou transferido.
+**Descrição:** Permite que o gestor cadastre professores vinculados à sua trilha e servidores matriculados nela. O cadastro gera uma conta com credencial provisória que deve ser obrigatoriamente alterada no primeiro acesso. O vínculo professor–trilha é fixo e permanente; a matrícula do servidor é ativa e segue o fluxo de solicitações de acesso da ERIC-F3.
 
-**Entidades:** Gestor, Professor, TrilhaDeAprendizagem, VinculoProfessorTrilha, Usuario
+**Entidades:** Gestor, Professor, Servidor, TrilhaDeAprendizagem, VinculoProfessorTrilha, MatriculaTrilha, Usuario
 
 ### Regras de negócio
 
 - **RN 1 — Permissão exclusiva do gestor da trilha** *(Baixa)*
-  Apenas gestores ativos podem cadastrar e vincular professores às suas trilhas.
+  Apenas gestores ativos podem cadastrar e vincular professores ou servidores às suas próprias trilhas.
   *Consultas:* verificar se o ID do usuário logado é um gestor com status ativo.
 - **RN 2 — Unicidade de CPF e e-mail no cadastro** *(Baixa)*
-  Impede cadastro de professor com CPF ou e-mail já existente para qualquer perfil.
+  Impede cadastro de professor ou servidor com CPF ou e-mail já existente para qualquer perfil.
   *Consultas:* verificar se já existe usuário com o mesmo CPF ou e-mail.
 - **RN 3 — Credencial provisória e indicador de primeiro acesso** *(Baixa)*
-  Ao criar a conta, gera senha provisória e marca a alteração obrigatória como pendente; no primeiro login exige nova senha antes de liberar a navegação.
+  Ao criar qualquer uma das contas, gera senha provisória e marca a alteração obrigatória como pendente; no primeiro login exige nova senha antes de liberar a navegação.
   *Consultas:* inserir usuário e professor com a flag de senha provisória = verdadeira.
 - **RN 4 — Atribuição fixa e irrevogável à trilha** *(Média)*
   O vínculo é permanente; o sistema bloqueia alteração ou exclusão após a confirmação do cadastro.
   *Consultas:* inserir a associação ID professor × ID trilha, rejeitando UPDATE/DELETE nessa tabela.
+- **RN 5 — Cadastro de servidor e matrícula ativa** *(Baixa)*
+  O gestor ativo pode cadastrar um servidor na própria trilha; a conta recebe credencial provisória e a matrícula é criada ativa. A matrícula não é irrevogável e não substitui nem reabre solicitações de acesso da ERIC-F3.
+  *Consultas:* inserir usuário e matrícula ativa para servidor × trilha, após validar o escopo do gestor.
 
 ## ERIC-F3 — Gestão e homologação de solicitações de acesso interdisciplinar a outras trilhas (Fácil)
 

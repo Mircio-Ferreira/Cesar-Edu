@@ -13,7 +13,7 @@ Plataforma de Formação Contínua para Servidores Públicos (CESAR EDU / Conect
 | ID | Funcionalidade | Membro | Perfil | Complexidade |
 |----|----------------|--------|--------|--------------|
 | ERIC-F1 | Dashboard analítico de métricas, indicadores e filtros interativos do gestor | Eric | Gestor | Alta |
-| ERIC-F2 | Cadastro de contas e vinculação fixo-irrevogável de professores da trilha | Eric | Gestor | Fácil |
+| ERIC-F2 | Cadastro de contas de professores e servidores da trilha | Eric | Gestor | Fácil |
 | ERIC-F3 | Gestão e homologação de solicitações de acesso interdisciplinar a outras trilhas | Eric | Gestor | Fácil |
 | AMANDA-F1 | Solicitação de acesso a outras trilhas de aprendizagem pelo aluno | Amanda | Aluno | Fácil |
 | AMANDA-F2 | Progresso e consumo de aulas do curso pelo aluno | Amanda | Aluno | Média |
