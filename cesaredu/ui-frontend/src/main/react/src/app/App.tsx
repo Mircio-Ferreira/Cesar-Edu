@@ -4,7 +4,8 @@ import { Notificacoes } from '../d5/bootstrap/Notificacoes';
 import { ReautenticacaoProvider } from '../d5/bootstrap/ReautenticacaoProvider';
 
 export function App() {
-  const { autenticado } = useAutenticacao();
+  const { autenticado, autorizacoes, alteracaoCredencialPendente } = useAutenticacao();
+  const podeGerenciarContas = autorizacoes.includes('GESTOR') && !alteracaoCredencialPendente;
   const navegar = useNavigate();
 
   async function aoSair() {
@@ -22,13 +23,22 @@ export function App() {
             </Link>
             {autenticado && (
               <div className="navbar-collapse show">
-                <ul className="navbar-nav">
-                  <li className="nav-item">
-                    <Link className="nav-link" to="/conteudo">
-                      Cursos e conteúdos
-                    </Link>
-                  </li>
-                </ul>
+                {!alteracaoCredencialPendente && (
+                  <ul className="navbar-nav">
+                    <li className="nav-item">
+                      <Link className="nav-link" to="/conteudo">
+                        Cursos e conteúdos
+                      </Link>
+                    </li>
+                    {podeGerenciarContas && (
+                      <li className="nav-item">
+                        <Link className="nav-link" to="/gestor/contas">
+                          Contas da trilha
+                        </Link>
+                      </li>
+                    )}
+                  </ul>
+                )}
                 <ul className="navbar-nav ms-auto">
                   <li className="nav-item">
                     <button className="btn btn-link nav-link" type="button" onClick={aoSair}>

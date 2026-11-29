@@ -18,6 +18,7 @@ export interface IAgregadoAutorizacoes {
 export interface Usuario {
   usuario: string;
   autorizacoes?: string[];
+  alteracaoCredencialPendente?: boolean;
   [agregado: string]: unknown;
 }
 
@@ -88,6 +89,7 @@ export function useAutenticacao() {
     autenticado: usuario !== null,
     usuario: usuario?.usuario ?? null,
     autorizacoes: usuario?.autorizacoes ?? [],
+    alteracaoCredencialPendente: usuario?.alteracaoCredencialPendente ?? false,
     /** Autorizações do agregado (ex.: `autorizacoesDe<IAgregadoAutorizacoes>('agregado')`). */
     autorizacoesDe: <T extends IAgregadoAutorizacoes = IAgregadoAutorizacoes>(agregado: string) =>
       usuario?.[agregado] as T | undefined,

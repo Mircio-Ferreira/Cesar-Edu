@@ -71,8 +71,9 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Executar `mvn test -pl ui-backend -am`: testes BDD, infraestrutura e backend passaram.
 
 ### 9 — Desenvolver frontend
-- [ ] Implementar rotas e telas de cadastro de professor e servidor, seguindo os padrões existentes.
-- [ ] Exibir as operações somente a gestor autorizado e validar o fluxo de primeira troca de senha.
+- [x] Implementar rotas e telas de cadastro de professor e servidor, além da desativação de matrícula.
+- [x] Exibir a credencial provisória uma única vez e restringir as operações da trilha ao gestor.
+- [x] Exigir a troca da credencial antes de liberar a navegação e testar os fluxos React.
 
 ## Fechamento
 

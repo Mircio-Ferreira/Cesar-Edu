@@ -6,11 +6,17 @@ import { useAutenticacao } from './autenticacao';
  * termina com a página aberta (por exemplo, quando o usuário desiste de reautenticar).
  */
 export function RotaProtegida() {
-  const { autenticado } = useAutenticacao();
+  const { autenticado, alteracaoCredencialPendente } = useAutenticacao();
   const { pathname, search } = useLocation();
 
   if (!autenticado) {
     return <Navigate to={`/login?retorno=${encodeURIComponent(pathname + search)}`} replace />;
+  }
+  if (alteracaoCredencialPendente && pathname !== '/trocar-credencial') {
+    return <Navigate to="/trocar-credencial" replace />;
+  }
+  if (!alteracaoCredencialPendente && pathname === '/trocar-credencial') {
+    return <Navigate to="/inicio" replace />;
   }
   return <Outlet />;
 }

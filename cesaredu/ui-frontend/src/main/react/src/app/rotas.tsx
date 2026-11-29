@@ -30,6 +30,16 @@ export const rotas = [
             path: 'conteudo',
             lazy: async () => ({ Component: (await import('./conteudo/Conteudo')).Conteudo }),
           },
+          {
+            path: 'gestor/contas',
+            lazy: async () => ({ Component: (await import('./gestor/Contas')).Contas }),
+          },
+          {
+            path: 'trocar-credencial',
+            lazy: async () => ({
+              Component: (await import('./usuario/TrocarCredencial')).TrocarCredencial,
+            }),
+          },
         ],
       },
     ],
