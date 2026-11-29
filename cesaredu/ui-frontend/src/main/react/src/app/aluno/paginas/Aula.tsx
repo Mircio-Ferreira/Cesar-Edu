@@ -4,11 +4,14 @@ import { BarraDeProgresso } from '../componentes/BarraDeProgresso';
 import { Carregando, ErroDaConsulta } from '../componentes/Estados';
 import { ListaDeEtapas } from '../componentes/ListaDeEtapas';
 import { Migalhas } from '../componentes/Migalhas';
+import { EstrelasDeAtalho } from '../componentes/Estrelas';
 import { ModalAulaConcluida } from '../componentes/ModalAulaConcluida';
+import { ModalAvaliarCurso } from '../componentes/ModalAvaliarCurso';
 import { Selo } from '../componentes/Selo';
 import { useAulasDoCurso } from '../hooks/useAulasDoCurso';
 import { useConcluirAula } from '../hooks/useConcluirAula';
 import { useMatriculaDoCurso } from '../hooks/useMatriculaDoCurso';
+import { useMinhaAvaliacao } from '../hooks/useMinhaAvaliacao';
 import { formatarData, formatarDuracao } from '../modelo/aulas';
 
 /** Só endereços http ou https viram link, para um conteúdo malformado nunca virar `javascript:`. */
@@ -27,7 +30,9 @@ export function Aula() {
   const { matricula } = useMatriculaDoCurso(curso);
   const aulas = useAulasDoCurso(curso);
   const concluir = useConcluirAula(curso);
+  const minha = useMinhaAvaliacao(curso);
   const [modalAberto, setModalAberto] = useState(false);
+  const [notaEscolhida, setNotaEscolhida] = useState<number | null>(null);
 
   if (aulas.isPending) {
     return <Carregando texto="Carregando a aula..." />;
@@ -103,6 +108,17 @@ export function Aula() {
 
           <div className="ce-row between" style={{ justifyContent: 'flex-end' }}>
             <div className="ce-row">
+              <div className="ce-col" style={{ gap: 2, alignItems: 'center' }}>
+                <EstrelasDeAtalho nota={minha.data?.nota ?? 0} aoEscolher={setNotaEscolhida} />
+                <button
+                  type="button"
+                  className="small muted"
+                  style={{ background: 'none', border: 0, cursor: 'pointer', font: 'inherit' }}
+                  onClick={() => setNotaEscolhida(minha.data?.nota ?? 0)}
+                >
+                  Avaliar curso
+                </button>
+              </div>
               {aula.concluida && (
                 <div className="ce-row" style={{ gap: 8 }}>
                   <Selo rotulo="Concluída" tom="verde" />
@@ -145,6 +161,15 @@ export function Aula() {
         </div>
       </div>
 
+      {notaEscolhida !== null && minha.data && (
+        <ModalAvaliarCurso
+          curso={curso}
+          titulo={titulo}
+          notaInicial={notaEscolhida}
+          comentarioInicial={minha.data.comentario ?? ''}
+          aoFechar={() => setNotaEscolhida(null)}
+        />
+      )}
       <ModalAulaConcluida
         aberto={modalAberto}
         curso={curso}

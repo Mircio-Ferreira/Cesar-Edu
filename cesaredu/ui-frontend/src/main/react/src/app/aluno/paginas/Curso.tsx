@@ -56,6 +56,9 @@ export function Curso() {
           </p>
         </div>
         <div className="ce-row">
+          <Link className="ce-btn sec" to={`/aluno/cursos/${curso}/avaliar`}>
+            Avaliar curso
+          </Link>
           {proxima ? (
             <Link className="ce-btn accent" to={`/aluno/cursos/${curso}/aulas/${proxima.aula}`}>
               {organizado.concluidas === 0 ? 'Iniciar curso' : 'Continuar de onde parei'}
