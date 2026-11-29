@@ -49,8 +49,9 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Validar `docs/cesaredu/projeto.dbml` com `dbml2sql` para PostgreSQL: compilação aprovada, 17 tabelas.
 
 ### 7 — Desenvolver infraestrutura
-- [ ] Implementar JPA, repositórios e proxies, com testes `@DataJpaTest`.
-- [ ] Executar `mvn test -pl infraestrutura -am`.
+- [x] Implementar entidade JPA, consultas de pendências e duplicidade, repositório e proxy de acesso/decisão irreversível.
+- [x] Adicionar testes `@DataJpaTest` para persistência, consultas, escopo do gestor e imutabilidade da decisão.
+- [x] Executar `mvn test -pl infraestrutura -am`: suíte aprovada, incluindo 4 testes da ERIC-F3 e 88 cenários de domínio.
 
 ### 8 — Desenvolver backend
 - [ ] Implementar consulta de fila, serviço de aplicação, endpoints REST e Swagger.
