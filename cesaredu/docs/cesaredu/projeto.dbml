@@ -30,6 +30,20 @@ Table MTR_MATRICULA_TRILHA {
   indexes { (USU_ID, TDA_ID, MTR_ATIVA) }
 }
 
+Table SAT_SOLICITACAO_ACESSO_TRILHA {
+  SAT_ID bigint [pk, increment]
+  USU_ID bigint [not null, ref: > USU_USUARIO.USU_ID]
+  TDA_ID bigint [not null, ref: > TDA_TRILHA_APRENDIZAGEM.TDA_ID]
+  SAT_JUSTIFICATIVA text [not null]
+  SAT_SITUACAO varchar(20) [not null]
+  SAT_PARECER text
+
+  indexes {
+    (TDA_ID, SAT_SITUACAO)
+    (USU_ID, TDA_ID, SAT_SITUACAO)
+  }
+}
+
 Table CUR_CURSO {
   CUR_ID bigint [pk, increment]
   CUR_TITULO varchar(150) [not null]

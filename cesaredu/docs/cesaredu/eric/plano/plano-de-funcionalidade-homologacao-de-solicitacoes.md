@@ -45,7 +45,8 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Executar `mvn test -pl dominio-cesaredu -am`: 88 cenários passaram, incluindo a ERIC-F3 e os cenários anteriores.
 
 ### 6 — Projetar banco
-- [ ] Acrescentar as tabelas necessárias ao arquivo compartilhado `docs/cesaredu/projeto.dbml`.
+- [x] Acrescentar `SAT_SOLICITACAO_ACESSO_TRILHA` com referências a servidor e trilha, justificativa, situação, parecer e índices de fila/duplicidade.
+- [x] Validar `docs/cesaredu/projeto.dbml` com `dbml2sql` para PostgreSQL: compilação aprovada, 17 tabelas.
 
 ### 7 — Desenvolver infraestrutura
 - [ ] Implementar JPA, repositórios e proxies, com testes `@DataJpaTest`.
