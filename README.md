@@ -1,3 +1,144 @@
-# Cesar-Edu
+# CESAR EDU
 
-Teste para verificar o usuário do Git.
+**Plataforma de Formação Contínua para Servidores Públicos** (CESAR EDU / Conecta Recife).
+
+Projeto desenvolvido em conjunto para a disciplina de **Requisitos de Software e Projetos 5** da **CESAR School**.
+
+> Site do projeto: https://sites.google.com/cesar.school/cesaredu/in%C3%ADcio
+
+## Equipe (Grupo 02)
+
+- Amanda Luz Chaves
+- Eric Gonçalves Albuquerque
+- Gabriel Aniceto de Sousa Alencar Barros
+- Mircio Ferreira dos Santos Neto
+
+## Funcionalidades
+
+| ID | Funcionalidade | Perfil | Complexidade |
+|----|----------------|--------|--------------|
+| ERIC-F1 | Dashboard analítico de métricas, indicadores e filtros interativos | Gestor | Alta |
+| ERIC-F2 | Cadastro de contas e vinculação fixo-irrevogável de professores da trilha | Gestor | Fácil |
+| ERIC-F3 | Gestão e homologação de solicitações de acesso interdisciplinar | Gestor | Fácil |
+| AMANDA-F1 | Solicitação de acesso a outras trilhas de aprendizagem | Aluno | Fácil |
+| AMANDA-F2 | Progresso e consumo de aulas do curso | Aluno | Média |
+| AMANDA-F3 | Avaliação e feedback do curso | Aluno | Fácil |
+| GABRIEL-F1 | Gerenciamento de Cursos | Professor / Servidor | Fácil |
+| GABRIEL-F2 | Gerenciamento de Módulos | Professor / Servidor | Fácil |
+| GABRIEL-F3 | Gerenciamento de Aulas | Professor / Servidor | Fácil |
+| GABRIEL-F4 | Gerenciamento de Materiais de Estudo | Professor / Servidor | Fácil |
+| MIRCIO-F1 | Gestão de provas de avaliação do curso | Professor | Média |
+| MIRCIO-F2 | Gestão de comentários, dúvidas e respostas na aula | Aluno / Professor | Fácil |
+| MIRCIO-F3 | Gestão de avisos e notificações do gestor para alunos da trilha | Gestor | Fácil |
+
+O resumo geral está em [`cesaredu/docs/cesaredu/funcionalidades-gerais.md`](cesaredu/docs/cesaredu/funcionalidades-gerais.md).
+
+## Engenharia de software
+
+MDE, DDD (evitando modelo de domínio anêmico), CQRS, arquitetura limpa, SPI, BDD, programação defensiva, ORM e BFF.
+
+## Tecnologias
+
+- **Backend:** Java 25, Spring Boot 4.1.1, Maven
+- **Frontend:** React 19.3.0, React Router 8.5.0, TanStack Query 5.104.0, React Hook Form 7.90.0, React Bootstrap 2.10.10, Bootstrap 5.3.8
+- **Testes:** Cucumber 7.34.8, Mockito 5.23.0
+- **Modelagem:** Context Mapper 6.12.0, DBML 10.1.1
+- **Outros:** JSpecify 1.0, D5 1.0.0-SNAPSHOT
+
+## Estrutura do repositório
+
+```
+Cesar-Edu/
+└── cesaredu/                  # projeto Maven (cesar.edu:cesaredu-pai)
+    ├── dominio-compartilhado/ # conceitos comuns a todos os subdomínios
+    ├── dominio-cesaredu/      # entidades, objetos de valor, serviços e SPIs do subdomínio
+    ├── aplicacao/             # serviços de aplicação e projeções
+    ├── infraestrutura/        # implementações das SPIs
+    ├── ui-backend/            # controladores REST (BFF)
+    ├── ui-frontend/           # aplicação React
+    └── docs/                  # documentação e modelos
+```
+
+## Documentação
+
+- `docs/cesaredu/<integrante>/funcionalidades.md`: descrição, entidades e regras de negócio.
+- `docs/cesaredu/<integrante>/padrao-projeto.md`: padrões de projeto.
+- `docs/cesaredu/<integrante>/cenarios-teste-bdd.md`: cenários de teste BDD.
+- `docs/cesaredu/context-map.cml`: modelo de projeto de software (Context Mapper).
+- `docs/cesaredu/projeto.dbml`: modelo do banco de dados relacional (DBML).
+- `docs/cesaredu/mapa-historia-do-usario.md`: mapa de histórias de usuário.
+- `docs/uso-ia/`: registro do uso de IA por integrante.
+- `docs/prototipo-telas`: protótipo de alta fidelidade (submódulo Git).
+
+## Como clonar
+
+O protótipo de telas é um submódulo Git:
+
+```bash
+git clone --recurse-submodules <url-do-repositorio>
+# ou, se já clonou:
+git submodule update --init --recursive
+```
+
+## Pré-requisitos
+
+- JDK 25
+- Maven 3.9 ou superior
+- Node.js 22 e npm
+
+## Comandos básicos
+
+### Compilação
+
+```bash
+# Na pasta cesaredu: compila todos os módulos
+mvn clean install
+
+# Compilar sem rodar os testes
+mvn clean install -DskipTests
+
+# Build de produção do frontend (em cesaredu/ui-frontend/src/main/react)
+npm run build
+```
+
+### Executar
+
+```bash
+# Backend (na pasta cesaredu)
+mvn -pl ui-backend -am spring-boot:run
+
+# Frontend (em cesaredu/ui-frontend/src/main/react)
+npm install
+npm run start
+```
+
+O banco H2 é criado automaticamente pelo Spring/JPA. Usuários locais para login:
+
+| Perfil | Usuário | Senha |
+|---|---|---|
+| Administrador | `a` | `a` |
+| Professor | `professor` | `professor` |
+| Servidor | `servidor` | `servidor` |
+
+### Testes
+
+```bash
+# Backend (na pasta cesaredu)
+mvn test                       # todos os módulos
+mvn -pl ui-backend -am test    # backend e módulos dos quais depende
+
+# Frontend (em cesaredu/ui-frontend/src/main/react)
+npm test                       # executa uma vez
+npm run test:watch             # modo observação
+```
+
+### Validação dos modelos
+
+```bash
+# Em cada pasta que contém context-map.cml
+cm validate -i context-map.cml
+```
+
+## Contexto acadêmico
+
+Projeto em grupo da disciplina **Requisitos de Software e Projetos 5**, do curso de Ciência da Computação da **CESAR School**. O escopo é um sistema web que armazena dados em um banco relacional, com funcionalidades completas (não apenas de leitura).

@@ -1,0 +1,294 @@
+# Plano de implementação — AMANDA-F1, AMANDA-F2 e AMANDA-F3
+
+**Responsável:** Amanda Luz Chaves
+**Perfil:** Aluno (papel `SERVIDOR`)
+**Complexidade:** F1 Fácil, F2 Média, F3 Fácil (alternativa 2 do trabalho: 1 média e 2 fáceis)
+**Subdomínio:** cesaredu
+**Padrão de projeto:** Observer (ver [padrao-projeto.md](../padrao-projeto.md))
+**Fonte da especificação:** [funcionalidades.md](../funcionalidades.md)
+**Cenários:** [cenarios-teste-bdd.md](../cenarios-teste-bdd.md)
+**Situação:** plano em revisão. Nenhum código foi escrito.
+
+Um único plano cobre as três funcionalidades, porque elas compartilham o agregado `MatriculaCurso` e a infraestrutura do Observer.
+
+## 1. Funcionalidades
+
+### AMANDA-F1 — Solicitação de acesso a outras trilhas de aprendizagem (Fácil)
+
+O aluno pede acesso a uma trilha de outra secretaria, com justificativa. O sistema registra o pedido para análise do gestor e notifica o gestor da trilha.
+
+**Entidades:** Aluno, TrilhaDeAprendizagem, SolicitacaoTrilha, Notificacao, Gestor
+
+| RN | Regra | Complexidade |
+|---|---|---|
+| RN1 | Não permite nova solicitação se já houver solicitação pendente ou vínculo ativo na trilha. | Baixa |
+| RN2 | Justificativa com 10 a 500 caracteres válidos. Não aceita texto em branco ou só com espaços. | Baixa |
+| RN3 | Ao registrar a solicitação, o gestor responsável pela trilha recebe uma notificação. | Baixa |
+
+### AMANDA-F2 — Progresso e consumo de aulas do curso (Média)
+
+O aluno se matricula no curso, conclui aulas e acompanha o percentual. O sistema conclui a matrícula em 100%, registra o log diário de estudo e calcula a sequência de dias consecutivos (streak).
+
+**Entidades:** Aluno, Curso, Aula, Matricula, ProgressoAula, LogEstudo
+
+| RN | Regra | Complexidade |
+|---|---|---|
+| RN1 | Só aluno com matrícula ativa acessa conteúdo e registra progresso. | Baixa |
+| RN2 | Concluir uma aula recalcula o percentual do curso. Em 100%, a matrícula passa a concluída. | Média |
+| RN3 | A primeira aula concluída no dia grava o log de estudo e incrementa a sequência de dias consecutivos. | Média |
+
+### AMANDA-F3 — Avaliação e feedback do curso (Fácil)
+
+O aluno dá nota (estrelas) e comentário a um curso em que está matriculado, mesmo sem concluir. O sistema atualiza a média do curso.
+
+**Entidades:** Aluno, Curso, Matricula, AvaliacaoCurso
+
+| RN | Regra | Complexidade |
+|---|---|---|
+| RN1 | Só aluno com matrícula ativa avalia, tendo concluído ou não. | Baixa |
+| RN2 | Uma avaliação por aluno por curso. Se já existe, o aluno pode alterar nota e comentário. | Baixa |
+| RN3 | Depois de enviar ou alterar, a média aritmética e o total de avaliações do curso são recalculados. | Baixa |
+
+## 2. Situação atual do repositório
+
+- **Cenários BDD:** já existem `solicitacao-trilha.feature`, `progresso-aula.feature` e `avaliacao-curso.feature` em `dominio-cesaredu/src/test/resources/features`, sem step definitions.
+- **Context map:** `docs/cesaredu/context-map.cml` já atribui à Amanda os agregados `MatriculaCurso`, `ProgressoAula`, `LogEstudo`, `AvaliacaoCurso` e `Certificado`, e divide `SolicitacaoAcessoTrilha` com o Eric. Nenhum deles tem `Service` nem `Repository`. Não há agregado `Notificacao`.
+- **Banco:** `docs/cesaredu/projeto.dbml` já tem `MTC_MATRICULA_CURSO`, `PRA_PROGRESSO_AULA` e `CER_CERTIFICADO`. O Gabriel as criou para consulta. Faltam o percentual, a data de conclusão da aula, o log, a avaliação, a solicitação e a notificação.
+- **Infraestrutura existente que lê as tabelas da Amanda:**
+  - `infraestrutura...integracao.MatriculaCursoJpa` e `ProgressoAulaJpa` são entidades JPA só de leitura, sem agregado de domínio.
+  - `CursoJpaRepositorio` (Gabriel) libera o curso ao servidor com matrícula `MTC_SITUACAO = 'ATIVA'`.
+  - `AulaJpaRepositorio` (Gabriel) usa `ProgressoAulaJpa` para impedir a exclusão de aula com progresso.
+  - `MatriculaReferenciaJpaRepositorio` (Mircio) referencia `MatriculaCursoJpa` na tentativa de prova.
+- **Identificadores:** `MatriculaCursoIdentificador` já existe (criado pelo Mircio), só o identificador. `UsuarioIdentificador` e `TrilhaDeAprendizagemIdentificador` não existem em código.
+- **Eric:** nenhum commit. `Usuario`, `TrilhaDeAprendizagem`, `Professor` e `MatriculaTrilha` existem apenas no context map.
+- **Segurança:** usuários em memória em `SegurancaConfiguracao` (`a`, `professor`, `servidor`, `u`). O aluno é o papel `SERVIDOR`, identificado pelo login. `MTC_SERVIDOR` guarda esse login.
+- **D5:**
+  - `AgregadoServicoAbstrato` não tem gancho depois de gravar, e as ações herdadas (`incluir`, `alterar`) não devem ser sobrescritas.
+  - `AgregadoRegistrador` registra sozinho só serviços e repositórios. Observadores precisam de configuração Spring explícita.
+- **Cucumber:** não há `cucumber-picocontainer`. Cada classe de steps tem estado próprio, e uma mesma frase não pode ter duas step definitions.
+
+## 2.1 O context map como guia
+
+O context map continua sendo a fonte de verdade para nomes, agregados e referências, como no plano do Mircio.
+
+- **Já modelado e mantido:**
+  - `MatriculaCurso` (servidor, curso, situacao, percentualConclusao)
+  - `ProgressoAula` (matricula, aula, concluida)
+  - `LogEstudo` (servidor, data)
+  - `AvaliacaoCurso` (matricula, nota, comentario)
+  - `SolicitacaoAcessoTrilha` (servidor, trilha, justificativa, situacao, parecer)
+- **A completar na etapa 3:**
+  - `Service` e `Repository` de cada agregado.
+  - `dataConclusao` em `ProgressoAula`.
+  - Os agregados `Notificacao` e `ResumoAvaliacaoCurso`.
+  - Os eventos do Observer.
+- **Referências por identificador:** `CursoIdentificador`, `AulaIdentificador`, `UsuarioIdentificador` e `TrilhaDeAprendizagemIdentificador`. Nenhum agregado guarda o objeto referenciado.
+- **Fora do escopo:** `Certificado` está atribuído à Amanda no mapa, mas não aparece em F1, F2 nem F3. Não será implementado neste plano.
+
+## 3. Decisões de projeto
+
+| Tema | Decisão |
+|---|---|
+| Agregados | `MatriculaCurso`, `ProgressoAula`, `LogEstudo` e `AvaliacaoCurso`, como no mapa. Mais `SolicitacaoAcessoTrilha` (compartilhado com o Eric), `Notificacao` (novo) e `ResumoAvaliacaoCurso` (novo). |
+| Identificadores | Artificiais e autoincrementados (`...Identificador`), como no `CursoIdentificador`. |
+| Aluno | O aluno é o usuário autenticado com papel `SERVIDOR`. `UsuarioIdentificador` guarda o login, como `MTC_SERVIDOR`. A classe é criada pela Amanda só como identificador, no pacote `usuario`, e o Eric completa o agregado depois. |
+| Matrícula (F2) | `MatriculaCursoServico.incluir` (herdada): o curso precisa estar publicado, o servidor é o usuário autenticado e há uma matrícula por (servidor, curso). Situações: `ATIVA`, `CONCLUIDA` e `INATIVA`. `percentualConclusao` é um `int` de 0 a 100. |
+| Situação `CONCLUIDA` | Hoje o Gabriel só libera o curso com `'ATIVA'`. Para o aluno que concluiu continuar vendo o curso e avaliando (F3 RN1), a consulta dele passa a aceitar `'ATIVA'` e `'CONCLUIDA'`. Combinar com o Gabriel (risco 2). |
+| Matrícula "ativa" nas regras | Para F2 RN1 e F3 RN1, "ativa" significa situação `ATIVA` ou `CONCLUIDA`. Só `INATIVA` bloqueia. O método do domínio `MatriculaCurso.permiteAcesso()` concentra isso. |
+| Percentual (F2 RN2) | Aulas concluídas dividido pelo total de aulas ativas do curso, arredondado para baixo. O total vem de `IProgressoAulaRepositorio.contarAulasDoCurso`, para não mexer na interface do Gabriel. `MatriculaCurso.atualizarProgresso(concluidas, total)` aplica a regra e conclui em 100%. |
+| Streak (F2 RN3) | A sequência é calculada a partir das datas de `LogEstudo` do aluno, sem coluna própria, para não ter estado duplicado. A classe `SequenciaDeEstudo` (objeto de valor) conta os dias consecutivos que terminam na data do último log. Um log por (servidor, data). |
+| Data atual | Os serviços recebem um `java.time.Clock`. Os testes usam `Clock.fixed`, e o `ui-backend` declara um bean `Clock`. |
+| Nota (F3) | `int` de 1 a 5, validado no construtor de `AvaliacaoCurso`. O comentário é opcional, com até 1000 caracteres. |
+| Média (F3 RN3) | Fica no agregado próprio `ResumoAvaliacaoCurso` (curso, média, total), mantido pelo observador. Não mexe em `Curso` (Gabriel). A tela de catálogo lê esse resumo. É o lado de leitura do CQRS. |
+| Justificativa (F1 RN2) | Objeto de valor `Justificativa` (herda de `ObjetoValorStringAbstrato`, `TAMANHO = 500`). Remove os espaços das extremidades antes de contar e exige de 10 a 500 caracteres. |
+| Solicitação (F1) | Situações `PENDENTE`, `APROVADA` e `INDEFERIDA`. A Amanda implementa o agregado, o serviço e a ação `solicitar`. O Eric acrescenta depois as ações `aprovar` e `indeferir` no mesmo serviço. |
+| Notificação (F1 RN3) | Agregado `Notificacao` (destinatário, mensagem, instante, lida). O gestor de destino é o `gestor` da `TrilhaDeAprendizagem`. O context map não tem "secretaria", então a regra usa o gestor da trilha. |
+| Autorização | O papel `SERVIDOR` solicita, matricula, conclui aula e avalia. Ninguém altera nem exclui a avaliação de outro aluno. O gestor só lê as notificações dele. |
+
+### 3.1 Observer
+
+O Observer segue [padrao-projeto.md](../padrao-projeto.md), com estes ajustes que o D5 exige:
+
+| Item | Decisão |
+|---|---|
+| Contrato | `IObservador<E>` (método `notificar(E evento)`) e `PublicadorDeEventos` (lista de observadores, método `publicar(Object evento)` que repassa o evento a quem trata aquele tipo). Ficam em `dominio-compartilhado`, pacote `cesar.edu.cesaredu.dominio.evento`, porque não pertencem a um agregado. |
+| Eventos (sujeito) | `record` imutáveis no pacote do agregado que os produz: `SolicitacaoRegistrada` (solicitacaoacessotrilha), `AulaConcluida` (progressoaula) e `AvaliacaoEnviada` (avaliacaocurso). |
+| Publicador | Cada serviço publica o evento numa **ação adicional**, depois de gravar: `solicitar`, `concluirAula` e `avaliar`. Não sobrescrevemos `incluir` nem `alterar`, que o D5 não deixa estender depois de gravar. |
+| Observadores | `NotificadorDeGestor`, `RecalculadorDeProgresso`, `RegistradorDeLogDeEstudo` e `RecalculadorDeMediaDoCurso`. |
+| Onde ficam os observadores | No `dominio-cesaredu`, ao lado do agregado que alteram, e não em `aplicacao`. Eles aplicam regras de negócio (RN2, RN3), e tirá-los do domínio deixaria o modelo anêmico. Usam só interfaces SPI. Isso muda o "Módulos previstos" de `padrao-projeto.md`, que será atualizado. |
+| Registro | `EventosConfiguracao` (`@Configuration` no `ui-backend`) cria os observadores e o `PublicadorDeEventos`, porque o `AgregadoRegistrador` do D5 não os encontra. |
+| Transação | O D5 roda cada POST em uma transação. Os observadores rodam na mesma, então uma falha desfaz a operação inteira. |
+
+## 4. Etapas de implementação
+
+Seguem o processo do `AGENTS.md`. A ordem é **F2, depois F3, depois F1**:
+- **F2** cria `MatriculaCurso`, que F3 usa e que o Gabriel e o Mircio já leem.
+- **F3** depende só de F2.
+- **F1** é a única que depende do Eric (seção 7).
+
+### Etapa 1 — Especificar funcionalidade
+Skill: `especificar-funcionalidade`.
+- [x] `docs/cesaredu/amanda/funcionalidades.md` já tem F1, F2 e F3.
+- [ ] Acrescentar à F2 que a matrícula no curso faz parte da funcionalidade e exige curso publicado. A descrição já fala em matricular, mas falta a regra.
+- [ ] Trocar "secretaria da trilha" por "gestor da trilha" na F1 RN3, para bater com o context map.
+- [ ] Alinhar com o Eric a duplicidade entre AMANDA-F1 RN1 e ERIC-F3 RN4 (as duas bloqueiam pedido duplicado). Proposta: a regra fica só na F1, e o Eric referencia.
+- [ ] Revisar `funcionalidades-gerais.md`.
+
+### Etapa 2 — Especificar testes (BDD)
+Skill: `especificar-testes`.
+- [x] `progresso-aula.feature` (12 cenários), `avaliacao-curso.feature` (10) e `solicitacao-trilha.feature` (10, mais dois esquemas).
+- [ ] Renomear `solicitacao-trilha.feature` para `solicitacao-acesso-trilha.feature`, porque a skill pede o nome do agregado.
+- [ ] Trocar "secretaria" por "gestor da trilha" no `Contexto` e nos cenários de RN3 da F1.
+- [ ] Acrescentar em `progresso-aula.feature` os cenários de matrícula: matricular em curso publicado, curso não publicado recusado e segunda matrícula no mesmo curso recusada.
+- [ ] Ajustar o cenário "Aluno não registra progresso na aula de outro aluno", que hoje não tem `Quando`.
+- [ ] Copiar as mudanças para `docs/cesaredu/amanda/cenarios-teste/`.
+
+### Etapa 3 — Projetar software
+Skills: `projetar-software` e `validar-modelo`.
+- [ ] Em `docs/cesaredu/context-map.cml`, completar:
+  - `MatriculaCurso`: `MatriculaCursoServico` (`incluir`, `buscar`) e `MatriculaCursoRepository` (`existePorServidorECurso`, `buscarPorServidorECurso`).
+  - `ProgressoAula`: atributo `Date dataConclusao nullable`, `ProgressoAulaServico` (`concluirAula`) e `ProgressoAulaRepository` (`buscarPorMatriculaEAula`, `contarConcluidas`, `contarAulasDoCurso`, `aulaPertenceAoCurso`).
+  - `LogEstudo`: `LogEstudoRepository` (`existePorServidorEData`, `listarDatas(servidor)`). Sem serviço, porque só o observador escreve.
+  - `AvaliacaoCurso`: `AvaliacaoCursoServico` (`avaliar`, `buscar`) e `AvaliacaoCursoRepository` (`buscarPorMatricula`, `calcularResumo(curso)`).
+  - `ResumoAvaliacaoCurso` (curso, `double media`, `int total`) e o repositório dele.
+  - `SolicitacaoAcessoTrilha`: `SolicitacaoAcessoTrilhaServico` (`solicitar`, `buscar`) e `SolicitacaoAcessoTrilhaRepository` (`existePendente`, `existeTrilha`, `buscarGestorDaTrilha`, `possuiVinculoAtivo`).
+  - `Notificacao` (destinatario, mensagem, instante, lida) e o repositório dele.
+  - Eventos como `DomainEvent`: `SolicitacaoRegistrada`, `AulaConcluida` e `AvaliacaoEnviada`.
+- [ ] Rodar `validar-modelo` até não haver erros.
+
+### Etapa 4 — Desenvolver o domínio
+Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agregado em `cesar.edu.cesaredu.dominio.cesaredu`.
+- [ ] Observer em `dominio-compartilhado`: `IObservador<E>` e `PublicadorDeEventos`.
+- [ ] Identificadores de referência: `usuario.UsuarioIdentificador` e `trilhadeaprendizagem.TrilhaDeAprendizagemIdentificador`, só os identificadores, como o Mircio fez com `MatriculaCursoIdentificador`. Avisar o Eric.
+- [ ] **F2**
+  - `matriculacurso`: `MatriculaCurso`, `SituacaoMatricula`, `MatriculaCursoServico` e `spi/IMatriculaCursoRepositorio`. Métodos de domínio: `permiteAcesso()` e `atualizarProgresso(concluidas, total)`.
+  - `progressoaula`: `ProgressoAula`, `ProgressoAulaIdentificador`, `AulaConcluida`, `ProgressoAulaAutorizacoes` (ação `concluirAula`), `ProgressoAulaServico.concluirAula(matricula, aula)` e `RecalculadorDeProgresso`.
+  - `logestudo`: `LogEstudo`, `LogEstudoIdentificador`, `SequenciaDeEstudo` e `RegistradorDeLogDeEstudo`.
+- [ ] **F3** — `avaliacaocurso`:
+  - `AvaliacaoCurso` (nota de 1 a 5), `AvaliacaoCursoIdentificador` e `AvaliacaoEnviada`.
+  - `AvaliacaoCursoAutorizacoes` (ação `avaliar`) e `AvaliacaoCursoServico.avaliar`, que cria ou altera conforme RN2.
+  - `ResumoAvaliacaoCurso` e `RecalculadorDeMediaDoCurso`.
+- [ ] **F1**
+  - `solicitacaoacessotrilha`: `SolicitacaoAcessoTrilha`, `Justificativa`, `SituacaoSolicitacao`, `SolicitacaoRegistrada`, `SolicitacaoAcessoTrilhaAutorizacoes` (ação `solicitar`) e `SolicitacaoAcessoTrilhaServico.solicitar`.
+  - `notificacao`: `Notificacao`, `NotificacaoIdentificador` e `NotificadorDeGestor`.
+- [ ] Mensagens de erro como constantes públicas, `package-info.java` com `@NullMarked` e programação defensiva (`Objects.requireNonNull`, `Validate`).
+
+### Etapa 5 — Desenvolver os testes
+Skill: `desenvolver-testes`.
+- [ ] Adicionar `cucumber-picocontainer` com escopo de teste no `dominio-cesaredu/pom.xml` e criar `ContextoAluno`, o estado compartilhado: usuário atual, relógio, repositórios em memória e última exceção. Assim as frases comuns às três `.feature` ("que sou o aluno", "que possuo matrícula ativa no curso") têm uma só step definition. Confirmar com o grupo, porque muda o `pom` (risco 5).
+- [ ] `MatriculaCursoStepDefinitions` (frases comuns de aluno e matrícula), `ProgressoAulaStepDefinitions`, `AvaliacaoCursoStepDefinitions` e `SolicitacaoAcessoTrilhaStepDefinitions`. Repositórios e `ISegurancaServico` simulados com Mockito, com mapas em memória.
+- [ ] Os observadores reais ficam ligados ao `PublicadorDeEventos` nos testes, para que os cenários de RN2 e RN3 testem o Observer de ponta a ponta.
+- [ ] Não alterar `CucumberTests`.
+- [ ] `mvn test -pl dominio-cesaredu -am`, com todos os cenários verdes, incluindo os do Gabriel e do Mircio.
+
+### Etapa 6 — Projetar o banco
+Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
+
+| Tabela | Prefixo | Mudança |
+|---|---|---|
+| `MTC_MATRICULA_CURSO` | MTC (existe) | + `MTC_PERCENTUAL_CONCLUSAO` int. Índice único (`CUR_ID`, `MTC_SERVIDOR`). |
+| `PRA_PROGRESSO_AULA` | PRA (existe) | + `PRA_DATA_CONCLUSAO` date. Índice único (`MTC_ID`, `AUL_ID`). |
+| `LES_LOG_ESTUDO` | LES | `LES_ID`, `LES_SERVIDOR`, `LES_DATA`. Índice único (`LES_SERVIDOR`, `LES_DATA`). |
+| `AVC_AVALIACAO_CURSO` | AVC | `AVC_ID`, `MTC_ID` (fk, **único**, garante RN2), `AVC_NOTA`, `AVC_COMENTARIO`. |
+| `RAC_RESUMO_AVALIACAO_CURSO` | RAC | `RAC_ID`, `CUR_ID` (fk, único), `RAC_MEDIA`, `RAC_TOTAL`. |
+| `SAT_SOLICITACAO_ACESSO_TRILHA` | SAT | `SAT_ID`, `SAT_SERVIDOR`, `TRI_ID` (fk para a trilha do Eric), `SAT_JUSTIFICATIVA`, `SAT_SITUACAO`, `SAT_PARECER`. |
+| `NOT_NOTIFICACAO` | NOT | `NOT_ID`, `NOT_DESTINATARIO`, `NOT_MENSAGEM`, `NOT_INSTANTE`, `NOT_LIDA`. |
+
+- [ ] Conferir que os prefixos não colidem com os do Eric antes de gravar. `TRI` é uma suposição para a trilha.
+
+### Etapa 7 — Infraestrutura do domínio
+Skill: `desenvolver-infraestrutura-dominio-d5`.
+- [ ] Mover `MatriculaCursoJpa` e `ProgressoAulaJpa` de `infraestrutura...integracao` para `...matriculacurso` e `...progressoaula`, **mantendo o nome das classes**. Assim as consultas JPQL do Gabriel (`from MatriculaCursoJpa m`) continuam funcionando. Atualizar o import em `MatriculaReferenciaJpaRepositorio` (Mircio). Não pode haver duas entidades com o mesmo nome.
+- [ ] Na consulta do Gabriel, trocar `m.situacao = 'ATIVA'` por `m.situacao in ('ATIVA', 'CONCLUIDA')`, depois de combinar com ele.
+- [ ] Criar as outras entidades JPA, as interfaces Spring Data (`I...RepositorioJpa`), os repositórios (`AgregadoRepositorioAbstrato`) e os testes `...RepositorioTest` com `@DataJpaTest`.
+- [ ] `mvn test -pl infraestrutura -am`, incluindo os testes já existentes do Gabriel e do Mircio.
+
+### Etapa 8 — Backend
+Skill: `desenvolver-backend-d5`.
+- [ ] `EventosConfiguracao` no `ui-backend`: bean `Clock`, observadores e `PublicadorDeEventos`.
+- [ ] `aplicacao`: projeções e consultas.
+  - "Meus cursos": matrícula, curso, percentual e situação.
+  - "Aulas do curso com progresso".
+  - Avaliações do curso e resumo (média e total).
+  - "Minhas solicitações" e "Minhas notificações".
+- [ ] Controladores:
+  - `/backend/cesaredu/matricula-curso` (incluir, pesquisa)
+  - `/backend/cesaredu/progresso-aula` (ação `concluir-aula`)
+  - `/backend/cesaredu/avaliacao-curso` (ação `avaliar`, pesquisa)
+  - `/backend/cesaredu/solicitacao-acesso-trilha` (ação `solicitar`, pesquisa)
+  - `/backend/cesaredu/notificacao` (pesquisa do gestor)
+- [ ] `AutenticacaoRecurso` e `AutenticacaoControlador` ganham as autorizações dos agregados com item no menu.
+- [ ] Testes de controlador com MockMvc e Swagger (`@Tag`, `@Operation`, `@ApiResponse`), como no `ProvaControlador`.
+- [ ] Acrescentar um segundo servidor em memória (`servidor2`) em `SegurancaConfiguracao`, para os testes de "outro aluno". Avisar o grupo.
+
+### Etapa 9 — Frontend
+Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Seguir o protótipo em `docs/prototipo-telas` (submódulo), em especial `slides/apresentacao-amanda.html`.
+- [ ] Rotas `lazy` com loader:
+  - `/cesaredu/meus-cursos`
+  - `/cesaredu/curso/:id/progresso`
+  - `/cesaredu/curso/:id/avaliacao`
+  - `/cesaredu/solicitacao-acesso-trilha/inclusao` e `/pesquisa`
+- [ ] Barra de progresso, indicador de streak, estrelas de avaliação e formulário de justificativa com contador de caracteres (React Hook Form).
+- [ ] Menu "Meus cursos" e "Solicitar acesso a trilha", visíveis só ao `SERVIDOR`.
+
+### Etapa 10 — Fechamento
+- [ ] `mvn test` completo, com todos os cenários Cucumber verdes, incluindo os de colegas.
+- [ ] Build do frontend e teste manual com o backend.
+- [ ] Atualizar a rastreabilidade (RN, cenário, classe e teste) e `padrao-projeto.md`, com a situação "implementado" e o local dos observadores.
+- [ ] Atualizar `docs/uso-ia/amanda-luz/` com o que foi gerado com apoio de IA.
+- [ ] Commits pequenos, por etapa, em português, com `(AMANDA-Fx)` no título.
+
+## 5. Rastreabilidade prevista
+
+| Regra | Cenários | Onde é aplicada |
+|---|---|---|
+| F1 RN1 | pendente, vínculo ativo, outra trilha, recusada antes | `SolicitacaoAcessoTrilhaServico.solicitar` (`existePendente`, `possuiVinculoAtivo`) |
+| F1 RN2 | tamanhos 0, 9, 501, 10 e 500; só espaços; espaços nas extremidades | `Justificativa` (construtor) |
+| F1 RN3 | gestor da trilha notificado; outro gestor não; rejeição não notifica | `SolicitacaoRegistrada` e `NotificadorDeGestor` |
+| F2 RN1 | sem matrícula, inativa, progresso sem matrícula | `MatriculaCurso.permiteAcesso`, `ProgressoAulaServico.concluirAula` |
+| F2 RN2 | 25%, 75%, 100% conclui, outro aluno não conta | `AulaConcluida`, `RecalculadorDeProgresso`, `MatriculaCurso.atualizarProgresso` |
+| F2 RN3 | primeiro log, mesmo dia, dia seguinte, pular um dia | `AulaConcluida`, `RegistradorDeLogDeEstudo`, `SequenciaDeEstudo` |
+| F3 RN1 | sem concluir, concluída, sem matrícula, inativa | `AvaliacaoCursoServico.avaliar` e `MatriculaCurso.permiteAcesso` |
+| F3 RN2 | reavaliar atualiza, alunos diferentes, outro curso | `AvaliacaoCursoServico.avaliar` (`buscarPorMatricula`) e `AVC.MTC_ID` único |
+| F3 RN3 | primeira, média de dois, editar sem mudar o total | `AvaliacaoEnviada`, `RecalculadorDeMediaDoCurso`, `ResumoAvaliacaoCurso` |
+
+## 6. Riscos e pontos a confirmar
+
+1. **Dependência do Eric em F1.** Trilha, gestor da trilha e matrícula na trilha são dele e não existem. Ver a seção 7.
+2. **`CONCLUIDA` x consulta do Gabriel.** Se a consulta dele não aceitar `CONCLUIDA`, o aluno perde acesso ao curso ao terminar. Combinar a mudança antes da etapa 7.
+3. **Mover as entidades JPA de `integracao`.** Elas afetam código do Gabriel e do Mircio. Os testes dos dois precisam continuar passando, e a mudança deve ser avisada no grupo.
+4. **`Notificacao` x MIRCIO-F3.** A F3 do Mircio também lista `Notificacao`, para avisos aos alunos. Proposta: a Amanda cria o agregado genérico, e o Mircio reaproveita. Confirmar para não haver dois.
+5. **`cucumber-picocontainer`.** Muda o `pom` do domínio. A alternativa sem dependência é usar frases diferentes em cada `.feature`, o que duplica passos.
+6. **Observadores no domínio.** Diverge do "Módulos previstos" de `padrao-projeto.md`. A justificativa está na seção 3.1.
+7. **Certificado.** Está atribuído à Amanda no context map, mas não está em nenhuma funcionalidade dela. Ficou fora do plano. Confirmar com o grupo.
+8. **Pontos abertos da especificação:**
+   - concluir de novo uma aula já concluída (proposta: não faz nada);
+   - excluir avaliação (fora do escopo);
+   - comentário obrigatório (proposta: opcional).
+
+## 7. Dependência das funcionalidades do Eric
+
+| O que a Amanda usa | Dono | Existe? | Usado em |
+|---|---|---|---|
+| `Curso`, `Aula`, `Modulo` | Gabriel | Sim | F2, F3 |
+| `MatriculaCurso` | Amanda | Só o identificador e a tabela | F2, F3 |
+| `UsuarioIdentificador` | Eric | Não | F1, F2 (log) |
+| `TrilhaDeAprendizagem` (existência e gestor) | Eric | Não | F1 RN1, RN3 |
+| `MatriculaTrilha` (vínculo ativo) | Eric | Não | F1 RN1 |
+| Aprovar e indeferir solicitação | Eric | Não | Não bloqueia F1 |
+
+### O que dá para fazer antes do Eric
+
+| Parte | Etapas | Viável agora? | Como |
+|---|---|---|---|
+| F2 completa | 1 a 9 | **Sim** | Depende só do Gabriel, que está pronto. `UsuarioIdentificador` é só um identificador do login. |
+| F3 completa | 1 a 9 | **Sim** | Depende só de F2. |
+| F1 domínio e testes | 1 a 5 | **Sim** | O serviço consulta a trilha por métodos do próprio `ISolicitacaoAcessoTrilhaRepositorio` (`existeTrilha`, `buscarGestorDaTrilha`, `possuiVinculoAtivo`), simulados com Mockito no Cucumber. Não precisa de nenhuma classe do Eric. |
+| F1 banco, infraestrutura, backend e frontend | 6 a 9 | **Não, ainda** | A implementação desses métodos consulta as tabelas de trilha e matrícula na trilha, que não existem. |
+
+**Para destravar F1 sem esperar o Eric**, há duas opções:
+
+- **(a)** Combinar com o Eric o contrato mínimo agora: nomes das tabelas, prefixos e as colunas `TRI_ID`, gestor e situação da matrícula na trilha. Ele cria as tabelas primeiro, e a Amanda implementa a consulta.
+- **(b)** Implementar F1 até a etapa 5 e deixar as etapas 6 a 9 para quando o Eric entregar a trilha.
+
+Recomendação: começar já por F2 e F3, fazer F1 até a etapa 5 e, nesse meio-tempo, combinar com o Eric a opção (a).
