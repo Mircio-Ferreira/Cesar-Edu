@@ -1,9 +1,9 @@
 # Uso de IA — Mircio Ferreira dos Santos Neto
 
 **Ferramenta:** Claude Code (modelo Sonnet 5.5), em 29/11/2026.
-**Funcionalidade trabalhada:** MIRCIO-F1 — gestão de provas de avaliação do curso.
+**Funcionalidades trabalhadas:** MIRCIO-F1 — gestão de provas de avaliação do curso; MIRCIO-F2 — comentários, dúvidas e respostas na aula.
 **Registro completo da conversa:** [log-conversa-ia-prova.md](log-conversa-ia-prova.md)
-**Plano seguido:** [plano-de-funcionalidade-de-prova.md](../../cesaredu/mircio/plano/plano-de-funcionalidade-de-prova.md)
+**Planos seguidos:** [prova](../../cesaredu/mircio/plano/plano-de-funcionalidade-de-prova.md) e [comentários](../../cesaredu/mircio/plano/plano-de-funcionalidade-de-comentario.md)
 
 ## Interação 1 — Levantamento das funcionalidades e do processo
 
@@ -67,7 +67,71 @@
 - Perguntas do usuário respondidas pela IA: o que é o Cucumber e o `CucumberTests`, camadas e níveis do DDD, o que é `Optional`, o que é o `ui-backend`, onde fica a segurança, como a programação defensiva foi aplicada e quais DBML existem no projeto.
 - Observação: a IA sugeriu o nome de cada commit e os comandos de teste; os commits foram feitos pelo usuário.
 
+# MIRCIO-F2 — Comentários, dúvidas e respostas na aula
+
+Sessão de 29/11/2026, depois de a F1 estar pronta e de o grupo ter atualizado o projeto (Amanda e Eric). A IA seguiu as mesmas 9 etapas do `AGENTS.md` e repetiu o processo da prova.
+
+## Interação 10 — Estado do projeto e escolha da próxima funcionalidade
+
+- Objetivo: conferir as atualizações do grupo (cerca de 70 commits de Amanda e Eric) e decidir por qual funcionalidade continuar.
+- Decisões: começar pela F2 (comentários), porque depende só de blocos que já existem; a F3 (avisos) exige antes decidir o nome `Notificacao`, que a Amanda já usa.
+- Verificações: compilação e testes do repositório atualizado, rodando o Cucumber, a infraestrutura e o `ui-backend` por fora do Maven.
+- Correção de um erro da própria IA: uma das execuções mostrou 32 falhas no Cucumber, que eram de um classpath antigo da IA, sem a biblioteca `cucumber-picocontainer` que o grupo acrescentou.
+- Aprovação humana: o usuário pediu para listar as funcionalidades restantes e perguntou qual era a mais indicada.
+
+## Interação 11 — Decisão de um único nível de resposta e plano
+
+- Objetivo: montar o plano da F2, como o da prova.
+- Decisões do usuário: um comentário tem várias respostas, mas uma resposta não pode ser respondida (nova **RN6**, que não existe na especificação original).
+- Decisões da IA: autorreferência (cada mensagem é um `Comentario`, e a resposta aponta para o pai), em vez do pai como raiz com as respostas dentro, porque o `alterar` e o `excluir` do D5 passam a valer para respostas; a IA registrou que mudou a própria recomendação anterior.
+- Artefato: `docs/cesaredu/mircio/plano/plano-de-funcionalidade-de-comentario.md`, com pontos a confirmar (matrícula concluída, quem vê a discussão, recusar ou anexar ao pai, moderação).
+
+## Interação 12 — Etapas 1 a 3: especificação, cenários e context map
+
+- Etapa 1: RN6 acrescentada ao `funcionalidades.md`; descrição, entidades e `padrao-projeto.md` ajustados para um nível (o Iterator percorre o pai e as respostas por data).
+- Etapa 2: `comentario.feature` com 30 cenários e 2 esquemas (34 execuções) e a pasta de rastreabilidade; frases dos passos escritas para não repetir as de outros membros.
+- Etapa 3: `Comentario` completado no context map com `instante`, `ComentarioRepository` e `ComentarioServico`; validado com `validated without errors`.
+- Aprovação humana: o usuário pediu para ver o diff do context map, perguntou para que serve o `DateTime instante` e confirmou cada etapa.
+
+## Interação 13 — Etapa 4: domínio
+
+- Artefatos: `Comentario` (RN2 no construtor), `Discussao` e `IteradorDeComentarios` (o Iterator), `ComentarioServico` (RN1, RN4, RN5, RN6) e `IComentarioRepositorio`.
+- Decisão registrada: `incluir`, `alterar` e `excluir` do D5 foram sobrescritos para o servidor controlar a data de publicação, aplicar só o novo conteúdo na edição e fazer a exclusão em cascata. É um desvio do padrão do D5, anotado no plano.
+- Esclarecimentos pedidos pelo usuário: o que é o D5 herdado, o que é a `Discussao` (uma lista só, com o pai na primeira posição), para que serve `@NullMarked`, por que a `Discussao` guarda o `professorResponsavel`, e se só o professor cria comentário raiz (não: o campo só serve para o selo). O comentário da classe `Discussao` foi simplificado a pedido do usuário.
+- Ponto em aberto: a IA propôs tirar o `professorResponsavel` da `Discussao` (opção A, parâmetro do `doProfessor`), mas o usuário mandou prosseguir sem escolher; ficou como está.
+
+## Interação 14 — Etapa 5: testes com Cucumber
+
+- Artefato: `ComentarioStepDefinitions`, com repositórios em memória, Mockito e um relógio que avança um segundo por chamada.
+- Validações: 167 cenários aprovados (133 dos outros membros e 34 da F2); teste de sanidade, em que desfazer a RN6 e a cascata da RN5 de propósito fez os dois cenários falharem.
+- Erro da IA durante a etapa: a aula de teste usava um conteúdo que não era URL; corrigido no teste, sem tocar na produção.
+
+## Interação 15 — Incidente: o `ui-backend` quebrou entre as etapas
+
+- O que aconteceu: ao rodar `mvn clean test` no terminal, os 52 testes do `ui-backend` falharam. A IA reproduziu a causa: o D5 registra sozinho todo serviço, e o `ComentarioServico` (etapa 4) passou a existir sem o `IComentarioRepositorio`, que só nasce na etapa 7; o contexto do Spring não montava.
+- Erro da IA: depois da etapa 5, ela havia dito que podia dar `push`, mas só tinha conferido o Cucumber, não o `ui-backend`. Ela também não avisou, na etapa 4, que o `ui-backend` quebraria até a etapa 7.
+- Correção: as etapas 6 e 7 foram feitas em seguida, e o `ui-backend` voltou a passar. Combinado com o usuário: não dar `push` entre a etapa 4 e a 7.
+
+## Interação 16 — Etapas 6 e 7: banco e infraestrutura
+
+- Etapa 6: tabela `COM_COMENTARIO` no `projeto.dbml` (chave estrangeira para si mesma em `COM_ID_PAI`; autor como texto, porque os usuários de demonstração não existem na tabela de usuários). Conferida com `dbml2sql`: 22 tabelas.
+- Etapa 7: `ComentarioJpa`, `ComentarioJpaRepositorio` e `ComentarioRepositorio`, com `ComentarioRepositorioTest` (10 testes), incluindo a regra de que um pai com respostas não pode ser excluído direto.
+
+## Interação 17 — Etapa 8: backend e Swagger
+
+- Artefatos: projeção, consulta (aula obrigatória, pai opcional), serviço de aplicação, repositório de consulta restrito a quem tem vínculo com o curso, `ComentarioControlador` com Swagger, o endpoint `GET {id}/discussao` e o atributo `comentario` em `AutenticacaoRecurso` e `AutenticacaoControlador` (arquivos compartilhados, sem remover o que os outros colocaram).
+- Correção descoberta pelo teste de API: o Jackson recusa um campo `boolean` ausente, então o corpo precisa levar `"editado": false`. O servidor ignora esse valor, e `publicadoEm` passou a gravar sempre `editado = false`.
+- Validações: 9 testes de consulta, 8 testes da API, e o conjunto completo com 108 testes de infraestrutura, 60 do `ui-backend` e 167 cenários do Cucumber, todos passando nas execuções da IA.
+- Limite: a IA não conseguiu subir o servidor para ver o Swagger, porque o ambiente dela bloqueia abrir portas. A inicialização do Spring chegou até o último passo (abrir o Tomcat) sem erro, e o `/v3/api-docs` foi conferido por teste.
+
+## Observações sobre o uso de IA nesta funcionalidade
+
+- Todos os commits foram feitos pelo usuário; a IA sugeriu o nome de cada um e os comandos de teste.
+- A IA rodou os testes por fora do Maven (Cucumber pela linha de comando e o JUnit pelo launcher), porque o ambiente dela não tem rede para o `surefire`. A confirmação com `mvn test` ficou com o usuário.
+- A IA errou duas vezes e corrigiu: o classpath antigo na Interação 10 e a instrução de `push` antes da hora na Interação 15.
+
 ## Pendências
 
-- Etapa 9 (frontend em React) ainda não foi iniciada.
-- MIRCIO-F2 (comentários) e MIRCIO-F3 (avisos) ainda não foram especificadas nem implementadas.
+- Frontend em React da F1 (etapa 9) e da F2 (etapa 9 do plano de comentários): ficou para depois, por decisão do usuário.
+- MIRCIO-F3 (avisos) ainda não foi especificada nem implementada; antes é preciso decidir o nome do agregado, já que a `Notificacao` pertence à Amanda.
+- Confirmar com `mvn clean test -pl '!ui-frontend'` no terminal e ver o Swagger no navegador.
