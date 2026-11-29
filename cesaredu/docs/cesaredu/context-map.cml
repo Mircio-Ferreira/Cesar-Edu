@@ -112,7 +112,7 @@ BoundedContext cesaredu implements cesaredu {
 				-MatriculaTrilhaIdentificador identificador key
 				-UsuarioIdentificador servidor
 				-TrilhaDeAprendizagemIdentificador trilha
-				String situacao
+				boolean ativa
 
 				Repository MatriculaTrilhaRepository {
 					@MatriculaTrilha incluir(@MatriculaTrilha agregado);
@@ -120,7 +120,7 @@ BoundedContext cesaredu implements cesaredu {
 					@MatriculaTrilha buscarPorIdentificador(@MatriculaTrilhaIdentificador identificador);
 					void alterar(@MatriculaTrilha agregado);
 					void excluir(@MatriculaTrilhaIdentificador identificador);
-					boolean existePorServidorETrilha(@UsuarioIdentificador servidor, @TrilhaDeAprendizagemIdentificador trilha);
+					boolean existeAtivaPorServidorETrilha(@UsuarioIdentificador servidor, @TrilhaDeAprendizagemIdentificador trilha);
 				}
 			}
 			ValueObject MatriculaTrilhaIdentificador { String valor }
