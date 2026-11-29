@@ -1,9 +1,9 @@
 # Uso de IA — Mircio Ferreira dos Santos Neto
 
 **Ferramenta:** Claude Code (modelo Sonnet 5.5), em 29/11/2026.
-**Funcionalidades trabalhadas:** MIRCIO-F1 — gestão de provas de avaliação do curso; MIRCIO-F2 — comentários, dúvidas e respostas na aula.
+**Funcionalidades trabalhadas:** MIRCIO-F1 — gestão de provas de avaliação do curso; MIRCIO-F2 — comentários, dúvidas e respostas na aula; MIRCIO-F3 — avisos do gestor para os alunos da trilha.
 **Registro completo da conversa:** [log-conversa-ia-prova.md](log-conversa-ia-prova.md)
-**Planos seguidos:** [prova](../../cesaredu/mircio/plano/plano-de-funcionalidade-de-prova.md) e [comentários](../../cesaredu/mircio/plano/plano-de-funcionalidade-de-comentario.md)
+**Planos seguidos:** [prova](../../cesaredu/mircio/plano/plano-de-funcionalidade-de-prova.md), [comentários](../../cesaredu/mircio/plano/plano-de-funcionalidade-de-comentario.md) e [avisos](../../cesaredu/mircio/plano/plano-de-funcionalidade-de-aviso.md)
 
 ## Interação 1 — Levantamento das funcionalidades e do processo
 
@@ -130,8 +130,41 @@ Sessão de 29/11/2026, depois de a F1 estar pronta e de o grupo ter atualizado o
 - A IA rodou os testes por fora do Maven (Cucumber pela linha de comando e o JUnit pelo launcher), porque o ambiente dela não tem rede para o `surefire`. A confirmação com `mvn test` ficou com o usuário.
 - A IA errou duas vezes e corrigiu: o classpath antigo na Interação 10 e a instrução de `push` antes da hora na Interação 15.
 
+# MIRCIO-F3 — Avisos do gestor para os alunos da trilha
+
+Sessão de 29/11/2026. A pedido do usuário, a IA criou a branch `funcionalidade_avisos_mircio` e fez um commit por etapa, sem `push`. Foi a primeira vez que a IA fez os commits (nas funcionalidades anteriores só sugeriu o nome).
+
+## Interação 18 — Branch, plano e especificação (etapa 1)
+
+- Objetivo: preparar a F3 com o mesmo processo das anteriores.
+- Decisões da IA, registradas no plano: o agregado se chama `Aviso` (a `Notificacao` é da Amanda); o "editado" é derivado de `atualizadoEm`, e não um campo; o feed é lido pelo gestor responsável e pelos alunos (`SERVIDOR`) com vínculo ativo; o gestor responsável pela trilha (e não só o autor) edita e exclui.
+- Pontos a confirmar deixados no plano: se o professor da trilha lê o feed, "autor" ou "gestor responsável" na RN4, e o nome `Aviso`.
+- Artefatos: `plano-de-funcionalidade-de-aviso.md`; `funcionalidades.md` e `padrao-projeto.md` ajustados (entidade `Aviso`, RN1 a RN4 mais explícitas, `FeedDeAvisos`).
+- Commits: plano e especificação.
+
+## Interação 19 — Cenários, context map e domínio (etapas 2 a 4)
+
+- Etapa 2: `aviso.feature` com 28 cenários e 2 esquemas (32 execuções) e a pasta de rastreabilidade; frases dos passos com redação própria ("estou logado como", porque "estou autenticado como" já é da F2).
+- Etapa 3: `Aviso` completado no context map (`instante`, `atualizadoEm` opcional, `AvisoRepository` com `listarPorTrilha` e `AvisoServico`); validado com `validated without errors`.
+- Etapa 4: `Aviso` (RN2 no construtor), `FeedDeAvisos` e `IteradorDeAvisos` (o Iterator, do mais recente ao mais antigo), `AvisoServico` (RN1 com o `AcessoGestorTrilha` do Eric, RN3 com `existeAtivaPorServidorETrilha`, `incluir` e `alterar` sobrescritos como na F2) e `IAvisoRepositorio`.
+- Commits: um por etapa.
+
+## Interação 20 — Testes e persistência (etapas 5 a 7)
+
+- Etapa 5: `AvisoStepDefinitions`; 199 cenários passando (167 dos outros e 32 dos avisos). Teste de sanidade: liberar a leitura do feed para todos e inverter a ordem fez 5 cenários falharem.
+- Etapa 6: tabela `AVI_AVISO` (`TDA_ID`, `USU_ID` do gestor, `AVI_ATUALIZADO_EM` opcional), conferida com `dbml2sql` (23 tabelas).
+- Etapa 7: `AvisoJpa`, repositório Spring Data e `AvisoRepositorio`, com 7 testes; o `ui-backend` continua montando (o repositório existe antes de qualquer push, evitando o problema da F2).
+- Commits: um por etapa.
+
+## Interação 21 — Backend e Swagger (etapa 8)
+
+- Artefatos: `AvisoProjecao`, `AvisoConsulta` (trilha obrigatória), consulta restrita pela RN3 conforme o papel do usuário, `AvisoControlador` com Swagger e o endpoint `GET feed`, e o atributo `aviso` em `AutenticacaoRecurso` e `AutenticacaoControlador` (arquivos compartilhados, sem remover o que os outros colocaram).
+- Validações: 8 testes da consulta e 7 da API (segurança real, 403 para aluno inativo, sem vínculo, professor e gestor de outra trilha, e OpenAPI); conjunto completo com 123 testes de infraestrutura, 67 do `ui-backend` e 199 cenários do Cucumber, todos passando nas execuções da IA.
+- Limite: como antes, os testes rodaram por fora do Maven e a IA não conseguiu subir o servidor para ver o Swagger.
+- Commit: etapa 8.
+
 ## Pendências
 
-- Frontend em React da F1 (etapa 9) e da F2 (etapa 9 do plano de comentários): ficou para depois, por decisão do usuário.
-- MIRCIO-F3 (avisos) ainda não foi especificada nem implementada; antes é preciso decidir o nome do agregado, já que a `Notificacao` pertence à Amanda.
-- Confirmar com `mvn clean test -pl '!ui-frontend'` no terminal e ver o Swagger no navegador.
+- Frontend em React da F1, da F2 e da F3: ficou para depois, por decisão do usuário.
+- A branch `funcionalidade_avisos_mircio` está só local: falta o `push`, depois de rodar `mvn clean test -pl '!ui-frontend'` no terminal e de ver o Swagger no navegador.
+- Confirmar os pontos em aberto da F3 com o grupo (quem lê o feed e o nome `Aviso`).

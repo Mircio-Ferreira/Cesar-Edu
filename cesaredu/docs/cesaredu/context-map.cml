@@ -552,9 +552,25 @@ BoundedContext cesaredu implements cesaredu {
 				-TrilhaDeAprendizagemIdentificador trilha
 				-UsuarioIdentificador gestor
 				String conteudo
-				boolean editado
+				DateTime instante
+				DateTime atualizadoEm nullable
+
+				Repository AvisoRepository {
+					@Aviso incluir(@Aviso agregado);
+					boolean existePorIdentificador(@AvisoIdentificador identificador);
+					@Aviso buscarPorIdentificador(@AvisoIdentificador identificador);
+					void alterar(@Aviso agregado);
+					void excluir(@AvisoIdentificador identificador);
+					List<Aviso> listarPorTrilha(@TrilhaDeAprendizagemIdentificador trilha);
+				}
 			}
 			ValueObject AvisoIdentificador { String valor }
+			Service AvisoServico {
+				@Aviso incluir(@Aviso agregado);
+				@Aviso buscar(@AvisoIdentificador identificador);
+				void alterar(@Aviso agregado);
+				void excluir(@AvisoIdentificador identificador);
+			}
 		}
 
 		// Responsável: Amanda Luz Chaves — certificado decorrente da conclusão do curso.

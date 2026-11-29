@@ -199,3 +199,15 @@ Table COM_COMENTARIO {
 
   indexes { (AUL_ID, COM_INSTANTE) }
 }
+
+// Avisos do gestor da trilha para os alunos com vínculo ativo nela (MIRCIO-F3).
+Table AVI_AVISO {
+  AVI_ID bigint [pk, increment]
+  TDA_ID bigint [not null, ref: > TDA_TRILHA_APRENDIZAGEM.TDA_ID]
+  USU_ID bigint [not null, ref: > USU_USUARIO.USU_ID] // gestor que publicou o aviso
+  AVI_CONTEUDO varchar(2000) [not null]
+  AVI_INSTANTE timestamp [not null]
+  AVI_ATUALIZADO_EM timestamp // nulo enquanto o aviso nunca foi editado
+
+  indexes { (TDA_ID, AVI_INSTANTE) }
+}
