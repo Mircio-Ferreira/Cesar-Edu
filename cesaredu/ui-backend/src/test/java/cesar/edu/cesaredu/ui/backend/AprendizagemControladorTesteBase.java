@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
@@ -77,6 +78,13 @@ public abstract class AprendizagemControladorTesteBase {
 
 	protected Resposta post(String caminho, RequestPostProcessor autenticacao) throws Exception {
 		return chamar("POST", caminho, autenticacao);
+	}
+
+	/** POST com corpo JSON, para os pedidos que levam dados (por exemplo, a avaliação do curso). */
+	protected Resposta postJson(String caminho, String json, RequestPostProcessor autenticacao) throws Exception {
+		var resposta = mvc.perform(MockMvcRequestBuilders.post(caminho).contentType(MediaType.APPLICATION_JSON)
+				.content(json).with(autenticacao).with(csrf())).andReturn().getResponse();
+		return new Resposta(resposta.getStatus(), resposta.getContentAsString(StandardCharsets.UTF_8));
 	}
 
 	protected CursoDeTeste criarCurso(String situacao, int totalAulas) {
