@@ -63,8 +63,8 @@ Skill: `especificar-funcionalidade`.
 
 ### Etapa 2 — Cenários de teste (BDD)
 Skill: `especificar-testes`.
-- [ ] Criar `dominio-cesaredu/src/test/resources/features/comentario.feature`, com `# language: pt`.
-- [ ] Cenários:
+- [x] Criar `dominio-cesaredu/src/test/resources/features/comentario.feature`, com `# language: pt`.
+- [x] Cenários:
 
 | Regra | Cenários |
 |---|---|
@@ -76,7 +76,7 @@ Skill: `especificar-testes`.
 | RN6 | Responder a um comentário pai; várias respostas ao mesmo pai; responder a uma resposta é recusado; a resposta precisa ser da mesma aula do pai |
 | Iterator | A discussão lista o pai primeiro e as respostas em ordem de data |
 
-- [ ] Criar a pasta `docs/cesaredu/mircio/cenarios-teste/` com `cenarios-de-teste-de-comentario.md` (rastreabilidade) e atualizar o índice `cenarios-teste-bdd.md`.
+- [x] Criar a pasta `docs/cesaredu/mircio/cenarios-teste/` com `cenarios-de-teste-de-comentario.md` (rastreabilidade) e atualizar o índice `cenarios-teste-bdd.md`.
 
 ### Etapa 3 — Projetar software
 Skill: `projetar-software` e `validar-modelo`.
