@@ -212,21 +212,22 @@ Skill: `desenvolver-infraestrutura-dominio-d5`.
 
 ### Etapa 8 — Backend
 Skill: `desenvolver-backend-d5`.
-- [ ] `EventosConfiguracao` no `ui-backend`: bean `Clock`, observadores e `PublicadorDeEventos`.
-- [ ] `aplicacao`: projeções e consultas.
-  - "Meus cursos": matrícula, curso, percentual e situação.
-  - "Aulas do curso com progresso".
-  - Avaliações do curso e resumo (média e total).
-  - "Minhas solicitações" e "Minhas notificações".
-- [ ] Controladores:
-  - `/backend/cesaredu/matricula-curso` (incluir, pesquisa)
-  - `/backend/cesaredu/progresso-aula` (ação `concluir-aula`)
+- [x] F2: `AprendizagemConfiguracao` no `ui-backend` (pacote `...ui.backend.aprendizagem`; o nome do plano era `EventosConfiguracao`): beans `Clock`, `RecalculadorDeProgresso`, `RegistradorDeLogDeEstudo`, `PublicadorDeEventos` e `SequenciaDeEstudoAplicacaoServico`.
+- [x] F2 `aplicacao`: projeções, consultas, ordenações, serviços e SPIs de "Meus cursos" (`matriculacurso`) e "Aulas do curso com progresso" (`progressoaula`), mais `logestudo.SequenciaDeEstudoAplicacaoServico`.
+- [x] F2 `infraestrutura`: `MatriculaCursoAplicacaoRepositorio` e `ProgressoAulaAplicacaoRepositorio`, com as consultas JPQL nos `...JpaRepositorio` da própria Amanda e testes `@DataJpaTest`. A lista de aulas exige matrícula ativa ou concluída (RN1).
+- [ ] F3: avaliações do curso e resumo (média e total).
+- [ ] F1: "Minhas solicitações" e "Minhas notificações".
+- [x] F2 controladores:
+  - `/backend/cesaredu/matricula-curso`: `POST cursos/{curso}/matricular` (endpoint dedicado, sem corpo, por decisão da Amanda) e `GET pesquisa` ("Meus cursos"). Os endpoints herdados do D5 continuam existindo, mas alterar e excluir são negados a todos.
+  - `/backend/cesaredu/progresso-aula`: `POST cursos/{curso}/aulas/{aula}/concluir`, `GET pesquisa?curso=...` e `GET sequencia`.
+- [ ] F3 e F1: controladores
   - `/backend/cesaredu/avaliacao-curso` (ação `avaliar`, pesquisa)
   - `/backend/cesaredu/solicitacao-acesso-trilha` (ação `solicitar`, pesquisa)
   - `/backend/cesaredu/notificacao` (pesquisa do gestor)
-- [ ] `AutenticacaoRecurso` e `AutenticacaoControlador` ganham as autorizações dos agregados com item no menu.
-- [ ] Testes de controlador com MockMvc e Swagger (`@Tag`, `@Operation`, `@ApiResponse`), como no `ProvaControlador`.
-- [ ] Acrescentar um segundo servidor em memória (`servidor2`) em `SegurancaConfiguracao`, para os testes de "outro aluno". Avisar o grupo.
+- [x] F2: `AutenticacaoRecurso` e `AutenticacaoControlador` (do Mircio, alterados com autorização da Amanda) ganharam `matriculaCurso` e `progressoAula`.
+- [ ] F3 e F1: acrescentar as autorizações dos agregados com item no menu.
+- [x] F2: testes de controlador com MockMvc, segurança real e banco em memória (`MatriculaCursoControladorTest` e `ProgressoAulaControladorTest`, com a base `AprendizagemControladorTesteBase`), e Swagger (`@Tag`, `@Operation`, `@ApiResponse`) nos endpoints novos. **Pendente:** rodar no Maven (`mvn test -pl ui-backend -am -Dtest='*ControladorTest,*RepositorioTest' -Dsurefire.failIfNoSpecifiedTests=false`).
+- Desvio: o "outro aluno" dos testes é autenticado com `user("aluno2")` do Spring Security Test, então a `SegurancaConfiguracao` **não** foi alterada.
 
 ### Etapa 9 — Frontend
 Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Seguir o protótipo em `docs/prototipo-telas` (submódulo), em especial `slides/apresentacao-amanda.html`.

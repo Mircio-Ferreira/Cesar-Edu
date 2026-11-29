@@ -1,9 +1,12 @@
 package cesar.edu.cesaredu.infraestrutura.cesaredu.progressoaula;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import cesar.edu.cesaredu.aplicacao.cesaredu.progressoaula.ProgressoAulaProjecao;
 import cesar.edu.cesaredu.dominio.cesaredu.aula.SituacaoAula;
 import cesar.edu.cesaredu.infraestrutura.cesaredu.integracao.ProgressoAulaJpa;
 
@@ -27,4 +30,15 @@ public interface ProgressoAulaJpaRepositorio extends JpaRepository<ProgressoAula
 		""")
 	boolean aulaPertenceAoCurso(@Param("aula") Long aula, @Param("curso") Long curso,
 			@Param("situacao") SituacaoAula situacao);
+
+	/** Aulas do curso na situação informada, com o progresso da matrícula (aula sem progresso aparece como não concluída). */
+	@Query("""
+			select new cesar.edu.cesaredu.aplicacao.cesaredu.progressoaula.ProgressoAulaProjecao(a.identificador, a.titulo, mo.titulo, mo.posicao, a.posicao, coalesce(p.concluida, false), p.dataConclusao)
+			  from AulaJpa a
+			  join a.moduloRelacionamento mo
+			  left join ProgressoAulaJpa p on p.aula = a.identificador and p.matricula = :matricula
+			 where mo.curso = :curso and a.situacao = :situacao
+			""")
+	Page<ProgressoAulaProjecao> pesquisar(@Param("curso") Long curso, @Param("matricula") Long matricula,
+			@Param("situacao") SituacaoAula situacao, Pageable pageable);
 }
