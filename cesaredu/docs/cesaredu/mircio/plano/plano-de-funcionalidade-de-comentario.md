@@ -86,13 +86,13 @@ Skill: `projetar-software` e `validar-modelo`.
 
 ### Etapa 4 — Domínio
 Skill: `desenvolver-dominio-d5`. Pacote `cesar.edu.cesaredu.dominio.cesaredu.comentario`.
-- [ ] `ComentarioIdentificador`.
-- [ ] `Comentario` (IAgregado): aula, autor, `comentarioPai` (`Optional`), conteúdo (1 a 1000, RN2), `editado`, `instante`. Métodos `novo(...)`, `editar(autor, conteudo)` (RN4) e `ehResposta()`.
-- [ ] `Discussao` (`Iterable<Comentario>`) e `IteradorDeComentarios`.
-- [ ] `ComentarioServico`: `criarAutorizacoes` (vínculo, RN1), `validarInclusao` (autor, vínculo, RN6, mesma aula), `validarAlteracao` (só o autor, RN4), `validarExclusao` (só o autor, RN5) e a exclusão em cascata.
-- [ ] `spi/IComentarioRepositorio`.
-- [ ] Mensagens como constantes públicas e `package-info.java` com `@NullMarked` em todos os pacotes.
-- [ ] Conferir com `mvn compile`.
+- [x] `ComentarioIdentificador`.
+- [x] `Comentario` (IAgregado): aula, autor, `comentarioPai` (`Optional`), conteúdo de 1 a 1000 caracteres sem contar os espaços das extremidades (RN2, validado no construtor), `editado` e `instante` (`Optional<Instant>`). Métodos `editar` (RN4), `publicadoEm` e `ehResposta()`.
+- [x] `Discussao` (`Iterable<Comentario>`) e `IteradorDeComentarios`: o pai primeiro e depois as respostas por data; `doProfessor` identifica as mensagens do professor responsável (RN3).
+- [x] `ComentarioServico`: `criarAutorizacoes` (só professor e aluno participam; só o autor altera e exclui; consultar exige vínculo), `validarInclusao` (autor, aula existente, vínculo, RN1, e RN6 com pai existente, que não seja resposta, e da mesma aula), `alterar` (só o conteúdo muda e a mensagem fica editada), `excluir` (cascata das respostas percorrendo a `Discussao`) e `discussao(pai)`.
+- [x] `spi/IComentarioRepositorio` (com `listarRespostas`) e `package-info.java` com `@NullMarked`.
+- [x] Compilação conferida com `mvn compile` (inclui o NullAway).
+- Desvios do padrão do D5, para o servidor controlar o que o cliente não deve definir: `incluir` é sobrescrito para gravar a data de publicação com o `Clock`, e `alterar` é sobrescrito para aplicar só o novo conteúdo (e marcar "editado") sobre a mensagem gravada. `excluir` é sobrescrito para a cascata. Em todos, a autorização e a existência continuam sendo conferidas pelo mesmo caminho da classe base.
 
 ### Etapa 5 — Testes
 Skill: `desenvolver-testes`.
