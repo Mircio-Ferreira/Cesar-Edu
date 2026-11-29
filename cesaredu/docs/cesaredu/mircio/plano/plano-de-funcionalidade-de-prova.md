@@ -1,0 +1,187 @@
+# Plano de funcionalidade de prova — MIRCIO-F1
+
+**Responsável:** Mircio Ferreira dos Santos Neto
+**Perfil:** Professor
+**Complexidade:** Média
+**Subdomínio:** cesaredu
+**Padrão de projeto:** Iterator (ver [padrao-projeto.md](../padrao-projeto.md))
+**Fonte da especificação:** [funcionalidades.md](../funcionalidades.md)
+
+## 1. Funcionalidade
+
+O professor cadastra, pesquisa, altera e exclui provas de múltipla escolha, com gabarito e critério de aprovação. O histórico dos exames aplicados é preservado.
+
+**Entidades:** Curso, Prova, Questão, Alternativa, Gabarito, TentativaDeProva
+
+### Regras de negócio
+
+| RN | Regra | Complexidade |
+|---|---|---|
+| RN1 | A prova tem ao menos 1 questão. Cada questão tem no mínimo 2 alternativas e exatamente 1 correta no gabarito. | Média |
+| RN2 | A nota de corte deve ser maior que 50%. Igual ou inferior é proibido. | Baixa |
+| RN3 | A edição revalida RN1 e RN2 e não salva se alguma for violada. | Média |
+| RN4 | Mudar a nota de corte vale só para tentativas futuras. Cada tentativa guarda a nota de corte aplicada na época. | Média |
+| RN5 | Cada curso tem no máximo uma prova. | Baixa |
+| RN6 | Só o professor responsável pelo curso cria, visualiza, edita ou exclui a prova. | Baixa |
+
+## 2. Situação atual do repositório
+
+- `docs/cesaredu/context-map.cml` já tem um rascunho dos agregados `Prova` e `TentativaProva`, sem alternativas, gabarito, serviço nem repositório. Ele será substituído pelo modelo completo.
+- `docs/cesaredu/projeto.dbml` ainda não tem tabelas de prova.
+- Não existe `prova.feature` nem código de prova em nenhum módulo.
+- O `CucumberTests` e o enum `Autorizacao` já existem e são reaproveitados. O enum tem ADMINISTRADOR, mas no projeto o administrador é o gestor, e ele não mexe em provas. Só o papel PROFESSOR é usado.
+- `CursoServico` e `ICursoRepositorio` já resolvem "professor responsável pelo curso" e servem de base para RN6.
+- O Gabriel usa um `GestaoConteudoSteps` com passos genéricos (`a regra "x" está preparada`). Para a prova, seguimos a skill `desenvolver-testes` e criamos `ProvaStepDefinitions` específica, no pacote do agregado.
+
+## 2.1 O context map como guia
+
+O modelo de projeto é `docs/cesaredu/context-map.cml` (Context Mapper). Ele importa `docs/compartilhado/context-map.cml` e define o contexto `cesaredu`, que é a fonte de verdade para nomes, agregados e referências. Para a prova valem estes pontos:
+
+- **Já modelado e mantido:** `Prova` (identificador, `CursoIdentificador curso`, `notaCorte`, lista de `Questao`) e `TentativaProva` (referências a `ProvaIdentificador` e `MatriculaCursoIdentificador`, com `numero`, `nota` e `notaCorteAplicada`). Os nomes do código seguem exatamente esses.
+- **A completar:** `Alternativa` (com `correta`), `ProvaServico` e `ProvaRepository`. O sufixo `Repository` é exigência do Context Mapper, e no código a interface vira `IProvaRepositorio`.
+- **Referências por identificador:** `CursoIdentificador` e `MatriculaCursoIdentificador` já existem no mapa. `Prova` não guarda o objeto `Curso`.
+- **Modelo de referência:** `Curso`, `Modulo`, `Aula` e `Material` do Gabriel mostram como declarar `Repository` e `Service` no mapa.
+- **Ordem de trabalho:** a etapa 3 altera o mapa antes de qualquer código. As etapas 4 a 9 só implementam o que o mapa declara. Se o código exigir algo novo, o mapa é atualizado primeiro e validado de novo.
+
+## 3. Decisões de projeto
+
+| Tema | Decisão |
+|---|---|
+| Agregado raiz | `Prova`. `Questao` e `Alternativa` ficam dentro dele, porque só existem como parte da prova. |
+| Gabarito | Cada `Alternativa` tem o indicador `correta`. O gabarito é a alternativa marcada de cada questão. Não há classe separada. |
+| Identificador | Artificial, `ProvaIdentificador` (autoincrementado), como o `CursoIdentificador`. |
+| Referência ao curso | Por `CursoIdentificador`, nunca pelo objeto `Curso`. |
+| Nota de corte | Objeto de valor `NotaCorte` (inteiro de 51 a 100), que valida RN2 na construção. |
+| TentativaDeProva | Agregado próprio, `TentativaProva`. Guarda a `notaCorteAplicada` vigente na época (RN4). A execução da prova pelo aluno não faz parte de F1: o plano entrega só a entidade e a garantia de RN4. |
+| Iterator | `Prova` implementa `Iterable<Questao>` com `IteradorDeQuestoes`. `Questao` implementa `Iterable<Alternativa>`. `ProvaServico` valida RN1 e RN3 com `for` sobre a prova. |
+| Autorização | Ações `incluir`, `buscar`, `alterar` e `excluir` permitidas somente ao professor responsável pelo curso (RN6). Nem o gestor nem o administrador acessam provas, e o servidor também não. O menu "Provas" só aparece para o professor. |
+
+## 4. Etapas de implementação
+
+Seguem o processo definido no `AGENTS.md`. Cada etapa só começa quando a anterior está concluída.
+
+### Etapa 1 — Especificar funcionalidade
+Skill: `especificar-funcionalidade`.
+- [x] `docs/cesaredu/mircio/funcionalidades.md` já tem o F1.
+- [ ] Revisar se o resumo em `funcionalidades-gerais.md` está igual ao do arquivo do Mircio.
+
+### Etapa 2 — Especificar testes (BDD)
+Skill: `especificar-testes`.
+- [x] Criar `dominio-cesaredu/src/test/resources/features/prova.feature`, com `# language: pt`.
+- [x] Escrever pelo menos um cenário por regra, e cenários negativos para RN1 a RN3:
+
+| Cenário | Regra |
+|---|---|
+| Professor cria prova válida | RN1, RN2, RN6 |
+| Prova sem questão é recusada | RN1 |
+| Questão com 1 alternativa é recusada | RN1 |
+| Questão sem alternativa correta é recusada | RN1 |
+| Questão com 2 alternativas corretas é recusada | RN1 |
+| Nota de corte 50 é recusada | RN2 |
+| Nota de corte 51 é aceita | RN2 |
+| Edição que deixa a prova sem questões não salva | RN3 |
+| Edição com nota de corte 40 não salva | RN3 |
+| Alterar a nota de corte não muda tentativa antiga | RN4 |
+| Segunda prova para o mesmo curso é recusada | RN5 |
+| Alterar a própria prova na edição não conta como duplicada | RN5 |
+| Outro professor, o gestor e o servidor não criam, veem, editam nem excluem | RN6 |
+
+- [x] Atualizar `docs/cesaredu/mircio/cenarios-teste-bdd.md` com a tabela regra x cenário.
+
+### Etapa 3 — Projetar software
+Skill: `projetar-software` e `validar-modelo`.
+- [ ] Em `docs/cesaredu/context-map.cml`, substituir o rascunho por:
+  - `Prova` (raiz): identificador, curso, `NotaCorte`, lista de `Questao`.
+  - `Questao`: enunciado, lista de `Alternativa`.
+  - `Alternativa`: texto, correta.
+  - `ProvaServico`: `incluir`, `buscar`, `alterar`, `excluir`.
+  - `ProvaRepository`: `incluir`, `existePorIdentificador`, `buscarPorIdentificador`, `alterar`, `excluir`, `existePorCurso(curso, identificadorIgnorado)`.
+  - `TentativaProva`: prova, matrícula, número, nota, `notaCorteAplicada`.
+- [ ] Rodar a validação do modelo (skill `validar-modelo`) e corrigir os erros.
+
+### Etapa 4 — Desenvolver o domínio
+Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, pacote `cesar.edu.cesaredu.dominio.cesaredu.prova`.
+- [ ] `ProvaIdentificador` (herda de `ObjetoValorStringAbstrato`, implementa `IIdentificador`).
+- [ ] `NotaCorte` (objeto de valor, aceita só 51 a 100).
+- [ ] `Alternativa` e `Questao` (objetos de valor com mais de um atributo, implementam `IObjetoValor`). `Questao` valida o mínimo de 2 alternativas e exatamente 1 correta.
+- [ ] `IteradorDeQuestoes` e `Prova implements IAgregado<ProvaIdentificador>, Iterable<Questao>`. A prova exige ao menos 1 questão.
+- [ ] `ProvaAutorizacoes` e `ProvaServico` (estende `AgregadoServicoAbstrato`):
+  - `criarAutorizacoes`: só o papel PROFESSOR, e só quando é o responsável pelo curso (RN6). Não consultar ADMINISTRADOR nem GESTOR.
+  - `validarInclusao`: identificador vazio, professor responsável pelo curso (RN6), curso existente.
+  - `validarInclusaoAlteracao`: unicidade por curso com `existePorCurso` (RN5).
+  - `validarAlteracao`: o curso da prova não muda, e a prova revalidada passa por RN1 e RN2 (RN3).
+- [ ] `spi/IProvaRepositorio` e `spi/package-info.java`.
+- [ ] Mensagens de erro como constantes públicas no serviço, reutilizáveis nos testes.
+- [ ] Todos os pacotes com `package-info.java` anotado com `@NullMarked`.
+- [ ] Seguir as regras de `programar-defensivamente`: `Objects.requireNonNull` e `Validate` nas entradas.
+
+### Etapa 5 — Desenvolver os testes
+Skill: `desenvolver-testes`.
+- [ ] Criar `ProvaStepDefinitions` em `cesar.edu.cesaredu.dominio.cesaredu.prova`, com `@Dado`, `@Quando` e `@Então` de `io.cucumber.java.pt`.
+- [ ] Mockar `IProvaRepositorio`, `ICursoRepositorio` e `ISegurancaServico` com Mockito.
+- [ ] Não alterar `CucumberTests`.
+- [ ] Rodar `mvn test -pl dominio-cesaredu` e confirmar que todos os cenários de `prova.feature` passam.
+
+### Etapa 6 — Projetar o banco
+Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
+- [ ] Tabelas com nomes e colunas em maiúsculas. Prefixos únicos (`PRA` e `CUR` já estão em uso):
+
+| Tabela | Prefixo | Colunas principais |
+|---|---|---|
+| `PRO_PROVA` | PRO | `PRO_ID` (pk, autoincremento), `CUR_ID` (fk, **único**, garante RN5), `PRO_NOTA_CORTE` |
+| `QUE_QUESTAO` | QUE | `QUE_ID`, `PRO_ID` (fk), `QUE_INDICE` (ordem da lista), `QUE_ENUNCIADO` |
+| `ALT_ALTERNATIVA` | ALT | `ALT_ID`, `QUE_ID` (fk), `ALT_INDICE`, `ALT_TEXTO`, `ALT_CORRETA` |
+| `TEN_TENTATIVA_PROVA` | TEN | `TEN_ID`, `PRO_ID` (fk), `MTC_ID` (fk), `TEN_NUMERO`, `TEN_NOTA`, `TEN_NOTA_CORTE_APLICADA` |
+
+- [ ] Índice único em (`QUE_ID`, `ALT_INDICE`) e em (`PRO_ID`, `QUE_INDICE`).
+
+### Etapa 7 — Infraestrutura
+Skill: `desenvolver-infraestrutura-dominio-d5`. Módulo `infraestrutura`, pacote `...infraestrutura.cesaredu.prova`.
+- [ ] `ProvaJpa`, `QuestaoJpa` e `AlternativaJpa`, com `@OneToMany`, `@OrderColumn` e cascata, e `@NotNull`/`@Size` nas colunas.
+- [ ] `ProvaJpaRepositorio` (Spring Data) com `@Query` para `existePorCurso`.
+- [ ] `ProvaRepositorio` (herda `AgregadoRepositorioAbstrato`), com `paraJpa`, `paraAgregado` e `paraIdentificadorJpa`.
+- [ ] `ProvaRepositorioTest` com `@DataJpaTest`, incluindo a violação da unicidade por curso.
+- [ ] `TentativaProvaJpa` e seu repositório, para persistir `notaCorteAplicada` (RN4).
+
+### Etapa 8 — Backend
+Skill: `desenvolver-backend-d5`.
+- [ ] Módulo `aplicacao`: `ProvaProjecao`, `ProvaOrdenacao`, `ProvaConsulta`, `ProvaAplicacaoServico` e `spi/IProvaAplicacaoRepositorio`.
+- [ ] Módulo `infraestrutura`: `ProvaAplicacaoRepositorio` (com `AplicacaoRepositorioTest`).
+- [ ] Módulo `ui-backend`: `ProvaControlador` com `@RequestMapping(Backend.PREFIXO + "cesaredu/prova")`.
+- [ ] Acrescentar o atributo `prova` em `AutenticacaoRecurso` e o `ProvaServico` no construtor do `AutenticacaoControlador`, para o menu do frontend.
+
+### Etapa 9 — Frontend
+Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`.
+- [ ] Rotas em `rotas.tsx`, cada uma com `lazy` e loader:
+  - `/cesaredu/prova/pesquisa`
+  - `/cesaredu/prova/inclusao`
+  - `/cesaredu/prova/:id/alteracao`
+  - `/cesaredu/prova/:id/exclusao`
+- [ ] Componentes `.tsx` com React Hook Form: formulário com questões e alternativas dinâmicas (`useFieldArray`) e seleção da alternativa correta.
+- [ ] Item "Provas" no menu, visível só com a autorização `buscar` de `autorizacoesDe('prova')`.
+- [ ] Seguir o protótipo do Figma indicado em `funcionalidades.md`.
+
+### Etapa 10 — Fechamento
+- [ ] `mvn test` completo, com todos os cenários Cucumber verdes.
+- [ ] Validar o build do frontend e a comunicação com o backend.
+- [ ] Atualizar a matriz de rastreabilidade (RN, cenário BDD, classe e teste).
+- [ ] Atualizar `docs/uso-ia/mircio-ferreira/` com o que foi gerado com apoio de IA.
+- [ ] Commits pequenos, por etapa, em português.
+
+## 5. Rastreabilidade prevista
+
+| Regra | Cenário em `prova.feature` | Onde é aplicada |
+|---|---|---|
+| RN1 | criação com questões e alternativas inválidas | `Questao`, `Prova`, `IteradorDeQuestoes` |
+| RN2 | nota de corte 50 recusada e 51 aceita | `NotaCorte` |
+| RN3 | edição que viola RN1 ou RN2 | `ProvaServico.validarAlteracao` |
+| RN4 | alteração da nota não muda tentativa antiga | `TentativaProva.notaCorteAplicada` |
+| RN5 | segunda prova no mesmo curso | `ProvaServico.validarInclusaoAlteracao`, `existePorCurso`, índice único em `PRO_PROVA.CUR_ID` |
+| RN6 | outro professor, gestor e servidor são negados | `ProvaServico.criarAutorizacoes` e validações |
+
+## 6. Riscos e pontos a confirmar
+
+1. **TentativaDeProva fora do escopo de execução.** Se o grupo quiser que o aluno faça a prova, isso exige uma funcionalidade nova (não existe em F1 a F3). Confirmar com o grupo antes de ampliar.
+2. **Dependência de Curso.** `ProvaServico` consulta o professor responsável pelo curso. Esse dado vem do código do Gabriel (`Curso`), então o `Curso` precisa estar estável antes da etapa 4.
+3. **Excluir prova com tentativas.** A especificação fala em "integridade histórica" mas não define o comportamento. Proposta: seguir o `CursoServico.remover`, que arquiva quando há histórico. Como a prova não tem situação hoje, isso exigiria o atributo `situacao`. Decidir com o grupo.
+4. **Limite superior da nota de corte.** A especificação só fixa o mínimo (maior que 50%). Adotamos 100 como máximo.
