@@ -20,9 +20,9 @@
 |---|---|---|---|
 | MIRCIO-F1 | `IteradorDeQuestoes` | questões e suas alternativas | RN01 e RN03 (mínimo de 1 questão, 2 alternativas por questão e exatamente 1 correta, na criação e na edição) |
 | MIRCIO-F2 | `IteradorDeComentarios` | o comentário pai e suas respostas, por ordem de data | RN05 (exclusão em cascata) e a exibição ordenada da discussão, com o destaque do professor (RN03) |
-| MIRCIO-F3 | `IteradorDeAvisos` | os avisos da trilha, do mais recente ao mais antigo | RN03 (feed só para alunos com vínculo ativo) e RN05 (exclusão do feed) |
+| MIRCIO-F3 | `IteradorDeAvisos` | os avisos da trilha (`FeedDeAvisos`), do mais recente ao mais antigo | RN03 (o feed só é montado para o gestor responsável e para alunos com vínculo ativo) e a exibição do feed em ordem, com a sinalização de "editado" (RN04) |
 
-As regras de autoria e de conteúdo (F1 RN02, RN04 e RN06, F2 RN01, RN02, RN04 e RN06, F3 RN01, RN02 e RN04) ficam nos serviços de domínio e não dependem do Iterator.
+As regras de autoria e de conteúdo (F1 RN02, RN04 e RN06, F2 RN01, RN02, RN04 e RN06, F3 RN01, RN02, RN04 e RN05) ficam nos serviços de domínio e não dependem do Iterator.
 
 ## Por que não outros padrões
 

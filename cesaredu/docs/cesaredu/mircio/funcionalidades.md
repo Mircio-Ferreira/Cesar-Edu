@@ -41,14 +41,14 @@
 
 **Descrição:** O gestor da trilha cria, pesquisa, altera e exclui comunicados e avisos em formato de feed, direcionados aos alunos (servidores) vinculados às suas trilhas.
 
-**Entidades:** Gestor, Aluno, TrilhaDeAprendizagem, Notificacao
+**Entidades:** Gestor, Aluno, TrilhaDeAprendizagem, Aviso (o agregado do aviso se chama `Aviso`, porque o nome `Notificacao` já é usado na AMANDA-F1)
 
 **Regras de negócio**
 
-- **RN 1 — Permissão de criação e gestão restrita ao gestor da trilha** *(Baixa)*: apenas o gestor responsável pela trilha cria, edita ou exclui avisos dela.
+- **RN 1 — Permissão de criação e gestão restrita ao gestor da trilha** *(Baixa)*: apenas o gestor responsável pela trilha cria, edita ou exclui avisos dela. Quem não é o gestor dessa trilha, mesmo sendo gestor de outra, é bloqueado.
 - **RN 2 — Validação de conteúdo não vazio do aviso** *(Baixa)*: mínimo de 1 caractere válido e limite máximo (ex.: 2.000 caracteres).
-- **RN 3 — Visibilidade do feed restrita aos alunos da trilha** *(Média)*: o aviso é exibido exclusivamente a alunos com vínculo ativo na trilha.
-- **RN 4 — Permissão de edição pelo autor e sinalização de histórico** *(Média)*: o gestor pode editar o aviso; o feed é atualizado e exibe "editado" com a data da última atualização.
+- **RN 3 — Visibilidade do feed restrita aos alunos da trilha** *(Média)*: o aviso é exibido exclusivamente a alunos com vínculo ativo na trilha (e ao próprio gestor responsável). Aluno sem vínculo, com vínculo inativo ou de outra trilha não vê o feed.
+- **RN 4 — Permissão de edição pelo autor e sinalização de histórico** *(Média)*: o gestor responsável pode editar o aviso; o feed é atualizado e exibe "editado" com a data da última atualização. Um aviso nunca editado não exibe "editado".
 - **RN 5 — Exclusão de mensagem do feed** *(Baixa)*: excluir remove permanentemente o aviso da visualização dos alunos.
 
 **Protótipo:** [Figma — Feed de Aviso à Comunidade da trilha](https://www.figma.com/design/9CYrgtsUtnemqfzsqeg1jY/Feed-de-Aviso-a-Comunidade-da-trilha?node-id=2-297&t=CdagvXBkOl1GTywc-0)

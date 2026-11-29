@@ -51,7 +51,7 @@ O gestor da trilha cria, pesquisa, altera e exclui avisos em formato de feed, di
 
 Um commit por etapa, na branch `funcionalidade_avisos_mircio`. O `push` só depois que todas estiverem prontas: entre a etapa 4 e a 7, o `ui-backend` não monta (o D5 registra o `AvisoServico` sozinho e o repositório só existe na etapa 7).
 
-- [ ] **Etapa 1 — Especificar funcionalidade:** ajustar `funcionalidades.md` (entidade `Aviso`, RN1 a RN5 com a leitura do vínculo e a data de atualização) e `padrao-projeto.md` (`FeedDeAvisos`).
+- [x] **Etapa 1 — Especificar funcionalidade:** ajustar `funcionalidades.md` (entidade `Aviso`, RN1 a RN5 com a leitura do vínculo e a data de atualização) e `padrao-projeto.md` (`FeedDeAvisos`).
 - [ ] **Etapa 2 — Cenários BDD:** `aviso.feature`, com cenários positivos e negativos para cada regra, e a pasta `cenarios-teste/` com a rastreabilidade.
 - [ ] **Etapa 3 — Context map:** completar o `Aviso` (`instante`, `atualizadoEm`, repositório com `listarPorTrilha` e serviço) e validar.
 - [ ] **Etapa 4 — Domínio:** `AvisoIdentificador`, `Aviso`, `FeedDeAvisos`, `IteradorDeAvisos`, `AvisoServico` e `IAvisoRepositorio`.
