@@ -5,5 +5,7 @@ export const chavesAluno = {
   aulas: (curso: string) => ['aluno', 'aulas', curso] as const,
   sequencia: ['aluno', 'sequencia'] as const,
   resumoDoCurso: (curso: string) => ['aluno', 'resumo-avaliacao', curso] as const,
+  outrasTrilhas: ['aluno', 'outras-trilhas'] as const,
+  notificacoes: ['aluno', 'notificacoes'] as const,
   minhaAvaliacao: (curso: string) => ['aluno', 'minha-avaliacao', curso] as const,
 };

@@ -52,6 +52,12 @@ export const rotas = [
                 }),
               },
               {
+                path: 'solicitar',
+                lazy: async () => ({
+                  Component: (await import('./aluno/paginas/SolicitarAcesso')).SolicitarAcesso,
+                }),
+              },
+              {
                 path: 'cursos/:curso',
                 lazy: async () => ({
                   Component: (await import('./aluno/paginas/Curso')).Curso,

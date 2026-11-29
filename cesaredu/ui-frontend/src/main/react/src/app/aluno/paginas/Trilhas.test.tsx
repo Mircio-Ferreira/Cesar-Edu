@@ -42,6 +42,7 @@ describe('Trilhas do servidor', () => {
       '/backend/cesaredu/matricula-curso/disponiveis': () =>
         json(pesquisa([cursoDisponivelDeExemplo()])),
       '/backend/cesaredu/progresso-aula/sequencia': () => json({ dias: 3 }),
+      '/backend/cesaredu/outra-trilha': () => json([]),
       '/backend/cesaredu/avaliacao-curso/cursos/12/resumo': () => json({ media: 4.66, total: 3 }),
       '/backend/cesaredu/avaliacao-curso/cursos/13/resumo': () => json({ media: 0, total: 0 }),
       '/backend/cesaredu/avaliacao-curso/cursos/20/resumo': () => json({ media: 0, total: 0 }),
@@ -155,6 +156,7 @@ describe('Trilhas do servidor', () => {
       '/backend/cesaredu/matricula-curso/pesquisa': () => json(pesquisa([])),
       '/backend/cesaredu/matricula-curso/disponiveis': () => json(pesquisa([])),
       '/backend/cesaredu/progresso-aula/sequencia': () => json({ dias: 0 }),
+      '/backend/cesaredu/outra-trilha': () => json([]),
     });
 
     const roteador = renderizarAplicacao('/');

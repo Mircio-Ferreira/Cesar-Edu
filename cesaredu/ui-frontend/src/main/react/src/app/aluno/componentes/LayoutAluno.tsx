@@ -3,7 +3,10 @@ import { sair, useAutenticacao } from '../../../d5';
 import { Logo } from './Logo';
 import '../aluno.css';
 
-const LINKS = [{ para: '/aluno/trilhas', rotulo: 'Trilhas' }];
+const LINKS = [
+  { para: '/aluno/trilhas', rotulo: 'Trilhas' },
+  { para: '/aluno/solicitar', rotulo: 'Solicitar acesso' },
+];
 
 /** Duas primeiras letras do usuário, para o avatar. */
 function iniciais(usuario: string | null): string {
