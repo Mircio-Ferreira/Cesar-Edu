@@ -242,20 +242,33 @@ Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Segui
 ### Etapa 10 — Fechamento
 - [ ] `mvn test` completo, com todos os cenários Cucumber verdes, incluindo os de colegas.
 - [ ] Build do frontend e teste manual com o backend.
-- [ ] Atualizar a rastreabilidade (RN, cenário, classe e teste) e `padrao-projeto.md`, com a situação "implementado" e o local dos observadores.
+- [x] F2: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a situação "implementado" e o local dos observadores.
+- [ ] F3 e F1: atualizar a rastreabilidade quando forem implementadas.
 - [ ] Atualizar `docs/uso-ia/amanda-luz/` com o que foi gerado com apoio de IA.
 - [ ] Commits pequenos, por etapa, em português, com `(AMANDA-Fx)` no título.
 
-## 5. Rastreabilidade prevista
+## 5. Rastreabilidade
 
-| Regra | Cenários | Onde é aplicada |
+### AMANDA-F2 (implementada)
+
+Cada regra está ligada ao que a aplica, ao banco, à API e aos testes que a exercitam. Os cenários estão em `progresso-aula.feature` (18 cenários, todos aprovados no `mvn test`).
+
+| Regra | Cenários | Domínio | Banco | Endpoint | Testes automatizados |
+|---|---|---|---|---|---|
+| RN1 — matrícula ativa para acessar e registrar progresso | 5: ativa consulta; concluída mantém o acesso; sem matrícula não consulta; inativa e sem matrícula não registram progresso | `MatriculaCurso.permiteAcesso`, `MatriculaCursoServico.buscarPorCurso`, `ProgressoAulaServico.concluirAula` | `MTC_MATRICULA_CURSO` | `GET .../matricula-curso/pesquisa`, `GET .../progresso-aula/pesquisa?curso=`, `POST .../progresso-aula/cursos/{curso}/aulas/{aula}/concluir` | `ProgressoAulaControladorTest.semMatriculaNaoConcluiAulaNemVeAsAulas`, `ProgressoAulaAplicacaoRepositorioTest.alunoSemMatriculaOuComMatriculaInativaNaoVeAsAulas` e `matriculaConcluidaMantemOAcessoAsAulas` |
+| RN2 — progresso e percentual; 100% conclui a matrícula | 5: 25%; 75%; 100% conclui; progresso de outro aluno não conta; aula já concluída é recusada | `AulaConcluida`, `RecalculadorDeProgresso`, `MatriculaCurso.atualizarProgresso`, `ProgressoAulaServico.concluirAula` | `PRA_PROGRESSO_AULA` (único por matrícula e aula), `MTC_PERCENTUAL_CONCLUSAO` | `POST .../progresso-aula/cursos/{curso}/aulas/{aula}/concluir` | `ProgressoAulaControladorTest.concluirUmaAulaAtualizaOPercentualOLogEAsAulas`, `concluirTodasAsAulasConcluiAMatricula`, `naoConcluiAMesmaAulaDuasVezes`, `progressoDeUmAlunoNaoApareceParaOutro`; `ProgressoAulaRepositorioTest` |
+| RN3 — log diário de estudo e sequência de dias | 4: primeiro log; mesmo dia não duplica; dia seguinte; pular um dia | `RegistradorDeLogDeEstudo`, `SequenciaDeEstudo`, `SequenciaDeEstudoAplicacaoServico` | `LES_LOG_ESTUDO` (único por servidor e data) | `GET .../progresso-aula/sequencia` | `LogEstudoRepositorioTest`; `ProgressoAulaControladorTest.alunoSemEstudoTemSequenciaZero` e `concluirUmaAulaAtualizaOPercentualOLogEAsAulas` |
+| RN4 — matrícula em curso publicado, uma por curso | 4: curso publicado; curso em rascunho recusado; segunda matrícula recusada; matrícula de outro aluno não impede | `MatriculaCurso.nova`, `MatriculaCursoServico` | `MTC_MATRICULA_CURSO` (único por curso e servidor) | `POST .../matricula-curso/cursos/{curso}/matricular` | `MatriculaCursoControladorTest` (matricular, duplicada, rascunho, inexistente, perfis); `MatriculaCursoRepositorioTest.umServidorNaoTemDuasMatriculasNoMesmoCurso` |
+
+Frontend: as chamadas à API estão em `aprendizagem-api.ts`, testadas em `aprendizagem-api.test.ts` (8 testes). Telas, rotas e menu ainda não foram feitos.
+
+### AMANDA-F1 e AMANDA-F3 (prevista)
+
+| Regra | Cenários | Onde será aplicada |
 |---|---|---|
 | F1 RN1 | pendente, vínculo ativo, outra trilha, recusada antes | `SolicitacaoAcessoTrilhaServico.solicitar` (`existePendente`, `possuiVinculoAtivo`) |
 | F1 RN2 | tamanhos 0, 9, 501, 10 e 500; só espaços; espaços nas extremidades | `Justificativa` (construtor) |
 | F1 RN3 | gestor da trilha notificado; outro gestor não; rejeição não notifica | `SolicitacaoRegistrada` e `NotificadorDeGestor` |
-| F2 RN1 | sem matrícula, inativa, progresso sem matrícula | `MatriculaCurso.permiteAcesso`, `ProgressoAulaServico.concluirAula` |
-| F2 RN2 | 25%, 75%, 100% conclui, outro aluno não conta | `AulaConcluida`, `RecalculadorDeProgresso`, `MatriculaCurso.atualizarProgresso` |
-| F2 RN3 | primeiro log, mesmo dia, dia seguinte, pular um dia | `AulaConcluida`, `RegistradorDeLogDeEstudo`, `SequenciaDeEstudo` |
 | F3 RN1 | sem concluir, concluída, sem matrícula, inativa | `AvaliacaoCursoServico.avaliar` e `MatriculaCurso.permiteAcesso` |
 | F3 RN2 | reavaliar atualiza, alunos diferentes, outro curso | `AvaliacaoCursoServico.avaliar` (`buscarPorMatricula`) e `AVC.MTC_ID` único |
 | F3 RN3 | primeira, média de dois, editar sem mudar o total | `AvaliacaoEnviada`, `RecalculadorDeMediaDoCurso`, `ResumoAvaliacaoCurso` |
