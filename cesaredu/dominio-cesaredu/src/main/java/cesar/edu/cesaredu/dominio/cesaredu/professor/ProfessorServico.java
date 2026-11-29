@@ -58,7 +58,9 @@ public final class ProfessorServico
 		Objects.requireNonNull(professor);
 		Validate.isTrue(professor.getIdentificador().isEmpty(),
 				"O identificador do vínculo de professor é gerado na inclusão");
-		Validate.validState(acessoGestorTrilha.responsavel(professor.getTrilha()), VINCULO_DE_OUTRO_GESTOR);
+		if (!acessoGestorTrilha.responsavel(professor.getTrilha())) {
+			throw new NaoAutorizadoExcecao(VINCULO_DE_OUTRO_GESTOR);
+		}
 	}
 
 	@Override
@@ -78,7 +80,9 @@ public final class ProfessorServico
 		Objects.requireNonNull(usuario);
 		Objects.requireNonNull(trilha);
 		Validate.isTrue(usuario.getPerfil() == Autorizacao.PROFESSOR, USUARIO_SEM_PERFIL_PROFESSOR);
-		Validate.validState(acessoGestorTrilha.responsavel(trilha), VINCULO_DE_OUTRO_GESTOR);
+		if (!acessoGestorTrilha.responsavel(trilha)) {
+			throw new NaoAutorizadoExcecao(VINCULO_DE_OUTRO_GESTOR);
+		}
 		var conta = usuarioServico.incluir(usuario);
 		return incluir(new Professor(Optional.empty(), conta.getIdentificador().orElseThrow(), trilha));
 	}

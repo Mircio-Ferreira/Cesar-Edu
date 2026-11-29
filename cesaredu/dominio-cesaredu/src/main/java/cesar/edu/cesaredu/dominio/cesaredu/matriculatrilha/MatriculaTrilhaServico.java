@@ -61,7 +61,9 @@ public final class MatriculaTrilhaServico extends
 		Validate.isTrue(matricula.getIdentificador().isEmpty(),
 				"O identificador da matrícula da trilha é gerado na inclusão");
 		Validate.isTrue(matricula.isAtiva(), "A matrícula criada deve estar ativa");
-		Validate.validState(acessoGestorTrilha.responsavel(matricula.getTrilha()), TRILHA_DE_OUTRO_GESTOR);
+		if (!acessoGestorTrilha.responsavel(matricula.getTrilha())) {
+			throw new NaoAutorizadoExcecao(TRILHA_DE_OUTRO_GESTOR);
+		}
 	}
 
 	@Override
