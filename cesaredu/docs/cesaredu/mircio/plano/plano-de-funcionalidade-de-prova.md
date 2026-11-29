@@ -127,7 +127,7 @@ Skill: `desenvolver-testes`.
 
 ### Etapa 6 — Projetar o banco
 Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
-- [ ] Tabelas com nomes e colunas em maiúsculas. Prefixos únicos (`PRA` e `CUR` já estão em uso):
+- [x] Tabelas com nomes e colunas em maiúsculas (acrescentadas ao final de `docs/cesaredu/projeto.dbml`). Prefixos únicos (`PRA` e `CUR` já estão em uso):
 
 | Tabela | Prefixo | Colunas principais |
 |---|---|---|
@@ -136,7 +136,8 @@ Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
 | `ALT_ALTERNATIVA` | ALT | `ALT_ID`, `QUE_ID` (fk), `ALT_INDICE`, `ALT_TEXTO`, `ALT_CORRETA` |
 | `TEN_TENTATIVA_PROVA` | TEN | `TEN_ID`, `PRO_ID` (fk), `MTC_ID` (fk), `TEN_NUMERO`, `TEN_NOTA`, `TEN_NOTA_CORTE_APLICADA` |
 
-- [ ] Índice único em (`QUE_ID`, `ALT_INDICE`) e em (`PRO_ID`, `QUE_INDICE`).
+- [x] Índice único em (`QUE_ID`, `ALT_INDICE`), em (`PRO_ID`, `QUE_INDICE`) e em (`PRO_ID`, `MTC_ID`, `TEN_NUMERO`).
+- [x] Arquivo conferido com `dbml2sql` 10.1.1: gera as 12 tabelas, com as chaves estrangeiras e os índices únicos esperados.
 
 ### Etapa 7 — Infraestrutura
 Skill: `desenvolver-infraestrutura-dominio-d5`. Módulo `infraestrutura`, pacote `...infraestrutura.cesaredu.prova`.

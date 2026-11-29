@@ -65,3 +65,40 @@ Table CER_CERTIFICADO {
   MTC_ID bigint [not null, ref: > MTC_MATRICULA_CURSO.MTC_ID]
   CER_DATA_EMISSAO date [not null]
 }
+
+// Provas de avaliação do curso (MIRCIO-F1).
+Table PRO_PROVA {
+  PRO_ID bigint [pk, increment]
+  CUR_ID bigint [not null, unique, ref: > CUR_CURSO.CUR_ID]
+  PRO_NOTA_CORTE int [not null]
+}
+
+Table QUE_QUESTAO {
+  QUE_ID bigint [pk, increment]
+  PRO_ID bigint [not null, ref: > PRO_PROVA.PRO_ID]
+  QUE_INDICE int [not null]
+  QUE_ENUNCIADO varchar(1000) [not null]
+
+  indexes { (PRO_ID, QUE_INDICE) [unique] }
+}
+
+Table ALT_ALTERNATIVA {
+  ALT_ID bigint [pk, increment]
+  QUE_ID bigint [not null, ref: > QUE_QUESTAO.QUE_ID]
+  ALT_INDICE int [not null]
+  ALT_TEXTO varchar(500) [not null]
+  ALT_CORRETA boolean [not null]
+
+  indexes { (QUE_ID, ALT_INDICE) [unique] }
+}
+
+Table TEN_TENTATIVA_PROVA {
+  TEN_ID bigint [pk, increment]
+  PRO_ID bigint [not null, ref: > PRO_PROVA.PRO_ID]
+  MTC_ID bigint [not null, ref: > MTC_MATRICULA_CURSO.MTC_ID]
+  TEN_NUMERO int [not null]
+  TEN_NOTA int [not null]
+  TEN_NOTA_CORTE_APLICADA int [not null]
+
+  indexes { (PRO_ID, MTC_ID, TEN_NUMERO) [unique] }
+}
