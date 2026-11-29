@@ -3,7 +3,7 @@
 **Responsável:** Mircio Ferreira dos Santos Neto
 **Funcionalidade:** [MIRCIO-F3](../funcionalidades.md)
 **Plano:** [plano de funcionalidade de avisos](../plano/plano-de-funcionalidade-de-aviso.md)
-**Situação:** cenários especificados (28 cenários e 2 esquemas, que geram 32 execuções). A automação com Cucumber (`AvisoStepDefinitions`) é a etapa 5 do plano e ainda não foi feita.
+**Situação:** cenários especificados (28 cenários e 2 esquemas, que geram 32 execuções). Automatizados com Cucumber em `dominio-cesaredu/src/test/java/cesar/edu/cesaredu/dominio/cesaredu/aviso/AvisoStepDefinitions.java`; os 32 passam.
 
 ## Onde fica o arquivo executável
 
@@ -12,8 +12,6 @@ O Cucumber só lê o arquivo `.feature` do módulo de domínio, então a versão
 `dominio-cesaredu/src/test/resources/features/aviso.feature`
 
 Este documento reproduz o mesmo conteúdo para consulta. Ao alterar um cenário, altere o `.feature` e copie a mudança para cá.
-
-> Atenção: enquanto os passos não existirem (etapa 5), o `mvn test` de `dominio-cesaredu` reporta passos indefinidos para este arquivo. Só faça `push` da branch inteira.
 
 ## Rastreabilidade entre regras e cenários
 
