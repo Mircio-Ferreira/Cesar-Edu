@@ -135,7 +135,8 @@
 - Arquivos de colegas: nenhum foi alterado nesta funcionalidade.
 - Validações feitas: conferência estática de que os 55 passos casam com uma única definição; simulação das 14 execuções com os mesmos passos; compilação com `javac` do domínio, da infraestrutura, do backend e dos testes; `tsc` sem erros e `npm test` com 38 testes aprovados.
 - Maven: a Amanda rodou o `mvn test` do domínio, da infraestrutura e do `ui-backend`, e passaram. A primeira rodada do backend falhou por um erro do NullAway (comentário `@Nullable` passado a parâmetro não nulo), que o `javac` da IA não detecta; o controlador passou a enviar texto vazio quando o comentário falta.
-- **Não verificado:** a validação do context map no Context Mapper e a sintaxe do DBML.
+- Context Mapper 6.12.0: a Amanda validou o `context-map.cml` da F3, "validated without errors" (o `InterruptedException` que aparece depois é só ruído do encerramento da ferramenta).
+- **Não verificado:** a sintaxe do DBML.
 
 ## Observações sobre o processo
 
@@ -144,7 +145,7 @@
 
 ## Pendências
 
-- AMANDA-F3: implementada em todas as etapas, com os testes aprovados no Maven. Falta validar o context map.
+- AMANDA-F3: implementada em todas as etapas, com os testes aprovados no Maven. Falta só validar a sintaxe do DBML.
 - AMANDA-F1, AMANDA-F2 e AMANDA-F3: telas, rotas e menu do frontend. As telas da F2 foram feitas e retiradas da branch por decisão da Amanda; estão em `backup/telas-amanda-f2`.
 - DBML: sintaxe ainda não validada com `dbml2sql`.
 - Avisar o grupo antes do pull request: as mudanças em arquivos de colegas (Gabriel: `MatriculaCursoJpa`, `ProgressoAulaJpa`, `CursoJpaRepositorio`, `App.tsx` e `rotas.tsx` na versão com as telas; Mircio: `AutenticacaoControlador` e `AutenticacaoRecurso`; Eric: `SolicitacaoAcessoTrilhaServico`) e a remoção dos `.class` do controle de versão.

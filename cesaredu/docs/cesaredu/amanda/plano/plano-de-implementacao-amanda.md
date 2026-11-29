@@ -7,7 +7,7 @@
 **Padrão de projeto:** Observer (ver [padrao-projeto.md](../padrao-projeto.md))
 **Fonte da especificação:** [funcionalidades.md](../funcionalidades.md)
 **Cenários:** [cenarios-teste-bdd.md](../cenarios-teste-bdd.md)
-**Situação:** F2, F1 e F3 implementadas na branch `funcionalidades_amanda` (F1 e F3 sem telas, só as chamadas à API). Os testes da F3 passaram no Maven da Amanda (domínio, infraestrutura e `ui-backend`); falta só validar o context map. As telas da F2 (hooks, componentes, páginas, rotas e menu) e o endpoint de cursos disponíveis foram feitos e depois retirados da branch, por decisão da Amanda, e continuam na branch `backup/telas-amanda-f2`.
+**Situação:** F2, F1 e F3 implementadas na branch `funcionalidades_amanda` (F1 e F3 sem telas, só as chamadas à API). Os testes da F3 passaram no Maven da Amanda (domínio, infraestrutura e `ui-backend`); o context map também foi validado pelo Context Mapper, sem erros. As telas da F2 (hooks, componentes, páginas, rotas e menu) e o endpoint de cursos disponíveis foram feitos e depois retirados da branch, por decisão da Amanda, e continuam na branch `backup/telas-amanda-f2`.
 
 Um único plano cobre as três funcionalidades, porque elas compartilham o agregado `MatriculaCurso` e a infraestrutura do Observer.
 
@@ -158,7 +158,7 @@ Skills: `projetar-software` e `validar-modelo`.
   - Eventos como `DomainEvent`: `SolicitacaoRegistrada`, `AulaConcluida` e `AvaliacaoEnviada`.
 - [x] F2: blocos `MatriculaCurso`, `ProgressoAula` (com `DomainEvent AulaConcluida` e o observador `RecalculadorDeProgresso`) e `LogEstudo` (com `SequenciaDeEstudo` e o observador `RegistradorDeLogDeEstudo`) completados e validados sem erros. O validador foi rodado pela Amanda no terminal, porque o sandbox da IA não acessa o Maven Central.
 - [ ] F1: completar os blocos e validar.
-- [x] F3: blocos `AvaliacaoCurso` (com `Repository`, `DomainEvent AvaliacaoEnviada` e `Service AvaliacaoCursoServico`) e `ResumoAvaliacaoCurso` (com `RecalculadorDeMediaDoCurso`) reescritos no `context-map.cml`. **Pendente:** validar com o Context Mapper, no terminal da Amanda.
+- [x] F3: blocos `AvaliacaoCurso` (com `Repository`, `DomainEvent AvaliacaoEnviada` e `Service AvaliacaoCursoServico`) e `ResumoAvaliacaoCurso` (com `RecalculadorDeMediaDoCurso`) reescritos no `context-map.cml`. Validados pela Amanda com o Context Mapper 6.12.0, sem erros.
 
 ### Etapa 4 — Desenvolver o domínio
 Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agregado em `cesar.edu.cesaredu.dominio.cesaredu`.
