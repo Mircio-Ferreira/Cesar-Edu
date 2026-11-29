@@ -181,11 +181,12 @@ Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agreg
 
 ### Etapa 5 — Desenvolver os testes
 Skill: `desenvolver-testes`.
-- [ ] Adicionar `cucumber-picocontainer` com escopo de teste no `dominio-cesaredu/pom.xml` e criar `ContextoAluno`, o estado compartilhado: usuário atual, relógio, repositórios em memória e última exceção. Assim as frases comuns às três `.feature` ("que sou o aluno", "que possuo matrícula ativa no curso") têm uma só step definition. Confirmar com o grupo, porque muda o `pom` (risco 5).
-- [ ] `MatriculaCursoStepDefinitions` (frases comuns de aluno e matrícula), `ProgressoAulaStepDefinitions`, `AvaliacaoCursoStepDefinitions` e `SolicitacaoAcessoTrilhaStepDefinitions`. Repositórios e `ISegurancaServico` simulados com Mockito, com mapas em memória.
+- [x] Adicionado `cucumber-picocontainer` 7.34.8 (escopo `test`) ao `dominio-cesaredu/pom.xml`, com autorização da Amanda, e criado `ContextoAluno` (`...dominio.cesaredu.matriculacurso`, em `src/test/java`), o estado compartilhado: usuário atual, relógio, repositórios em memória e última exceção. Assim as frases comuns às três `.feature` ("que sou o aluno", "que possuo matrícula ativa no curso") têm uma só step definition. Confirmar com o grupo, porque muda o `pom` (risco 5).
+- [x] F2: `MatriculaCursoStepDefinitions` (frases comuns de aluno e matrícula) e `ProgressoAulaStepDefinitions` (progresso e log de estudo).
+- [ ] F3 e F1: `AvaliacaoCursoStepDefinitions` e `SolicitacaoAcessoTrilhaStepDefinitions`. Repositórios e `ISegurancaServico` simulados com Mockito, com mapas em memória.
 - [ ] Os observadores reais ficam ligados ao `PublicadorDeEventos` nos testes, para que os cenários de RN2 e RN3 testem o Observer de ponta a ponta.
 - [ ] Não alterar `CucumberTests`.
-- [ ] `mvn test -pl dominio-cesaredu -am`, com todos os cenários verdes, incluindo os do Gabriel e do Mircio.
+- [ ] `mvn test -pl dominio-cesaredu -am`, com todos os cenários verdes, incluindo os do Gabriel e do Mircio. **Pendente:** o sandbox da IA não acessa o Maven Central, então a Amanda roda no terminal. Já verificado: os steps da F2 compilam com `javac` (com anotações do Cucumber simuladas) e os 17 cenários de `progresso-aula.feature` passaram em um executor descartável que chama os mesmos steps.
 
 ### Etapa 6 — Projetar o banco
 Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
