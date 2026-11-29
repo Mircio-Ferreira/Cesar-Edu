@@ -16,7 +16,7 @@ BoundedContext cesaredu implements cesaredu {
 				String nome
 				String cpf
 				String emailContato
-				String perfil
+				Autorizacao perfil
 				boolean ativo
 				String credencialCodificada
 				boolean alteracaoCredencialPendente
@@ -86,6 +86,7 @@ BoundedContext cesaredu implements cesaredu {
 				@Professor buscar(@ProfessorIdentificador identificador);
 				void alterar(@Professor agregado);
 				void excluir(@ProfessorIdentificador identificador);
+				@Professor cadastrar(@Usuario usuario, @TrilhaDeAprendizagemIdentificador trilha);
 			}
 		}
 
@@ -129,6 +130,7 @@ BoundedContext cesaredu implements cesaredu {
 				void alterar(@MatriculaTrilha agregado);
 				void excluir(@MatriculaTrilhaIdentificador identificador);
 				@MatriculaTrilha matricular(@UsuarioIdentificador servidor, @TrilhaDeAprendizagemIdentificador trilha);
+				@MatriculaTrilha cadastrarServidor(@Usuario servidor, @TrilhaDeAprendizagemIdentificador trilha);
 			}
 		}
 
