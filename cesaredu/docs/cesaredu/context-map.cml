@@ -398,16 +398,63 @@ BoundedContext cesaredu implements cesaredu {
 			}
 		}
 
-		// Responsável: Amanda Luz Chaves — avaliação dos cursos concluídos.
+		// Responsável: Amanda Luz Chaves — avaliação do curso pelo aluno matriculado (AMANDA-F3).
 		Aggregate AvaliacaoCurso {
 			Entity AvaliacaoCurso {
 				aggregateRoot
 				-AvaliacaoCursoIdentificador identificador key
 				-MatriculaCursoIdentificador matricula
 				int nota
-				String comentario
+				String comentario nullable
+
+				Repository AvaliacaoCursoRepository {
+					@AvaliacaoCurso incluir(@AvaliacaoCurso agregado);
+					boolean existePorIdentificador(@AvaliacaoCursoIdentificador identificador);
+					@AvaliacaoCurso buscarPorIdentificador(@AvaliacaoCursoIdentificador identificador);
+					void alterar(@AvaliacaoCurso agregado);
+					void excluir(@AvaliacaoCursoIdentificador identificador);
+					boolean existePorMatricula(@MatriculaCursoIdentificador matricula);
+					@AvaliacaoCurso buscarPorMatricula(@MatriculaCursoIdentificador matricula);
+					int somarNotasDoCurso(@CursoIdentificador curso);
+					int contarDoCurso(@CursoIdentificador curso);
+				}
 			}
 			ValueObject AvaliacaoCursoIdentificador { String valor }
+			// Evento do Observer: publicado pelo serviço depois de gravar ou alterar a avaliação.
+			DomainEvent AvaliacaoEnviada {
+				-AvaliacaoCursoIdentificador avaliacao
+				-CursoIdentificador curso
+			}
+			Service AvaliacaoCursoServico {
+				@AvaliacaoCurso avaliar(@CursoIdentificador curso, int nota, String comentario);
+				@AvaliacaoCurso buscar(@AvaliacaoCursoIdentificador identificador);
+			}
+		}
+
+		// Responsável: Amanda Luz Chaves — média e total de avaliações de cada curso (lado de leitura da AMANDA-F3 RN3).
+		Aggregate ResumoAvaliacaoCurso {
+			Entity ResumoAvaliacaoCurso {
+				aggregateRoot
+				-ResumoAvaliacaoCursoIdentificador identificador key
+				-CursoIdentificador curso
+				double media
+				int total
+
+				Repository ResumoAvaliacaoCursoRepository {
+					@ResumoAvaliacaoCurso incluir(@ResumoAvaliacaoCurso agregado);
+					boolean existePorIdentificador(@ResumoAvaliacaoCursoIdentificador identificador);
+					@ResumoAvaliacaoCurso buscarPorIdentificador(@ResumoAvaliacaoCursoIdentificador identificador);
+					void alterar(@ResumoAvaliacaoCurso agregado);
+					void excluir(@ResumoAvaliacaoCursoIdentificador identificador);
+					boolean existePorCurso(@CursoIdentificador curso);
+					@ResumoAvaliacaoCurso buscarPorCurso(@CursoIdentificador curso);
+				}
+			}
+			ValueObject ResumoAvaliacaoCursoIdentificador { String valor }
+			// Observador do Observer: recalcula a média aritmética e o total do curso avaliado.
+			Service RecalculadorDeMediaDoCurso {
+				void notificar(@AvaliacaoEnviada evento);
+			}
 		}
 
 		// Responsável: Mircio Ferreira dos Santos Neto — criação e gestão de provas.
