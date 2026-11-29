@@ -5,6 +5,7 @@ import '../aluno.css';
 
 const LINKS = [
   { para: '/aluno/trilhas', rotulo: 'Trilhas' },
+  { para: '/aluno/avisos', rotulo: 'Avisos' },
   { para: '/aluno/solicitar', rotulo: 'Solicitar acesso' },
 ];
 
