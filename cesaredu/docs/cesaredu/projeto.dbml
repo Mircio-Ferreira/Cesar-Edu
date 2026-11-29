@@ -186,3 +186,16 @@ Table RAC_RESUMO_AVALIACAO_CURSO {
   RAC_MEDIA double [not null]
   RAC_TOTAL int [not null]
 }
+
+// Comentários e respostas da discussão de uma aula (MIRCIO-F2). A resposta aponta para o comentário pai.
+Table COM_COMENTARIO {
+  COM_ID bigint [pk, increment]
+  AUL_ID bigint [not null, ref: > AUL_AULA.AUL_ID]
+  COM_AUTOR varchar(100) [not null]
+  COM_ID_PAI bigint [ref: > COM_COMENTARIO.COM_ID] // nulo no comentário pai; o nome difere da chave primária porque a tabela referencia a si mesma
+  COM_CONTEUDO varchar(1000) [not null]
+  COM_EDITADO boolean [not null, default: false]
+  COM_INSTANTE timestamp [not null]
+
+  indexes { (AUL_ID, COM_INSTANTE) }
+}

@@ -102,13 +102,15 @@ Skill: `desenvolver-testes`.
 
 ### Etapa 6 — Banco
 Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
-- [ ] Tabela `COM_COMENTARIO` (o prefixo `COM` está livre): `COM_ID`, `AUL_ID` (fk), `COM_AUTOR` (varchar), `COM_ID_PAI` (fk para a própria tabela, opcional; o nome difere do da chave primária porque uma tabela não pode ter duas colunas com o mesmo nome), `COM_CONTEUDO` (1000), `COM_EDITADO`, `COM_INSTANTE`.
-- [ ] Conferir com `dbml2sql`.
+- [x] Tabela `COM_COMENTARIO` (prefixo `COM`, livre): `COM_ID`, `AUL_ID` (fk), `COM_AUTOR` (varchar 100), `COM_ID_PAI` (fk para a própria tabela, opcional; o nome difere do da chave primária porque a tabela referencia a si mesma), `COM_CONTEUDO` (1000), `COM_EDITADO` e `COM_INSTANTE`, com índice em (`AUL_ID`, `COM_INSTANTE`).
+- [x] O autor é guardado como texto (como `MTC_SERVIDOR` e `CUR_PROFESSOR`), e não como chave estrangeira para `USU_USUARIO`, porque os usuários de demonstração (`professor`, `servidor`) não existem na tabela de usuários.
+- [x] Conferido com `dbml2sql` 10.1.1: 22 tabelas, com as chaves estrangeiras e o índice esperados, e prefixos sem repetição.
 
 ### Etapa 7 — Infraestrutura
-Skill: `desenvolver-infraestrutura-dominio-d5`.
-- [ ] `ComentarioJpa` (autorreferência com `@ManyToOne(fetch = LAZY)`), `ComentarioJpaRepositorio` (com `listarRespostas` ordenado por data) e `ComentarioRepositorio`.
-- [ ] `ComentarioRepositorioTest` com `@DataJpaTest`: inclusão, ordem das respostas, exclusão do pai e das respostas, curso e aula inseridos por SQL.
+Skill: `desenvolver-infraestrutura-dominio-d5`. Pacote `...infraestrutura.cesaredu.comentario`.
+- [x] `ComentarioJpa` (aula e pai com `@ManyToOne(fetch = LAZY)`), `ComentarioJpaRepositorio` (com `listarRespostas` ordenado por data) e `ComentarioRepositorio` (identificador que não é número é tratado como inexistente).
+- [x] `ComentarioRepositorioTest` com `@DataJpaTest`: inclusão, resposta apontando para o pai, inexistente, identificador que não é número, respostas por data e só do pai certo, lista vazia, alteração com "editado", excluir uma resposta, e pai com respostas não pode ser excluído direto. 10 testes, todos passando.
+- Esta etapa é o que faz o `ui-backend` voltar a montar: o D5 registra o `ComentarioServico` sozinho, e sem o repositório o contexto do Spring falhava e quebrava os 52 testes do `ui-backend`. Foi o efeito de a etapa 4 ter sido commitada antes da 7. Não dar `push` entre elas.
 
 ### Etapa 8 — Backend
 Skill: `desenvolver-backend-d5`.
