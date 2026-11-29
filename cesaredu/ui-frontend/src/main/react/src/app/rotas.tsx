@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { exigirAutenticacao, RotaProtegida } from '../d5';
 import { ErroRota } from '../d5/bootstrap/ErroRota';
 import { App } from './App';
@@ -11,7 +11,20 @@ export const rotas = [
     ErrorBoundary: ErroRota,
     children: [
       {
+        // Tela inicial pública; quem já tem sessão segue para a plataforma.
+        index: true,
+        handle: { semBarra: true },
+        lazy: async () => {
+          const modulo = await import('./aluno/paginas/PaginaInicial');
+          return {
+            Component: modulo.PaginaInicial,
+            loader: modulo.redirecionarSeAutenticado,
+          };
+        },
+      },
+      {
         path: 'login',
+        handle: { semBarra: true },
         lazy: async () => ({ Component: (await import('./login/Login')).Login }),
       },
       {
@@ -21,7 +34,6 @@ export const rotas = [
         ErrorBoundary: ErroRota,
         loader: exigirAutenticacao,
         children: [
-          { index: true, element: <Navigate to="/inicio" replace /> },
           {
             path: 'inicio',
             lazy: async () => ({ Component: (await import('./inicio/Inicio')).Inicio }),
