@@ -524,8 +524,24 @@ BoundedContext cesaredu implements cesaredu {
 				-ComentarioIdentificador comentarioPai nullable
 				String conteudo
 				boolean editado
+				DateTime instante
+
+				Repository ComentarioRepository {
+					@Comentario incluir(@Comentario agregado);
+					boolean existePorIdentificador(@ComentarioIdentificador identificador);
+					@Comentario buscarPorIdentificador(@ComentarioIdentificador identificador);
+					void alterar(@Comentario agregado);
+					void excluir(@ComentarioIdentificador identificador);
+					List<Comentario> listarRespostas(@ComentarioIdentificador pai);
+				}
 			}
 			ValueObject ComentarioIdentificador { String valor }
+			Service ComentarioServico {
+				@Comentario incluir(@Comentario agregado);
+				@Comentario buscar(@ComentarioIdentificador identificador);
+				void alterar(@Comentario agregado);
+				void excluir(@ComentarioIdentificador identificador);
+			}
 		}
 
 		// Responsável: Mircio Ferreira dos Santos Neto — publicação e edição de avisos.

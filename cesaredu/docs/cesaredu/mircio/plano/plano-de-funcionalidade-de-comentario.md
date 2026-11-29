@@ -80,8 +80,9 @@ Skill: `especificar-testes`.
 
 ### Etapa 3 — Projetar software
 Skill: `projetar-software` e `validar-modelo`.
-- [ ] No `docs/cesaredu/context-map.cml`, completar o agregado `Comentario`: campo `instante`, `ComentarioRepository` (`incluir`, `existePorIdentificador`, `buscarPorIdentificador`, `alterar`, `excluir`, `listarRespostas(pai)`), `ComentarioServico` e `ComentarioIdentificador` (já existe).
-- [ ] Validar com o validador do Context Mapper e conferir `validated without errors`.
+- [x] No `docs/cesaredu/context-map.cml`, completar o agregado `Comentario`: campo `instante`, `ComentarioRepository` (`incluir`, `existePorIdentificador`, `buscarPorIdentificador`, `alterar`, `excluir`, `listarRespostas(pai)`), `ComentarioServico` e `ComentarioIdentificador` (já existe).
+- [x] Validar com o validador do Context Mapper e conferir `validated without errors`.
+- Observação: `Discussao` e `IteradorDeComentarios` são classes de apoio do domínio (percurso da discussão) e não entram no mapa, assim como o `IteradorDeQuestoes` da prova. O mapa foi validado com `validated without errors`.
 
 ### Etapa 4 — Domínio
 Skill: `desenvolver-dominio-d5`. Pacote `cesar.edu.cesaredu.dominio.cesaredu.comentario`.
