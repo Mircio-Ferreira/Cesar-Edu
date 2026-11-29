@@ -91,8 +91,8 @@ BoundedContext cesaredu implements cesaredu {
 			}
 		}
 
-		// Responsabilidade compartilhada: Amanda Luz Chaves solicita o acesso;
-		// Eric Gonçalves Albuquerque analisa e aprova ou rejeita a solicitação.
+		// Responsabilidade compartilhada: a conta SERVIDOR solicita acesso;
+		// o gestor da trilha analisa e registra uma decisão definitiva.
 		Aggregate SolicitacaoAcessoTrilha {
 			Entity SolicitacaoAcessoTrilha {
 				aggregateRoot
@@ -100,10 +100,30 @@ BoundedContext cesaredu implements cesaredu {
 				-UsuarioIdentificador servidor
 				-TrilhaDeAprendizagemIdentificador trilha
 				String justificativa
-				String situacao
+				SituacaoSolicitacaoAcessoTrilha situacao
 				String parecer nullable
+
+				Repository SolicitacaoAcessoTrilhaRepository {
+					@SolicitacaoAcessoTrilha incluir(@SolicitacaoAcessoTrilha agregado);
+					boolean existePorIdentificador(@SolicitacaoAcessoTrilhaIdentificador identificador);
+					@SolicitacaoAcessoTrilha buscarPorIdentificador(@SolicitacaoAcessoTrilhaIdentificador identificador);
+					void alterar(@SolicitacaoAcessoTrilha agregado);
+					void excluir(@SolicitacaoAcessoTrilhaIdentificador identificador);
+					List<SolicitacaoAcessoTrilha> pesquisarPendentesPorGestor(@UsuarioIdentificador gestor);
+					boolean existePendentePorServidorETrilha(@UsuarioIdentificador servidor,
+							@TrilhaDeAprendizagemIdentificador trilha);
+				}
 			}
 			ValueObject SolicitacaoAcessoTrilhaIdentificador { String valor }
+			enum SituacaoSolicitacaoAcessoTrilha {
+				PENDENTE, APROVADA, REJEITADA
+			}
+			Service SolicitacaoAcessoTrilhaServico {
+				@SolicitacaoAcessoTrilha solicitar(@TrilhaDeAprendizagemIdentificador trilha, String justificativa);
+				List<SolicitacaoAcessoTrilha> buscarPendentes();
+				void aprovar(@SolicitacaoAcessoTrilhaIdentificador identificador);
+				void rejeitar(@SolicitacaoAcessoTrilhaIdentificador identificador, String parecer);
+			}
 		}
 
 		// Responsável: Eric Gonçalves Albuquerque — concessão efetiva de acesso à trilha.

@@ -30,9 +30,9 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
 
 ### 3 — Projetar software
-- [ ] Completar `docs/cesaredu/context-map.cml` com serviços, repositórios e objetos de valor dos agregados envolvidos.
-- [ ] Modelar o proxy, aprovação, rejeição e criação de matrícula.
-- [ ] Validar o modelo e confirmar `validated without errors`.
+- [x] Completar `docs/cesaredu/context-map.cml` com o repositório, serviço, identificador e situação da solicitação, preservando a matrícula existente.
+- [x] Modelar consulta por gestor, pedido de acesso, aprovação, rejeição e matrícula automática; definir o proxy como fronteira de proteção do repositório.
+- [x] Validar o modelo com Context Mapper 6.12.0: `has been validated without errors`.
 
 ### 4 — Desenvolver domínio
 - [ ] Implementar serviços e SPIs com D5, programação defensiva e `@NullMarked`.
