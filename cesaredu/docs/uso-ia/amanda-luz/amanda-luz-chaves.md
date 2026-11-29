@@ -127,6 +127,15 @@
 - Decisão: por pedido da Amanda, só as chamadas à API (`listarOutrasTrilhas`, `solicitarAcessoATrilha`, `listarMinhasNotificacoes`) e a função `justificativaValida`, que repete no navegador a regra do backend; sem telas, rotas nem menu.
 - Validações: `tsc` sem erros e `npm test`, 31 testes aprovados.
 
+## Interação 20 — AMANDA-F3, etapas 1 a 10, feitas de uma vez
+
+- Contexto: a Amanda pediu "faça a f3 agora, só me chame quando precisar testar algo, pode ir fazendo os commits da forma que estava sendo feita". É uma exceção à regra de commitar só depois de aprovação: valeu só para a F3, com um commit pequeno por etapa.
+- Decisões da IA, sem aprovação prévia da Amanda (a revisar): nota inteira de 1 a 5; comentário opcional de até 1000 caracteres, e em branco vale como sem comentário; matrícula concluída também avalia, e só a inativa ou a ausência de matrícula impede; média aritmética de todas as avaliações; o resumo (média e total) fica em um agregado próprio, `ResumoAvaliacaoCurso`, atualizado pelo observador `RecalculadorDeMediaDoCurso`, sem alterar o `Curso` do Gabriel; endpoints `POST avaliar`, `GET minha` e `GET resumo`, sem pesquisa; só as chamadas à API no front, como na F1.
+- Artefatos: especificação e cenários (14 execuções), context map, domínio, passos Cucumber, tabelas `AVC_AVALIACAO_CURSO` e `RAC_RESUMO_AVALIACAO_CURSO`, entidades e repositórios JPA, serviço de leitura, controlador com Swagger e `avaliacao-curso-api.ts`.
+- Arquivos de colegas: nenhum foi alterado nesta funcionalidade.
+- Validações feitas: conferência estática de que os 55 passos casam com uma única definição; simulação das 14 execuções com os mesmos passos; compilação com `javac` do domínio, da infraestrutura, do backend e dos testes; `tsc` sem erros e `npm test` com 38 testes aprovados.
+- **Não verificado:** o Maven não existe no ambiente da IA, então não foram rodados o Cucumber de verdade, o `AvaliacaoCursoRepositorioTest` (`@DataJpaTest`), o `AvaliacaoCursoControladorTest` (ponta a ponta) nem a validação do context map no Context Mapper. A sintaxe do DBML também não foi validada.
+
 ## Observações sobre o processo
 
 - A IA propôs cada etapa, o usuário aprovou, e os commits foram feitos pela IA depois da autorização do usuário. Um commit foi feito antes de a autorização ser pedida; o usuário apontou o erro, o commit foi desfeito e refeito com autorização, e desde então nenhum commit foi feito sem pedido expresso.
@@ -134,7 +143,7 @@
 
 ## Pendências
 
-- AMANDA-F3: especificada e com cenários, mas sem modelo, domínio, testes automatizados, banco, backend e frontend. Os 10 cenários dela ainda aparecem como "undefined step" no `mvn test`.
-- AMANDA-F1 e AMANDA-F2: telas, rotas e menu do frontend. As telas da F2 foram feitas e retiradas da branch por decisão da Amanda; estão em `backup/telas-amanda-f2`.
+- AMANDA-F3: implementada em todas as etapas, mas **nada dela foi rodado no Maven**. Falta o `mvn test` (domínio, infraestrutura e `ui-backend`) e a validação do context map.
+- AMANDA-F1, AMANDA-F2 e AMANDA-F3: telas, rotas e menu do frontend. As telas da F2 foram feitas e retiradas da branch por decisão da Amanda; estão em `backup/telas-amanda-f2`.
 - DBML: sintaxe ainda não validada com `dbml2sql`.
 - Avisar o grupo antes do pull request: as mudanças em arquivos de colegas (Gabriel: `MatriculaCursoJpa`, `ProgressoAulaJpa`, `CursoJpaRepositorio`, `App.tsx` e `rotas.tsx` na versão com as telas; Mircio: `AutenticacaoControlador` e `AutenticacaoRecurso`; Eric: `SolicitacaoAcessoTrilhaServico`) e a remoção dos `.class` do controle de versão.
