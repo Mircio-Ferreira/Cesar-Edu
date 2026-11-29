@@ -90,14 +90,14 @@ Skill: `especificar-testes`.
 
 ### Etapa 3 — Projetar software
 Skill: `projetar-software` e `validar-modelo`.
-- [ ] Em `docs/cesaredu/context-map.cml`, substituir o rascunho por:
+- [x] Em `docs/cesaredu/context-map.cml`, completar o rascunho com (o `notaCorte` fica `int` no mapa e vira o objeto de valor `NotaCorte` só no código):
   - `Prova` (raiz): identificador, curso, `NotaCorte`, lista de `Questao`.
   - `Questao`: enunciado, lista de `Alternativa`.
   - `Alternativa`: texto, correta.
   - `ProvaServico`: `incluir`, `buscar`, `alterar`, `excluir`.
   - `ProvaRepository`: `incluir`, `existePorIdentificador`, `buscarPorIdentificador`, `alterar`, `excluir`, `existePorCurso(curso, identificadorIgnorado)`.
   - `TentativaProva`: prova, matrícula, número, nota, `notaCorteAplicada`.
-- [ ] Rodar a validação do modelo (skill `validar-modelo`) e corrigir os erros.
+- [x] Rodar a validação do modelo (skill `validar-modelo`): `docs/cesaredu/context-map.cml` foi validado sem erros.
 
 ### Etapa 4 — Desenvolver o domínio
 Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, pacote `cesar.edu.cesaredu.dominio.cesaredu.prova`.

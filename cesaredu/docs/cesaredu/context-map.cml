@@ -244,9 +244,31 @@ BoundedContext cesaredu implements cesaredu {
 				-CursoIdentificador curso
 				int notaCorte
 				List<Questao> questoes
+
+				Repository ProvaRepository {
+					@Prova incluir(@Prova agregado);
+					boolean existePorIdentificador(@ProvaIdentificador identificador);
+					@Prova buscarPorIdentificador(@ProvaIdentificador identificador);
+					void alterar(@Prova agregado);
+					void excluir(@ProvaIdentificador identificador);
+					boolean existePorCurso(@CursoIdentificador curso, @ProvaIdentificador identificadorIgnorado);
+				}
 			}
 			ValueObject ProvaIdentificador { String valor }
-			ValueObject Questao { String enunciado }
+			ValueObject Questao {
+				String enunciado
+				List<Alternativa> alternativas
+			}
+			ValueObject Alternativa {
+				String texto
+				boolean correta
+			}
+			Service ProvaServico {
+				@Prova incluir(@Prova agregado);
+				@Prova buscar(@ProvaIdentificador identificador);
+				void alterar(@Prova agregado);
+				void excluir(@ProvaIdentificador identificador);
+			}
 		}
 
 		// Responsável: Mircio Ferreira dos Santos Neto — execução e resultado das tentativas.
