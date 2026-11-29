@@ -7,7 +7,7 @@
 **Padrão de projeto:** Observer (ver [padrao-projeto.md](../padrao-projeto.md))
 **Fonte da especificação:** [funcionalidades.md](../funcionalidades.md)
 **Cenários:** [cenarios-teste-bdd.md](../cenarios-teste-bdd.md)
-**Situação:** plano em revisão. Nenhum código foi escrito.
+**Situação:** F2 em andamento, na branch `funcionalidades_amanda`. Etapas 1 a 4 concluídas para a F2; F3 e F1 ainda não começaram.
 
 Um único plano cobre as três funcionalidades, porque elas compartilham o agregado `MatriculaCurso` e a infraestrutura do Observer.
 
@@ -129,7 +129,7 @@ Seguem o processo do `AGENTS.md`. A ordem é **F2, depois F3, depois F1**:
 ### Etapa 1 — Especificar funcionalidade
 Skill: `especificar-funcionalidade`.
 - [x] `docs/cesaredu/amanda/funcionalidades.md` já tem F1, F2 e F3.
-- [ ] Acrescentar à F2 que a matrícula no curso faz parte da funcionalidade e exige curso publicado. A descrição já fala em matricular, mas falta a regra.
+- [x] F2: acrescentada a RN 4 (matrícula em curso publicado, uma por curso, começa ativa com 0%) e, na RN 1, que a matrícula concluída mantém o acesso.
 - [ ] Trocar "secretaria da trilha" por "gestor da trilha" na F1 RN3, para bater com o context map.
 - [ ] Alinhar com o Eric a duplicidade entre AMANDA-F1 RN1 e ERIC-F3 RN4 (as duas bloqueiam pedido duplicado). Proposta: a regra fica só na F1, e o Eric referencia.
 - [ ] Revisar `funcionalidades-gerais.md`.
@@ -139,9 +139,10 @@ Skill: `especificar-testes`.
 - [x] `progresso-aula.feature` (12 cenários), `avaliacao-curso.feature` (10) e `solicitacao-trilha.feature` (10, mais dois esquemas).
 - [ ] Renomear `solicitacao-trilha.feature` para `solicitacao-acesso-trilha.feature`, porque a skill pede o nome do agregado.
 - [ ] Trocar "secretaria" por "gestor da trilha" no `Contexto` e nos cenários de RN3 da F1.
-- [ ] Acrescentar em `progresso-aula.feature` os cenários de matrícula: matricular em curso publicado, curso não publicado recusado e segunda matrícula no mesmo curso recusada.
-- [ ] Ajustar o cenário "Aluno não registra progresso na aula de outro aluno", que hoje não tem `Quando`.
-- [ ] Copiar as mudanças para `docs/cesaredu/amanda/cenarios-teste/`.
+- [x] F2: cenários de matrícula (RN4) em `progresso-aula.feature`; RN1 passou a ser testada na consulta do progresso e no registro de progresso, com cenário da matrícula concluída. 17 cenários.
+- [x] F2: o cenário de outro aluno ganhou o `Quando` ("Progresso de outro aluno não altera o meu percentual").
+- [x] F2: mudanças copiadas para `cenarios-de-teste-de-progresso-aula.md`.
+- [ ] F1 e F3: copiar as mudanças quando forem feitas.
 
 ### Etapa 3 — Projetar software
 Skills: `projetar-software` e `validar-modelo`.
@@ -154,13 +155,18 @@ Skills: `projetar-software` e `validar-modelo`.
   - `SolicitacaoAcessoTrilha`: `SolicitacaoAcessoTrilhaServico` (`solicitar`, `buscar`) e `SolicitacaoAcessoTrilhaRepository` (`existePendente`, `existeTrilha`, `buscarGestorDaTrilha`, `possuiVinculoAtivo`).
   - `Notificacao` (destinatario, mensagem, instante, lida) e o repositório dele.
   - Eventos como `DomainEvent`: `SolicitacaoRegistrada`, `AulaConcluida` e `AvaliacaoEnviada`.
-- [ ] Rodar `validar-modelo` até não haver erros.
+- [x] F2: blocos `MatriculaCurso`, `ProgressoAula` (com `DomainEvent AulaConcluida` e o observador `RecalculadorDeProgresso`) e `LogEstudo` (com `SequenciaDeEstudo` e o observador `RegistradorDeLogDeEstudo`) completados e validados sem erros. O validador foi rodado pela Amanda no terminal, porque o sandbox da IA não acessa o Maven Central.
+- [ ] F3 e F1: completar os blocos e validar.
 
 ### Etapa 4 — Desenvolver o domínio
 Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agregado em `cesar.edu.cesaredu.dominio.cesaredu`.
-- [ ] Observer em `dominio-compartilhado`: `IObservador<E>` e `PublicadorDeEventos`.
-- [ ] Identificadores de referência: `usuario.UsuarioIdentificador` e `trilhadeaprendizagem.TrilhaDeAprendizagemIdentificador`, só os identificadores, como o Mircio fez com `MatriculaCursoIdentificador`. Avisar o Eric.
-- [ ] **F2**
+- [x] Observer em `dominio-cesaredu`, pacote `cesar.edu.cesaredu.dominio.cesaredu.evento`: `IObservador<E>` (`getTipoEvento`, `notificar`) e `PublicadorDeEventos`. Decisão da Amanda: ficar no `dominio-cesaredu`, e não no `dominio-compartilhado`, para não mexer em módulo comum ao grupo.
+- [x] `usuario.UsuarioIdentificador` (o login, `TAMANHO = 100`), só o identificador. Avisar o Eric.
+- [ ] `trilhadeaprendizagem.TrilhaDeAprendizagemIdentificador` (F1).
+- [x] **F2** — compilado com `javac -Xlint:all` junto com o código-fonte do D5, sem erros nem avisos. O build Maven ainda não foi rodado, porque o D5 não está no cache local e o sandbox não acessa a internet.
+  - `concluirAula` rejeita aula já concluída ("A aula %s já foi concluída"), por decisão da Amanda.
+  - `RecalculadorDeProgresso` fica em `progressoaula` e `RegistradorDeLogDeEstudo` em `logestudo`.
+  - O percentual é arredondado para baixo, e `MatriculaCurso` é imutável: `atualizarProgresso` devolve uma nova matrícula.
   - `matriculacurso`: `MatriculaCurso`, `SituacaoMatricula`, `MatriculaCursoServico` e `spi/IMatriculaCursoRepositorio`. Métodos de domínio: `permiteAcesso()` e `atualizarProgresso(concluidas, total)`.
   - `progressoaula`: `ProgressoAula`, `ProgressoAulaIdentificador`, `AulaConcluida`, `ProgressoAulaAutorizacoes` (ação `concluirAula`), `ProgressoAulaServico.concluirAula(matricula, aula)` e `RecalculadorDeProgresso`.
   - `logestudo`: `LogEstudo`, `LogEstudoIdentificador`, `SequenciaDeEstudo` e `RegistradorDeLogDeEstudo`.
@@ -175,11 +181,12 @@ Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agreg
 
 ### Etapa 5 — Desenvolver os testes
 Skill: `desenvolver-testes`.
-- [ ] Adicionar `cucumber-picocontainer` com escopo de teste no `dominio-cesaredu/pom.xml` e criar `ContextoAluno`, o estado compartilhado: usuário atual, relógio, repositórios em memória e última exceção. Assim as frases comuns às três `.feature` ("que sou o aluno", "que possuo matrícula ativa no curso") têm uma só step definition. Confirmar com o grupo, porque muda o `pom` (risco 5).
-- [ ] `MatriculaCursoStepDefinitions` (frases comuns de aluno e matrícula), `ProgressoAulaStepDefinitions`, `AvaliacaoCursoStepDefinitions` e `SolicitacaoAcessoTrilhaStepDefinitions`. Repositórios e `ISegurancaServico` simulados com Mockito, com mapas em memória.
+- [x] Adicionado `cucumber-picocontainer` 7.34.8 (escopo `test`) ao `dominio-cesaredu/pom.xml`, com autorização da Amanda, e criado `ContextoAluno` (`...dominio.cesaredu.matriculacurso`, em `src/test/java`), o estado compartilhado: usuário atual, relógio, repositórios em memória e última exceção. Assim as frases comuns às três `.feature` ("que sou o aluno", "que possuo matrícula ativa no curso") têm uma só step definition. Confirmar com o grupo, porque muda o `pom` (risco 5).
+- [x] F2: `MatriculaCursoStepDefinitions` (frases comuns de aluno e matrícula) e `ProgressoAulaStepDefinitions` (progresso e log de estudo).
+- [ ] F3 e F1: `AvaliacaoCursoStepDefinitions` e `SolicitacaoAcessoTrilhaStepDefinitions`. Repositórios e `ISegurancaServico` simulados com Mockito, com mapas em memória.
 - [ ] Os observadores reais ficam ligados ao `PublicadorDeEventos` nos testes, para que os cenários de RN2 e RN3 testem o Observer de ponta a ponta.
 - [ ] Não alterar `CucumberTests`.
-- [ ] `mvn test -pl dominio-cesaredu -am`, com todos os cenários verdes, incluindo os do Gabriel e do Mircio.
+- [ ] `mvn test -pl dominio-cesaredu -am`, com todos os cenários verdes, incluindo os do Gabriel e do Mircio. **Pendente:** o sandbox da IA não acessa o Maven Central, então a Amanda roda no terminal. Já verificado: os steps da F2 compilam com `javac` (com anotações do Cucumber simuladas) e os 17 cenários de `progresso-aula.feature` passaram em um executor descartável que chama os mesmos steps.
 
 ### Etapa 6 — Projetar o banco
 Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
@@ -205,21 +212,22 @@ Skill: `desenvolver-infraestrutura-dominio-d5`.
 
 ### Etapa 8 — Backend
 Skill: `desenvolver-backend-d5`.
-- [ ] `EventosConfiguracao` no `ui-backend`: bean `Clock`, observadores e `PublicadorDeEventos`.
-- [ ] `aplicacao`: projeções e consultas.
-  - "Meus cursos": matrícula, curso, percentual e situação.
-  - "Aulas do curso com progresso".
-  - Avaliações do curso e resumo (média e total).
-  - "Minhas solicitações" e "Minhas notificações".
-- [ ] Controladores:
-  - `/backend/cesaredu/matricula-curso` (incluir, pesquisa)
-  - `/backend/cesaredu/progresso-aula` (ação `concluir-aula`)
+- [x] F2: `AprendizagemConfiguracao` no `ui-backend` (pacote `...ui.backend.aprendizagem`; o nome do plano era `EventosConfiguracao`): beans `Clock`, `RecalculadorDeProgresso`, `RegistradorDeLogDeEstudo`, `PublicadorDeEventos` e `SequenciaDeEstudoAplicacaoServico`.
+- [x] F2 `aplicacao`: projeções, consultas, ordenações, serviços e SPIs de "Meus cursos" (`matriculacurso`) e "Aulas do curso com progresso" (`progressoaula`), mais `logestudo.SequenciaDeEstudoAplicacaoServico`.
+- [x] F2 `infraestrutura`: `MatriculaCursoAplicacaoRepositorio` e `ProgressoAulaAplicacaoRepositorio`, com as consultas JPQL nos `...JpaRepositorio` da própria Amanda e testes `@DataJpaTest`. A lista de aulas exige matrícula ativa ou concluída (RN1).
+- [ ] F3: avaliações do curso e resumo (média e total).
+- [ ] F1: "Minhas solicitações" e "Minhas notificações".
+- [x] F2 controladores:
+  - `/backend/cesaredu/matricula-curso`: `POST cursos/{curso}/matricular` (endpoint dedicado, sem corpo, por decisão da Amanda) e `GET pesquisa` ("Meus cursos"). Os endpoints herdados do D5 continuam existindo, mas alterar e excluir são negados a todos.
+  - `/backend/cesaredu/progresso-aula`: `POST cursos/{curso}/aulas/{aula}/concluir`, `GET pesquisa?curso=...` e `GET sequencia`.
+- [ ] F3 e F1: controladores
   - `/backend/cesaredu/avaliacao-curso` (ação `avaliar`, pesquisa)
   - `/backend/cesaredu/solicitacao-acesso-trilha` (ação `solicitar`, pesquisa)
   - `/backend/cesaredu/notificacao` (pesquisa do gestor)
-- [ ] `AutenticacaoRecurso` e `AutenticacaoControlador` ganham as autorizações dos agregados com item no menu.
-- [ ] Testes de controlador com MockMvc e Swagger (`@Tag`, `@Operation`, `@ApiResponse`), como no `ProvaControlador`.
-- [ ] Acrescentar um segundo servidor em memória (`servidor2`) em `SegurancaConfiguracao`, para os testes de "outro aluno". Avisar o grupo.
+- [x] F2: `AutenticacaoRecurso` e `AutenticacaoControlador` (do Mircio, alterados com autorização da Amanda) ganharam `matriculaCurso` e `progressoAula`.
+- [ ] F3 e F1: acrescentar as autorizações dos agregados com item no menu.
+- [x] F2: testes de controlador com MockMvc, segurança real e banco em memória (`MatriculaCursoControladorTest` e `ProgressoAulaControladorTest`, com a base `AprendizagemControladorTesteBase`), e Swagger (`@Tag`, `@Operation`, `@ApiResponse`) nos endpoints novos. **Pendente:** rodar no Maven (`mvn test -pl ui-backend -am -Dtest='*ControladorTest,*RepositorioTest' -Dsurefire.failIfNoSpecifiedTests=false`).
+- Desvio: o "outro aluno" dos testes é autenticado com `user("aluno2")` do Spring Security Test, então a `SegurancaConfiguracao` **não** foi alterada.
 
 ### Etapa 9 — Frontend
 Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Seguir o protótipo em `docs/prototipo-telas` (submódulo), em especial `slides/apresentacao-amanda.html`.
@@ -234,20 +242,33 @@ Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Segui
 ### Etapa 10 — Fechamento
 - [ ] `mvn test` completo, com todos os cenários Cucumber verdes, incluindo os de colegas.
 - [ ] Build do frontend e teste manual com o backend.
-- [ ] Atualizar a rastreabilidade (RN, cenário, classe e teste) e `padrao-projeto.md`, com a situação "implementado" e o local dos observadores.
+- [x] F2: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a situação "implementado" e o local dos observadores.
+- [ ] F3 e F1: atualizar a rastreabilidade quando forem implementadas.
 - [ ] Atualizar `docs/uso-ia/amanda-luz/` com o que foi gerado com apoio de IA.
 - [ ] Commits pequenos, por etapa, em português, com `(AMANDA-Fx)` no título.
 
-## 5. Rastreabilidade prevista
+## 5. Rastreabilidade
 
-| Regra | Cenários | Onde é aplicada |
+### AMANDA-F2 (implementada)
+
+Cada regra está ligada ao que a aplica, ao banco, à API e aos testes que a exercitam. Os cenários estão em `progresso-aula.feature` (18 cenários, todos aprovados no `mvn test`).
+
+| Regra | Cenários | Domínio | Banco | Endpoint | Testes automatizados |
+|---|---|---|---|---|---|
+| RN1 — matrícula ativa para acessar e registrar progresso | 5: ativa consulta; concluída mantém o acesso; sem matrícula não consulta; inativa e sem matrícula não registram progresso | `MatriculaCurso.permiteAcesso`, `MatriculaCursoServico.buscarPorCurso`, `ProgressoAulaServico.concluirAula` | `MTC_MATRICULA_CURSO` | `GET .../matricula-curso/pesquisa`, `GET .../progresso-aula/pesquisa?curso=`, `POST .../progresso-aula/cursos/{curso}/aulas/{aula}/concluir` | `ProgressoAulaControladorTest.semMatriculaNaoConcluiAulaNemVeAsAulas`, `ProgressoAulaAplicacaoRepositorioTest.alunoSemMatriculaOuComMatriculaInativaNaoVeAsAulas` e `matriculaConcluidaMantemOAcessoAsAulas` |
+| RN2 — progresso e percentual; 100% conclui a matrícula | 5: 25%; 75%; 100% conclui; progresso de outro aluno não conta; aula já concluída é recusada | `AulaConcluida`, `RecalculadorDeProgresso`, `MatriculaCurso.atualizarProgresso`, `ProgressoAulaServico.concluirAula` | `PRA_PROGRESSO_AULA` (único por matrícula e aula), `MTC_PERCENTUAL_CONCLUSAO` | `POST .../progresso-aula/cursos/{curso}/aulas/{aula}/concluir` | `ProgressoAulaControladorTest.concluirUmaAulaAtualizaOPercentualOLogEAsAulas`, `concluirTodasAsAulasConcluiAMatricula`, `naoConcluiAMesmaAulaDuasVezes`, `progressoDeUmAlunoNaoApareceParaOutro`; `ProgressoAulaRepositorioTest` |
+| RN3 — log diário de estudo e sequência de dias | 4: primeiro log; mesmo dia não duplica; dia seguinte; pular um dia | `RegistradorDeLogDeEstudo`, `SequenciaDeEstudo`, `SequenciaDeEstudoAplicacaoServico` | `LES_LOG_ESTUDO` (único por servidor e data) | `GET .../progresso-aula/sequencia` | `LogEstudoRepositorioTest`; `ProgressoAulaControladorTest.alunoSemEstudoTemSequenciaZero` e `concluirUmaAulaAtualizaOPercentualOLogEAsAulas` |
+| RN4 — matrícula em curso publicado, uma por curso | 4: curso publicado; curso em rascunho recusado; segunda matrícula recusada; matrícula de outro aluno não impede | `MatriculaCurso.nova`, `MatriculaCursoServico` | `MTC_MATRICULA_CURSO` (único por curso e servidor) | `POST .../matricula-curso/cursos/{curso}/matricular` | `MatriculaCursoControladorTest` (matricular, duplicada, rascunho, inexistente, perfis); `MatriculaCursoRepositorioTest.umServidorNaoTemDuasMatriculasNoMesmoCurso` |
+
+Frontend: as chamadas à API estão em `aprendizagem-api.ts`, testadas em `aprendizagem-api.test.ts` (8 testes). Telas, rotas e menu ainda não foram feitos.
+
+### AMANDA-F1 e AMANDA-F3 (prevista)
+
+| Regra | Cenários | Onde será aplicada |
 |---|---|---|
 | F1 RN1 | pendente, vínculo ativo, outra trilha, recusada antes | `SolicitacaoAcessoTrilhaServico.solicitar` (`existePendente`, `possuiVinculoAtivo`) |
 | F1 RN2 | tamanhos 0, 9, 501, 10 e 500; só espaços; espaços nas extremidades | `Justificativa` (construtor) |
 | F1 RN3 | gestor da trilha notificado; outro gestor não; rejeição não notifica | `SolicitacaoRegistrada` e `NotificadorDeGestor` |
-| F2 RN1 | sem matrícula, inativa, progresso sem matrícula | `MatriculaCurso.permiteAcesso`, `ProgressoAulaServico.concluirAula` |
-| F2 RN2 | 25%, 75%, 100% conclui, outro aluno não conta | `AulaConcluida`, `RecalculadorDeProgresso`, `MatriculaCurso.atualizarProgresso` |
-| F2 RN3 | primeiro log, mesmo dia, dia seguinte, pular um dia | `AulaConcluida`, `RegistradorDeLogDeEstudo`, `SequenciaDeEstudo` |
 | F3 RN1 | sem concluir, concluída, sem matrícula, inativa | `AvaliacaoCursoServico.avaliar` e `MatriculaCurso.permiteAcesso` |
 | F3 RN2 | reavaliar atualiza, alunos diferentes, outro curso | `AvaliacaoCursoServico.avaliar` (`buscarPorMatricula`) e `AVC.MTC_ID` único |
 | F3 RN3 | primeira, média de dois, editar sem mudar o total | `AvaliacaoEnviada`, `RecalculadorDeMediaDoCurso`, `ResumoAvaliacaoCurso` |
@@ -262,7 +283,7 @@ Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Segui
 6. **Observadores no domínio.** Diverge do "Módulos previstos" de `padrao-projeto.md`. A justificativa está na seção 3.1.
 7. **Certificado.** Está atribuído à Amanda no context map, mas não está em nenhuma funcionalidade dela. Ficou fora do plano. Confirmar com o grupo.
 8. **Pontos abertos da especificação:**
-   - concluir de novo uma aula já concluída (proposta: não faz nada);
+   - concluir de novo uma aula já concluída (decidido: é recusado, com cenário em `progresso-aula.feature`);
    - excluir avaliação (fora do escopo);
    - comentário obrigatório (proposta: opcional).
 

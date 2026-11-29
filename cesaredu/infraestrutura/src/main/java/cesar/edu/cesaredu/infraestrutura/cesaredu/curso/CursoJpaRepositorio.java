@@ -18,7 +18,7 @@ public interface CursoJpaRepositorio extends JpaRepository<CursoJpa, Long> {
 		  and (:professor is null or c.professorResponsavel = :professor)
 		  and (:servidor is null or exists (
 		    select m from MatriculaCursoJpa m
-		    where m.curso = c.identificador and m.servidor = :servidor and m.situacao = 'ATIVA'
+		    where m.curso = c.identificador and m.servidor = :servidor and m.situacao in ('ATIVA', 'CONCLUIDA')
 		  ))
 		""")
 	Page<CursoProjecao> pesquisar(@Param("titulo") @Nullable String titulo,
@@ -29,6 +29,6 @@ public interface CursoJpaRepositorio extends JpaRepository<CursoJpa, Long> {
 	@Query("select (count(m) > 0) from MatriculaCursoJpa m where m.curso = :curso")
 	boolean possuiHistorico(@Param("curso") Long curso);
 
-	@Query("select (count(m) > 0) from MatriculaCursoJpa m where m.curso = :curso and m.servidor = :servidor and m.situacao = 'ATIVA'")
+	@Query("select (count(m) > 0) from MatriculaCursoJpa m where m.curso = :curso and m.servidor = :servidor and m.situacao in ('ATIVA', 'CONCLUIDA')")
 	boolean servidorPossuiAcesso(@Param("curso") Long curso, @Param("servidor") String servidor);
 }
