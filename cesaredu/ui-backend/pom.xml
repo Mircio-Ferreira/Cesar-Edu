@@ -54,7 +54,6 @@
 		<dependency>
 			<groupId>dev.sauloaraujo</groupId>
 			<artifactId>d5-framework-springdoc</artifactId>
-			<scope>runtime</scope>
 		</dependency>
 
 		<dependency>

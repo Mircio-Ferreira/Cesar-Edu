@@ -139,4 +139,25 @@ class ProvaControladorTest {
 		assertTrue(Pattern.compile("\"prova\":\\{[^}]*\"incluir\":true").matcher(professor).find(), professor);
 		assertTrue(Pattern.compile("\"prova\":\\{[^}]*\"incluir\":false").matcher(servidor).find(), servidor);
 	}
+
+	@Test
+	void documentacaoOpenApiDescreveOsEndpointsDaProva() throws Exception {
+		var documentacao = mvc.perform(MockMvcRequestBuilders.get("/v3/api-docs")).andReturn().getResponse();
+		var json = documentacao.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+
+		assertEquals(200, documentacao.getStatus(), json);
+		for (var caminho : new String[] { "/backend/cesaredu/prova/inclusao", "/backend/cesaredu/prova/incluir",
+				"/backend/cesaredu/prova/{identificador}/alteracao", "/backend/cesaredu/prova/{identificador}/alterar",
+				"/backend/cesaredu/prova/{identificador}/exclusao", "/backend/cesaredu/prova/{identificador}/excluir",
+				"/backend/cesaredu/prova/pesquisa" }) {
+			assertTrue(json.contains("\"" + caminho + "\""), "Faltou documentar " + caminho);
+		}
+		assertTrue(json.contains("Inclui a prova de um curso"), json);
+		assertTrue(json.contains("O curso já possui prova."), json);
+		assertTrue(json.contains("\"tags\":[\"Prova\"]"), json);
+		// O esquema da prova deve ter seus campos (e não ser descrito como lista de questões).
+		for (var campo : new String[] { "\"notaCorte\"", "\"questoes\"", "\"alternativas\"", "\"correta\"" }) {
+			assertTrue(json.contains(campo), "Esquema sem " + campo);
+		}
+	}
 }
