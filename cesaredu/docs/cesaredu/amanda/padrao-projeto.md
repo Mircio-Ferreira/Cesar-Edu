@@ -1,7 +1,7 @@
 # Padrões de projeto — Amanda Luz Chaves
 
 **Padrão adotado:** Observer, para as três funcionalidades.
-**Situação:** implementado nas três funcionalidades (domínio, testes, banco, infraestrutura, backend e chamadas à API do front). Na AMANDA-F3, o Maven ainda não foi rodado.
+**Situação:** implementado nas três funcionalidades (domínio, testes, banco, infraestrutura, backend e chamadas à API do front). Os testes da AMANDA-F3 passaram no Maven.
 **Funcionalidades:** AMANDA-F1 (solicitação de trilhas), AMANDA-F2 (progresso das aulas) e AMANDA-F3 (avaliação do curso).
 
 ## Observer — reações a eventos do aluno

@@ -7,7 +7,7 @@
 **Padrão de projeto:** Observer (ver [padrao-projeto.md](../padrao-projeto.md))
 **Fonte da especificação:** [funcionalidades.md](../funcionalidades.md)
 **Cenários:** [cenarios-teste-bdd.md](../cenarios-teste-bdd.md)
-**Situação:** F2, F1 e F3 implementadas na branch `funcionalidades_amanda` (F1 e F3 sem telas, só as chamadas à API). Da F3, o Maven ainda não foi rodado (ver as pendências abaixo). As telas da F2 (hooks, componentes, páginas, rotas e menu) e o endpoint de cursos disponíveis foram feitos e depois retirados da branch, por decisão da Amanda, e continuam na branch `backup/telas-amanda-f2`.
+**Situação:** F2, F1 e F3 implementadas na branch `funcionalidades_amanda` (F1 e F3 sem telas, só as chamadas à API). Os testes da F3 passaram no Maven da Amanda (domínio, infraestrutura e `ui-backend`); falta só validar o context map. As telas da F2 (hooks, componentes, páginas, rotas e menu) e o endpoint de cursos disponíveis foram feitos e depois retirados da branch, por decisão da Amanda, e continuam na branch `backup/telas-amanda-f2`.
 
 Um único plano cobre as três funcionalidades, porque elas compartilham o agregado `MatriculaCurso` e a infraestrutura do Observer.
 
@@ -185,7 +185,7 @@ Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agreg
 Skill: `desenvolver-testes`.
 - [x] Adicionado `cucumber-picocontainer` 7.34.8 (escopo `test`) ao `dominio-cesaredu/pom.xml`, com autorização da Amanda, e criado `ContextoAluno` (`...dominio.cesaredu.matriculacurso`, em `src/test/java`), o estado compartilhado: usuário atual, relógio, repositórios em memória e última exceção. Assim as frases comuns às três `.feature` ("que sou o aluno", "que possuo matrícula ativa no curso") têm uma só step definition. Confirmar com o grupo, porque muda o `pom` (risco 5).
 - [x] F2: `MatriculaCursoStepDefinitions` (frases comuns de aluno e matrícula) e `ProgressoAulaStepDefinitions` (progresso e log de estudo).
-- [x] F3: `AvaliacaoCursoStepDefinitions` (55 frases de passo, cada uma casando com exatamente uma definição) e `ContextoAluno` estendido com os repositórios da avaliação e do resumo e com o `RecalculadorDeMediaDoCurso` ligado ao publicador. As 14 execuções passaram em um executor descartável que chama os mesmos passos. **Pendente:** rodar no Cucumber de verdade (`mvn test -pl dominio-cesaredu -am`).
+- [x] F3: `AvaliacaoCursoStepDefinitions` (55 frases de passo, cada uma casando com exatamente uma definição) e `ContextoAluno` estendido com os repositórios da avaliação e do resumo e com o `RecalculadorDeMediaDoCurso` ligado ao publicador. As 14 execuções passaram em um executor descartável que chama os mesmos passos. Depois, a Amanda rodou o `mvn test -pl dominio-cesaredu -am` e passou.
 - [x] F1: `ContextoSolicitacaoTrilha` e `SolicitacaoTrilhaStepDefinitions`. O contexto é próprio, e não o `CadastroTrilhaCenario` do Eric, porque cada classe de passos dele cria o seu contexto e o dele monta o serviço sem publicador. As frases de contexto são distintas das dele. Os 13 cenários (10, com os esquemas) passaram em uma simulação e **no `mvn test -pl dominio-cesaredu -am` da Amanda: 129 testes (a soma de todos os cenários dos `.feature`), 0 falhas e 10 erros, que são os 10 cenários da F3, ainda sem passos**.
 - [ ] Os observadores reais ficam ligados ao `PublicadorDeEventos` nos testes, para que os cenários de RN2 e RN3 testem o Observer de ponta a ponta.
 - [ ] Não alterar `CucumberTests`.
@@ -213,7 +213,7 @@ Skill: `desenvolver-infraestrutura-dominio-d5`.
 - [ ] Mover `MatriculaCursoJpa` e `ProgressoAulaJpa` de `infraestrutura...integracao` para `...matriculacurso` e `...progressoaula`, **mantendo o nome das classes**. Assim as consultas JPQL do Gabriel (`from MatriculaCursoJpa m`) continuam funcionando. Atualizar o import em `MatriculaReferenciaJpaRepositorio` (Mircio). Não pode haver duas entidades com o mesmo nome.
 - [ ] Na consulta do Gabriel, trocar `m.situacao = 'ATIVA'` por `m.situacao in ('ATIVA', 'CONCLUIDA')`, depois de combinar com ele.
 - [x] F2 e F1: entidades JPA, interfaces Spring Data, repositórios e testes `@DataJpaTest`. Na F1: `NotificacaoJpa`, `NotificacaoRepositorio` e `OutraTrilhaAplicacaoRepositorio` (consulta de leitura, com dois `select` simples montados em Java). As entidades do Eric só são lidas.
-- [x] F3: `AvaliacaoCursoJpa` e `ResumoAvaliacaoCursoJpa` (em `integracao`, como as entidades da F2), `AvaliacaoCursoRepositorio` (com soma e contagem das notas por curso via JPQL) e `ResumoAvaliacaoCursoRepositorio`, com o teste `@DataJpaTest` `AvaliacaoCursoRepositorioTest`. Compilados com `javac`; **o teste ainda não foi rodado**.
+- [x] F3: `AvaliacaoCursoJpa` e `ResumoAvaliacaoCursoJpa` (em `integracao`, como as entidades da F2), `AvaliacaoCursoRepositorio` (com soma e contagem das notas por curso via JPQL) e `ResumoAvaliacaoCursoRepositorio`, com o teste `@DataJpaTest` `AvaliacaoCursoRepositorioTest`. Aprovados no `mvn test -pl infraestrutura -am` da Amanda.
 - [ ] `mvn test -pl infraestrutura -am`, incluindo os testes já existentes do Gabriel e do Mircio.
 
 ### Etapa 8 — Backend
@@ -226,7 +226,7 @@ Skill: `desenvolver-backend-d5`.
 - [x] F2 controladores:
   - `/backend/cesaredu/matricula-curso`: `POST cursos/{curso}/matricular` (endpoint dedicado, sem corpo, por decisão da Amanda) e `GET pesquisa` ("Meus cursos"). Os endpoints herdados do D5 continuam existindo, mas alterar e excluir são negados a todos.
   - `/backend/cesaredu/progresso-aula`: `POST cursos/{curso}/aulas/{aula}/concluir`, `GET pesquisa?curso=...` e `GET sequencia`.
-- [x] F3 controlador `/backend/cesaredu/avaliacao-curso`, com Swagger: `POST cursos/{curso}/avaliar` (corpo `{nota, comentario}`), `GET cursos/{curso}/minha` e `GET cursos/{curso}/resumo`. Não herda do controlador abstrato do D5, porque a F3 não tem pesquisa. Teste de ponta a ponta `AvaliacaoCursoControladorTest` (8 testes). Compilado com `javac`; **ainda não foi rodado no Maven**.
+- [x] F3 controlador `/backend/cesaredu/avaliacao-curso`, com Swagger: `POST cursos/{curso}/avaliar` (corpo `{nota, comentario}`), `GET cursos/{curso}/minha` e `GET cursos/{curso}/resumo`. Não herda do controlador abstrato do D5, porque a F3 não tem pesquisa. Teste de ponta a ponta `AvaliacaoCursoControladorTest` (8 testes). Aprovado no `mvn test` do `ui-backend` da Amanda, depois de uma correção do NullAway (o comentário ausente passa como texto vazio).
 - [x] F1: o `POST solicitar` já existia no controlador do Eric e agora aplica a RN2 e a RN3 pelo serviço, sem alterar o controlador. Controladores novos: `OutraTrilhaControlador` e `NotificacaoControlador`, com Swagger. A `AprendizagemConfiguracao` registra o `NotificadorDeGestor` e os serviços de leitura. `SolicitacaoTrilhaControladorTest` (10 testes de ponta a ponta) cobre o fluxo inteiro.
 - [x] F2: `AutenticacaoRecurso` e `AutenticacaoControlador` (do Mircio, alterados com autorização da Amanda) ganharam `matriculaCurso` e `progressoAula`.
 - F3: sem item de menu nem autorizações em `AutenticacaoRecurso`, como a F1 (sem telas). O Mircio não foi alterado.
@@ -281,9 +281,9 @@ Os cenários estão em `solicitacao-trilha.feature` (10 cenários, 13 execuçõe
 
 Frontend: as chamadas à API estão em `solicitacao-trilha-api.ts`, testadas em `solicitacao-trilha-api.test.ts` (8 testes). Telas, rotas e menu não foram feitos.
 
-### AMANDA-F3 (implementada, Maven ainda não rodado)
+### AMANDA-F3 (implementada)
 
-Os cenários estão em `avaliacao-curso.feature` (14 execuções). Foram verificados em um executor descartável com os mesmos passos; falta rodar o `mvn test`.
+Os cenários estão em `avaliacao-curso.feature` (14 execuções). Aprovados no `mvn test` do domínio, da infraestrutura e do `ui-backend`, rodado pela Amanda.
 
 | Regra | Cenários | Domínio | Banco | Endpoint | Testes automatizados |
 |---|---|---|---|---|---|
