@@ -78,8 +78,6 @@ Table QUE_QUESTAO {
   PRO_ID bigint [not null, ref: > PRO_PROVA.PRO_ID]
   QUE_INDICE int [not null]
   QUE_ENUNCIADO varchar(1000) [not null]
-
-  indexes { (PRO_ID, QUE_INDICE) [unique] }
 }
 
 Table ALT_ALTERNATIVA {
@@ -88,8 +86,6 @@ Table ALT_ALTERNATIVA {
   ALT_INDICE int [not null]
   ALT_TEXTO varchar(500) [not null]
   ALT_CORRETA boolean [not null]
-
-  indexes { (QUE_ID, ALT_INDICE) [unique] }
 }
 
 Table TEN_TENTATIVA_PROVA {

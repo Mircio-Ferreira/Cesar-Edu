@@ -136,16 +136,17 @@ Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
 | `ALT_ALTERNATIVA` | ALT | `ALT_ID`, `QUE_ID` (fk), `ALT_INDICE`, `ALT_TEXTO`, `ALT_CORRETA` |
 | `TEN_TENTATIVA_PROVA` | TEN | `TEN_ID`, `PRO_ID` (fk), `MTC_ID` (fk), `TEN_NUMERO`, `TEN_NOTA`, `TEN_NOTA_CORTE_APLICADA` |
 
-- [x] Índice único em (`QUE_ID`, `ALT_INDICE`), em (`PRO_ID`, `QUE_INDICE`) e em (`PRO_ID`, `MTC_ID`, `TEN_NUMERO`).
+- [x] Índice único em (`PRO_ID`, `MTC_ID`, `TEN_NUMERO`). Não há índice único em (`PRO_ID`, `QUE_INDICE`) nem em (`QUE_ID`, `ALT_INDICE`): ao alterar a prova, o JPA insere as questões novas antes de apagar as antigas, e esse índice causaria violação (confirmado em teste). A ordem é mantida pela coluna de índice (`@OrderColumn`).
 - [x] Arquivo conferido com `dbml2sql` 10.1.1: gera as 12 tabelas, com as chaves estrangeiras e os índices únicos esperados.
 
 ### Etapa 7 — Infraestrutura
 Skill: `desenvolver-infraestrutura-dominio-d5`. Módulo `infraestrutura`, pacote `...infraestrutura.cesaredu.prova`.
-- [ ] `ProvaJpa`, `QuestaoJpa` e `AlternativaJpa`, com `@OneToMany`, `@OrderColumn` e cascata, e `@NotNull`/`@Size` nas colunas.
-- [ ] `ProvaJpaRepositorio` (Spring Data) com `@Query` para `existePorCurso`.
-- [ ] `ProvaRepositorio` (herda `AgregadoRepositorioAbstrato`), com `paraJpa`, `paraAgregado` e `paraIdentificadorJpa`.
-- [ ] `ProvaRepositorioTest` com `@DataJpaTest`, incluindo a violação da unicidade por curso.
-- [ ] `TentativaProvaJpa` e seu repositório, para persistir `notaCorteAplicada` (RN4).
+- [x] `ProvaJpa`, `QuestaoJpa` e `AlternativaJpa`, com `@OneToMany`, `@OrderColumn` (`QUE_INDICE` e `ALT_INDICE`), cascata e remoção de órfãos, e `@NotNull`/`@Size` nas colunas. `ProvaJpa.curso` é `@ManyToOne(fetch = LAZY)` para `CursoJpa`, com `unique = true` na coluna `CUR_ID` (RN5 no banco).
+- [x] `ProvaJpaRepositorio` (Spring Data) com `@Query` para `existePorCurso`.
+- [x] `ProvaRepositorio` (herda `AgregadoRepositorioAbstrato`), com `paraJpa`, `paraAgregado` e `paraIdentificadorJpa`. Identificador que não é número é tratado como inexistente.
+- [x] `ProvaRepositorioTest` com `@DataJpaTest`: inclusão preservando a ordem, busca inexistente, `existePorCurso` com identificador ignorado, alteração que troca a quantidade de questões, exclusão em cascata, unicidade por curso no banco e RN4 (a nota de corte aplicada da tentativa não muda quando a prova é alterada). 8 testes, todos passando.
+- [x] Agregado `TentativaProva` (RN4): `ITentativaProvaRepositorio` no domínio (`...dominio.cesaredu.tentativaprova.spi`), declarado também no context map (`TentativaProvaRepository`), e, na infraestrutura (`...infraestrutura.cesaredu.tentativaprova`), `TentativaProvaJpa`, `TentativaProvaJpaRepositorio`, `MatriculaReferenciaJpaRepositorio` (só para referenciar a matrícula) e `TentativaProvaRepositorio`. Sem serviço de domínio: registrar tentativas não faz parte de F1.
+- [x] `TentativaProvaRepositorioTest` com `@DataJpaTest`: inclusão e busca, inexistente, identificador que não é número, exclusão, unicidade de (prova, matrícula, número) no banco e RN4 com a prova alterada. 6 testes, todos passando.
 
 ### Etapa 8 — Backend
 Skill: `desenvolver-backend-d5`.

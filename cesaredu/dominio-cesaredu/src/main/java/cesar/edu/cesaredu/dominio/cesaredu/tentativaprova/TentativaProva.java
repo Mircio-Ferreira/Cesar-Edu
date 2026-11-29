@@ -15,6 +15,7 @@ import dev.sauloaraujo.d5.framework.dominio.IAgregado;
  * alterar depois a nota de corte da prova não muda o resultado das tentativas anteriores.
  */
 public final class TentativaProva implements IAgregado<TentativaProvaIdentificador> {
+	public static final String IDENTIFICADOR_INEXISTENTE_MODELO = "Não existe tentativa de prova com o identificador %s";
 	public static final int NOTA_MINIMA = 0;
 	public static final int NOTA_MAXIMA = 100;
 

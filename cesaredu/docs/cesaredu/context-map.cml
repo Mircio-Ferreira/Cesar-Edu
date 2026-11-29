@@ -281,6 +281,14 @@ BoundedContext cesaredu implements cesaredu {
 				int numero
 				int nota
 				int notaCorteAplicada
+
+				Repository TentativaProvaRepository {
+					@TentativaProva incluir(@TentativaProva agregado);
+					boolean existePorIdentificador(@TentativaProvaIdentificador identificador);
+					@TentativaProva buscarPorIdentificador(@TentativaProvaIdentificador identificador);
+					void alterar(@TentativaProva agregado);
+					void excluir(@TentativaProvaIdentificador identificador);
+				}
 			}
 			ValueObject TentativaProvaIdentificador { String valor }
 		}
