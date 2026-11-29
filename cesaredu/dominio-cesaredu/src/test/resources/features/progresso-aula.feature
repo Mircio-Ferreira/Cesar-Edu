@@ -2,31 +2,60 @@
 Funcionalidade: Acompanhar o progresso e o consumo de aulas do curso
   Para acompanhar minha evolução nos estudos
   Como aluno
-  Quero concluir aulas de um curso em que estou matriculado,
+  Quero me matricular em um curso e concluir suas aulas,
   com atualização do percentual do curso e dos dias consecutivos de estudo
 
   Contexto:
-    Dado que existe o curso "Licitações" com 4 aulas
+    Dado que existe o curso publicado "Licitações" com 4 aulas
     E que sou o aluno "aluno1"
+
+  # RN4 - matrícula no curso
+
+  Cenário: RN4 - Matricular-se em um curso publicado
+    Quando eu me matriculo no curso "Licitações"
+    Então a matrícula é registrada com sucesso
+    E a matrícula fica com a situação "ativa"
+    E o percentual de conclusão do curso é 0
+
+  Cenário: RN4 - Não é possível matricular-se em um curso não publicado
+    Dado que existe o curso em rascunho "Contratos" com 2 aulas
+    Quando eu tento me matricular no curso "Contratos"
+    Então a operação é rejeitada porque o curso não está publicado
+
+  Cenário: RN4 - Não é possível matricular-se duas vezes no mesmo curso
+    Dado que possuo matrícula ativa no curso "Licitações"
+    Quando eu tento me matricular no curso "Licitações"
+    Então a operação é rejeitada porque já existe matrícula no curso
+
+  Cenário: RN4 - Matrícula de outro aluno não impede a minha
+    Dado que o aluno "aluno2" possui matrícula ativa no curso "Licitações"
+    Quando eu me matriculo no curso "Licitações"
+    Então a matrícula é registrada com sucesso
 
   # RN1 - obrigatoriedade de matrícula ativa
 
-  Cenário: RN1 - Aluno com matrícula ativa acessa uma aula
+  Cenário: RN1 - Aluno com matrícula ativa consulta o progresso do curso
     Dado que possuo matrícula ativa no curso "Licitações"
-    Quando eu acesso a primeira aula do curso "Licitações"
-    Então o acesso é concedido
+    Quando eu consulto o progresso do curso "Licitações"
+    Então o progresso do curso é exibido
 
-  Cenário: RN1 - Aluno sem matrícula não acessa uma aula
+  Cenário: RN1 - Aluno com matrícula concluída mantém o acesso ao curso
+    Dado que possuo matrícula concluída no curso "Licitações"
+    Quando eu consulto o progresso do curso "Licitações"
+    Então o progresso do curso é exibido
+
+  Cenário: RN1 - Aluno sem matrícula não consulta o progresso do curso
     Dado que não possuo matrícula no curso "Licitações"
-    Quando eu tento acessar a primeira aula do curso "Licitações"
+    Quando eu tento consultar o progresso do curso "Licitações"
     Então a operação é rejeitada porque é necessária matrícula ativa no curso
 
-  Cenário: RN1 - Aluno com matrícula inativa não acessa uma aula
+  Cenário: RN1 - Aluno com matrícula inativa não registra progresso
     Dado que possuo matrícula inativa no curso "Licitações"
-    Quando eu tento acessar a primeira aula do curso "Licitações"
+    Quando eu tento concluir a primeira aula do curso "Licitações"
     Então a operação é rejeitada porque é necessária matrícula ativa no curso
+    E nenhum progresso é registrado
 
-  Cenário: RN1 - Aluno sem matrícula ativa não registra progresso
+  Cenário: RN1 - Aluno sem matrícula não registra progresso
     Dado que não possuo matrícula no curso "Licitações"
     Quando eu tento concluir a primeira aula do curso "Licitações"
     Então a operação é rejeitada porque é necessária matrícula ativa no curso
@@ -55,10 +84,11 @@ Funcionalidade: Acompanhar o progresso e o consumo de aulas do curso
     Então o percentual de conclusão do curso é 100
     E a matrícula passa a "concluída"
 
-  Cenário: RN2 - Aluno não registra progresso na aula de outro aluno
+  Cenário: RN2 - Progresso de outro aluno não altera o meu percentual
     Dado que possuo matrícula ativa no curso "Licitações"
     E que o aluno "aluno2" concluiu a primeira aula do curso "Licitações"
-    Então o percentual de conclusão do curso para mim é 0
+    Quando eu consulto o progresso do curso "Licitações"
+    Então o percentual de conclusão do curso é 0
 
   # RN3 - log diário de estudo e contagem de dias consecutivos (streak)
 
