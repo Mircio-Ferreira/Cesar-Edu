@@ -1,7 +1,7 @@
 # Uso de IA — Amanda Luz Chaves
 
 **Ferramenta:** Claude Code (modelos Sonnet 5.5 e Opus 5.5), em 29/11/2026.
-**Funcionalidades trabalhadas:** documentação do projeto e AMANDA-F2 — progresso e consumo de aulas do curso. AMANDA-F1 e AMANDA-F3 têm cenários de teste, mas ainda não foram implementadas.
+**Funcionalidades trabalhadas:** documentação do projeto, AMANDA-F2 (progresso e consumo de aulas do curso) e AMANDA-F1 (solicitação de acesso a outras trilhas). AMANDA-F3 tem cenários de teste, mas ainda não foi implementada.
 **Plano seguido:** [plano-de-implementacao-amanda.md](../../cesaredu/amanda/plano/plano-de-implementacao-amanda.md)
 **Padrão de projeto:** Observer (ver [padrao-projeto.md](../../cesaredu/amanda/padrao-projeto.md))
 
@@ -87,14 +87,54 @@
 - Limpeza de 10 arquivos `.class` que estavam versionados desde o primeiro commit, apesar do `.gitignore`; entraram 2 deles, por engano, no commit do backend. Os arquivos continuam no disco; a remoção foi autorizada pelo usuário.
 - Atualização de `padrao-projeto.md` com a implementação do Observer e deste registro.
 
+## Interação 13 — Voltar antes da mudança na UI e merge com a main
+
+- Contexto: depois da F2, a IA fez as telas do aluno e um endpoint de cursos disponíveis (4 commits). Enquanto isso, o PR da F2 foi juntado à `main`, que também recebeu o trabalho do Eric.
+- Pedido da Amanda: voltar para o commit anterior à mudança na UI e ajustar o merge.
+- Decisões: guardar os 4 commits na branch `backup/telas-amanda-f2`, voltar `funcionalidades_amanda` ao último commit enviado (`ce3332e`) e trazer a `main`. Como o `ce3332e` já estava dentro da `main`, o merge foi um avanço direto, sem conflito.
+- Validações: nenhum `.class` voltou ao Git; nenhum passo de teste duplicado entre as classes (167 frases); o domínio mesclado e todos os passos de teste compilam com `javac`; no `mvn test` do domínio, 102 testes, 0 falhas e 23 erros, todos "undefined step" das features da F1 e da F3. O build vermelho que o amigo da Amanda relatou é compatível com essas features sem passos, e não indica falha do merge; a causa exata dele não foi confirmada.
+
+## Interação 14 — AMANDA-F1, etapas 1 e 2: especificação e cenários
+
+- Objetivo: reaproveitar o que o Eric entregou (agregado, serviço e API de `solicitar`) e fazer só o que faltava.
+- Decisões: trocar "secretaria" por "gestor da trilha", porque o modelo do Eric não tem secretaria; a RN1 já era aplicada pelo serviço dele, então os cenários ficam só com os casos que não bloqueiam (pedido pendente em outra trilha e pedido rejeitado antes); RN2 e RN3 são novas.
+- Artefatos: `funcionalidades.md`, `solicitacao-trilha.feature` (10 cenários, 13 execuções) e `cenarios-de-teste-de-solicitacao-trilha.md`.
+- Aprovação humana: a Amanda aprovou o plano e o escopo do front ("só os endpoints").
+
+## Interação 15 — AMANDA-F1, etapas 3 e 4: modelo e domínio
+
+- Decisões: agregado `Notificacao`, evento `SolicitacaoRegistrada` e observador `NotificadorDeGestor`, em blocos novos do context map; objeto de valor `Justificativa` (10 a 500 caracteres); alteração **só aditiva** no `SolicitacaoAcessoTrilhaServico` do Eric, **autorizada pela Amanda**: um construtor extra com o publicador e o relógio (o antigo passa a delegar a ele, então os testes do Eric não mudam) e, no `solicitar`, a validação e a publicação do evento depois de gravar.
+- Validações: Context Mapper 6.12.0, `validated without errors`, executado pela Amanda; compilação com `javac -Xlint:all`, sem erros nem avisos, incluindo os testes do Eric.
+
+## Interação 16 — AMANDA-F1, etapa 5: automação dos cenários
+
+- Decisão: contexto de teste próprio (`ContextoSolicitacaoTrilha`), em vez do `CadastroTrilhaCenario` do Eric, porque cada classe de passos dele cria o seu contexto (os passos dele não enxergam o meu estado) e o dele monta o serviço sem publicador. As frases de contexto do `.feature` foram trocadas por frases distintas das dele.
+- Validações: conferência estática de que cada um dos 29 passos casa com exatamente uma definição; simulação das 13 execuções com os passos reais e o Observer ligado. A Amanda confirmou no Cucumber de verdade (`mvn test` do domínio): 129 testes, 0 falhas e 10 erros, que são os 10 cenários da F3, ainda sem passos. O total que a IA tinha previsto (102) estava errado; 129 é a soma das execuções de cenário de todos os `.feature`.
+
+## Interação 17 — AMANDA-F1, etapas 6 e 7: banco e infraestrutura
+
+- Decisões: tabela `NOT_NOTIFICACAO` ligada ao `USU_USUARIO` do Eric; persistência da notificação; consulta de leitura "outras trilhas do aluno", feita com dois `select` simples montados em Java, em vez de um `case when exists` único, para evitar um erro de HQL só visível no Maven. As entidades do Eric são apenas lidas.
+- Validações: `mvn test` da infraestrutura, 81 testes, `BUILD SUCCESS`. A sintaxe do DBML não foi validada, por falta do `dbml2sql`.
+
+## Interação 18 — AMANDA-F1, etapa 8: backend
+
+- Decisões: `GET /outra-trilha` (só servidor) e `GET /notificacao/minhas`, com Swagger; o `POST solicitar` do Eric continua sendo o ponto de entrada e passa a aplicar a RN2 e a RN3 pelo serviço; a notificação passou a dizer o nome do servidor, e não o id numérico.
+- Correção: um teste esperava 422 para justificativa só com espaços, mas a validação `@NotBlank` da requisição da ERIC-F3 recusa antes, com 400. O teste passou a aceitar os dois caminhos; o controlador do Eric não foi alterado.
+- Validações: `mvn test` com 43 testes no `ui-backend`, incluindo os do Eric e os da F2.
+
+## Interação 19 — AMANDA-F1, etapa 9: frontend (apenas os endpoints)
+
+- Decisão: por pedido da Amanda, só as chamadas à API (`listarOutrasTrilhas`, `solicitarAcessoATrilha`, `listarMinhasNotificacoes`) e a função `justificativaValida`, que repete no navegador a regra do backend; sem telas, rotas nem menu.
+- Validações: `tsc` sem erros e `npm test`, 31 testes aprovados.
+
 ## Observações sobre o processo
 
 - A IA propôs cada etapa, o usuário aprovou, e os commits foram feitos pela IA depois da autorização do usuário. Um commit foi feito antes de a autorização ser pedida; o usuário apontou o erro, o commit foi desfeito e refeito com autorização, e desde então nenhum commit foi feito sem pedido expresso.
-- A IA não alterou arquivos de outros integrantes sem perguntar. Os arquivos de colegas alterados estão listados nas interações 9, 10 e 12.
+- A IA não alterou arquivos de outros integrantes sem perguntar. Os arquivos de colegas alterados estão listados nas interações 9, 10, 12 e 15.
 
 ## Pendências
 
-- AMANDA-F3 e AMANDA-F1: especificadas e com cenários, mas sem modelo, domínio, testes automatizados, banco, backend e frontend. Os 23 cenários delas ainda aparecem como "undefined step" no `mvn test`.
-- AMANDA-F2: telas, rotas e menu do frontend ainda não foram feitos.
+- AMANDA-F3: especificada e com cenários, mas sem modelo, domínio, testes automatizados, banco, backend e frontend. Os 10 cenários dela ainda aparecem como "undefined step" no `mvn test`.
+- AMANDA-F1 e AMANDA-F2: telas, rotas e menu do frontend. As telas da F2 foram feitas e retiradas da branch por decisão da Amanda; estão em `backup/telas-amanda-f2`.
 - DBML: sintaxe ainda não validada com `dbml2sql`.
-- Matriz de rastreabilidade da F2 (regra, cenário, classe e teste).
+- Avisar o grupo antes do pull request: as mudanças em arquivos de colegas (Gabriel: `MatriculaCursoJpa`, `ProgressoAulaJpa`, `CursoJpaRepositorio`, `App.tsx` e `rotas.tsx` na versão com as telas; Mircio: `AutenticacaoControlador` e `AutenticacaoRecurso`; Eric: `SolicitacaoAcessoTrilhaServico`) e a remoção dos `.class` do controle de versão.

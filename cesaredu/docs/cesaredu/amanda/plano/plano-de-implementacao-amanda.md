@@ -7,7 +7,7 @@
 **Padrão de projeto:** Observer (ver [padrao-projeto.md](../padrao-projeto.md))
 **Fonte da especificação:** [funcionalidades.md](../funcionalidades.md)
 **Cenários:** [cenarios-teste-bdd.md](../cenarios-teste-bdd.md)
-**Situação:** F2 em andamento, na branch `funcionalidades_amanda`. Etapas 1 a 4 concluídas para a F2; F3 e F1 ainda não começaram.
+**Situação:** F2 e F1 implementadas na branch `funcionalidades_amanda` (a F1 sem telas); F3 ainda não começou. As telas da F2 (hooks, componentes, páginas, rotas e menu) e o endpoint de cursos disponíveis foram feitos e depois retirados da branch, por decisão da Amanda, e continuam na branch `backup/telas-amanda-f2`.
 
 Um único plano cobre as três funcionalidades, porque elas compartilham o agregado `MatriculaCurso` e a infraestrutura do Observer.
 
@@ -100,9 +100,9 @@ O context map continua sendo a fonte de verdade para nomes, agregados e referên
 | Data atual | Os serviços recebem um `java.time.Clock`. Os testes usam `Clock.fixed`, e o `ui-backend` declara um bean `Clock`. |
 | Nota (F3) | `int` de 1 a 5, validado no construtor de `AvaliacaoCurso`. O comentário é opcional, com até 1000 caracteres. |
 | Média (F3 RN3) | Fica no agregado próprio `ResumoAvaliacaoCurso` (curso, média, total), mantido pelo observador. Não mexe em `Curso` (Gabriel). A tela de catálogo lê esse resumo. É o lado de leitura do CQRS. |
-| Justificativa (F1 RN2) | Objeto de valor `Justificativa` (herda de `ObjetoValorStringAbstrato`, `TAMANHO = 500`). Remove os espaços das extremidades antes de contar e exige de 10 a 500 caracteres. |
-| Solicitação (F1) | Situações `PENDENTE`, `APROVADA` e `INDEFERIDA`. A Amanda implementa o agregado, o serviço e a ação `solicitar`. O Eric acrescenta depois as ações `aprovar` e `indeferir` no mesmo serviço. |
-| Notificação (F1 RN3) | Agregado `Notificacao` (destinatário, mensagem, instante, lida). O gestor de destino é o `gestor` da `TrilhaDeAprendizagem`. O context map não tem "secretaria", então a regra usa o gestor da trilha. |
+| Justificativa (F1 RN2) | Objeto de valor `Justificativa`, no pacote `solicitacaoacessotrilha` (herda de `ObjetoValorStringAbstrato`). Remove os espaços das extremidades antes de contar e exige de 10 a 500 caracteres. É validada no `solicitar`, e não no construtor do agregado do Eric, para não recusar dados já gravados. |
+| Solicitação (F1) | O agregado, o serviço e o `solicitar` já foram feitos pelo Eric (ERIC-F3), com as situações `PENDENTE`, `APROVADA` e `REJEITADA`. A F1 reaproveita tudo isso e só acrescenta ao `solicitar` a validação da justificativa e a publicação do evento `SolicitacaoRegistrada`, por uma alteração só aditiva e autorizada. |
+| Notificação (F1 RN3) | Agregado `Notificacao` (destinatário, mensagem, instante, lida), no pacote `notificacao`, junto com o evento `SolicitacaoRegistrada` e o observador `NotificadorDeGestor`. O destinatário é o `gestor` da `TrilhaDeAprendizagem`, e a mensagem traz o nome do servidor e o da trilha. O modelo não tem "secretaria", então a regra usa o gestor da trilha. |
 | Autorização | O papel `SERVIDOR` solicita, matricula, conclui aula e avalia. Ninguém altera nem exclui a avaliação de outro aluno. O gestor só lê as notificações dele. |
 
 ### 3.1 Observer
@@ -174,16 +174,17 @@ Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, um pacote por agreg
   - `AvaliacaoCurso` (nota de 1 a 5), `AvaliacaoCursoIdentificador` e `AvaliacaoEnviada`.
   - `AvaliacaoCursoAutorizacoes` (ação `avaliar`) e `AvaliacaoCursoServico.avaliar`, que cria ou altera conforme RN2.
   - `ResumoAvaliacaoCurso` e `RecalculadorDeMediaDoCurso`.
-- [ ] **F1**
-  - `solicitacaoacessotrilha`: `SolicitacaoAcessoTrilha`, `Justificativa`, `SituacaoSolicitacao`, `SolicitacaoRegistrada`, `SolicitacaoAcessoTrilhaAutorizacoes` (ação `solicitar`) e `SolicitacaoAcessoTrilhaServico.solicitar`.
-  - `notificacao`: `Notificacao`, `NotificacaoIdentificador` e `NotificadorDeGestor`.
+- [x] **F1** — compilado com `javac -Xlint:all`, sem erros nem avisos:
+  - `notificacao`: `Notificacao`, `NotificacaoIdentificador`, `SolicitacaoRegistrada`, `NotificadorDeGestor` e `spi/INotificacaoRepositorio`.
+  - `solicitacaoacessotrilha`: `Justificativa` (arquivo novo) e a alteração **só aditiva** em `SolicitacaoAcessoTrilhaServico` (do Eric, com autorização da Amanda): construtor extra com `PublicadorDeEventos` e `Clock`, em que o construtor antigo passa a delegar com um publicador vazio, e o `solicitar` valida a justificativa e publica o evento depois de gravar.
 - [ ] Mensagens de erro como constantes públicas, `package-info.java` com `@NullMarked` e programação defensiva (`Objects.requireNonNull`, `Validate`).
 
 ### Etapa 5 — Desenvolver os testes
 Skill: `desenvolver-testes`.
 - [x] Adicionado `cucumber-picocontainer` 7.34.8 (escopo `test`) ao `dominio-cesaredu/pom.xml`, com autorização da Amanda, e criado `ContextoAluno` (`...dominio.cesaredu.matriculacurso`, em `src/test/java`), o estado compartilhado: usuário atual, relógio, repositórios em memória e última exceção. Assim as frases comuns às três `.feature` ("que sou o aluno", "que possuo matrícula ativa no curso") têm uma só step definition. Confirmar com o grupo, porque muda o `pom` (risco 5).
 - [x] F2: `MatriculaCursoStepDefinitions` (frases comuns de aluno e matrícula) e `ProgressoAulaStepDefinitions` (progresso e log de estudo).
-- [ ] F3 e F1: `AvaliacaoCursoStepDefinitions` e `SolicitacaoAcessoTrilhaStepDefinitions`. Repositórios e `ISegurancaServico` simulados com Mockito, com mapas em memória.
+- [ ] F3: `AvaliacaoCursoStepDefinitions`. Repositórios e `ISegurancaServico` simulados com Mockito, com mapas em memória.
+- [x] F1: `ContextoSolicitacaoTrilha` e `SolicitacaoTrilhaStepDefinitions`. O contexto é próprio, e não o `CadastroTrilhaCenario` do Eric, porque cada classe de passos dele cria o seu contexto e o dele monta o serviço sem publicador. As frases de contexto são distintas das dele. Os 13 cenários (10, com os esquemas) passaram em uma simulação e **no `mvn test -pl dominio-cesaredu -am` da Amanda: 129 testes (a soma de todos os cenários dos `.feature`), 0 falhas e 10 erros, que são os 10 cenários da F3, ainda sem passos**.
 - [ ] Os observadores reais ficam ligados ao `PublicadorDeEventos` nos testes, para que os cenários de RN2 e RN3 testem o Observer de ponta a ponta.
 - [ ] Não alterar `CucumberTests`.
 - [ ] `mvn test -pl dominio-cesaredu -am`, com todos os cenários verdes, incluindo os do Gabriel e do Mircio. **Pendente:** o sandbox da IA não acessa o Maven Central, então a Amanda roda no terminal. Já verificado: os steps da F2 compilam com `javac` (com anotações do Cucumber simuladas) e os 17 cenários de `progresso-aula.feature` passaram em um executor descartável que chama os mesmos steps.
@@ -198,16 +199,16 @@ Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
 | `LES_LOG_ESTUDO` | LES | `LES_ID`, `LES_SERVIDOR`, `LES_DATA`. Índice único (`LES_SERVIDOR`, `LES_DATA`). |
 | `AVC_AVALIACAO_CURSO` | AVC | `AVC_ID`, `MTC_ID` (fk, **único**, garante RN2), `AVC_NOTA`, `AVC_COMENTARIO`. |
 | `RAC_RESUMO_AVALIACAO_CURSO` | RAC | `RAC_ID`, `CUR_ID` (fk, único), `RAC_MEDIA`, `RAC_TOTAL`. |
-| `SAT_SOLICITACAO_ACESSO_TRILHA` | SAT | `SAT_ID`, `SAT_SERVIDOR`, `TRI_ID` (fk para a trilha do Eric), `SAT_JUSTIFICATIVA`, `SAT_SITUACAO`, `SAT_PARECER`. |
-| `NOT_NOTIFICACAO` | NOT | `NOT_ID`, `NOT_DESTINATARIO`, `NOT_MENSAGEM`, `NOT_INSTANTE`, `NOT_LIDA`. |
+| `SAT_SOLICITACAO_ACESSO_TRILHA` | SAT | Já existe (ERIC-F3). A F1 não alterou. |
+| `NOT_NOTIFICACAO` | NOT | `NOT_ID`, `USU_ID` (fk do destinatário), `NOT_MENSAGEM` (500), `NOT_INSTANTE`, `NOT_LIDA`. Índice (`USU_ID`, `NOT_INSTANTE`). |
 
-- [ ] Conferir que os prefixos não colidem com os do Eric antes de gravar. `TRI` é uma suposição para a trilha.
+- [x] F1: `NOT_NOTIFICACAO` acrescentada; o prefixo `NOT` não colide com nenhum em uso. Sintaxe do DBML não validada (sem `dbml2sql` no ambiente da IA).
 
 ### Etapa 7 — Infraestrutura do domínio
 Skill: `desenvolver-infraestrutura-dominio-d5`.
 - [ ] Mover `MatriculaCursoJpa` e `ProgressoAulaJpa` de `infraestrutura...integracao` para `...matriculacurso` e `...progressoaula`, **mantendo o nome das classes**. Assim as consultas JPQL do Gabriel (`from MatriculaCursoJpa m`) continuam funcionando. Atualizar o import em `MatriculaReferenciaJpaRepositorio` (Mircio). Não pode haver duas entidades com o mesmo nome.
 - [ ] Na consulta do Gabriel, trocar `m.situacao = 'ATIVA'` por `m.situacao in ('ATIVA', 'CONCLUIDA')`, depois de combinar com ele.
-- [ ] Criar as outras entidades JPA, as interfaces Spring Data (`I...RepositorioJpa`), os repositórios (`AgregadoRepositorioAbstrato`) e os testes `...RepositorioTest` com `@DataJpaTest`.
+- [x] F2 e F1: entidades JPA, interfaces Spring Data, repositórios e testes `@DataJpaTest`. Na F1: `NotificacaoJpa`, `NotificacaoRepositorio` e `OutraTrilhaAplicacaoRepositorio` (consulta de leitura, com dois `select` simples montados em Java). As entidades do Eric só são lidas.
 - [ ] `mvn test -pl infraestrutura -am`, incluindo os testes já existentes do Gabriel e do Mircio.
 
 ### Etapa 8 — Backend
@@ -216,20 +217,20 @@ Skill: `desenvolver-backend-d5`.
 - [x] F2 `aplicacao`: projeções, consultas, ordenações, serviços e SPIs de "Meus cursos" (`matriculacurso`) e "Aulas do curso com progresso" (`progressoaula`), mais `logestudo.SequenciaDeEstudoAplicacaoServico`.
 - [x] F2 `infraestrutura`: `MatriculaCursoAplicacaoRepositorio` e `ProgressoAulaAplicacaoRepositorio`, com as consultas JPQL nos `...JpaRepositorio` da própria Amanda e testes `@DataJpaTest`. A lista de aulas exige matrícula ativa ou concluída (RN1).
 - [ ] F3: avaliações do curso e resumo (média e total).
-- [ ] F1: "Minhas solicitações" e "Minhas notificações".
+- [x] F1: "outras trilhas" do aluno (`GET /backend/cesaredu/outra-trilha`, com `DISPONIVEL`, `PENDENTE` e `REJEITADA`) e "minhas notificações" (`GET /backend/cesaredu/notificacao/minhas`).
 - [x] F2 controladores:
   - `/backend/cesaredu/matricula-curso`: `POST cursos/{curso}/matricular` (endpoint dedicado, sem corpo, por decisão da Amanda) e `GET pesquisa` ("Meus cursos"). Os endpoints herdados do D5 continuam existindo, mas alterar e excluir são negados a todos.
   - `/backend/cesaredu/progresso-aula`: `POST cursos/{curso}/aulas/{aula}/concluir`, `GET pesquisa?curso=...` e `GET sequencia`.
-- [ ] F3 e F1: controladores
-  - `/backend/cesaredu/avaliacao-curso` (ação `avaliar`, pesquisa)
-  - `/backend/cesaredu/solicitacao-acesso-trilha` (ação `solicitar`, pesquisa)
-  - `/backend/cesaredu/notificacao` (pesquisa do gestor)
+- [ ] F3: `/backend/cesaredu/avaliacao-curso` (ação `avaliar`, pesquisa).
+- [x] F1: o `POST solicitar` já existia no controlador do Eric e agora aplica a RN2 e a RN3 pelo serviço, sem alterar o controlador. Controladores novos: `OutraTrilhaControlador` e `NotificacaoControlador`, com Swagger. A `AprendizagemConfiguracao` registra o `NotificadorDeGestor` e os serviços de leitura. `SolicitacaoTrilhaControladorTest` (10 testes de ponta a ponta) cobre o fluxo inteiro.
 - [x] F2: `AutenticacaoRecurso` e `AutenticacaoControlador` (do Mircio, alterados com autorização da Amanda) ganharam `matriculaCurso` e `progressoAula`.
-- [ ] F3 e F1: acrescentar as autorizações dos agregados com item no menu.
+- [ ] F3: acrescentar as autorizações do agregado com item no menu. A F1 não precisou: ela não tem menu no backend.
 - [x] F2: testes de controlador com MockMvc, segurança real e banco em memória (`MatriculaCursoControladorTest` e `ProgressoAulaControladorTest`, com a base `AprendizagemControladorTesteBase`), e Swagger (`@Tag`, `@Operation`, `@ApiResponse`) nos endpoints novos. **Pendente:** rodar no Maven (`mvn test -pl ui-backend -am -Dtest='*ControladorTest,*RepositorioTest' -Dsurefire.failIfNoSpecifiedTests=false`).
 - Desvio: o "outro aluno" dos testes é autenticado com `user("aluno2")` do Spring Security Test, então a `SegurancaConfiguracao` **não** foi alterada.
 
 ### Etapa 9 — Frontend
+**F1 (feito, só os endpoints):** `solicitacao-trilha-api.ts` tem `listarOutrasTrilhas`, `solicitarAcessoATrilha`, `listarMinhasNotificacoes` e `justificativaValida` (a mesma regra dos 10 a 500 caracteres no navegador), com 8 testes. Telas, rotas e menu não foram feitos. As telas da F2 estão em `backup/telas-amanda-f2`.
+
 Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Seguir o protótipo em `docs/prototipo-telas` (submódulo), em especial `slides/apresentacao-amanda.html`.
 - [ ] Rotas `lazy` com loader:
   - `/cesaredu/meus-cursos`
@@ -243,8 +244,9 @@ Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`. Segui
 - [ ] `mvn test` completo, com todos os cenários Cucumber verdes, incluindo os de colegas.
 - [ ] Build do frontend e teste manual com o backend.
 - [x] F2: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a situação "implementado" e o local dos observadores.
-- [ ] F3 e F1: atualizar a rastreabilidade quando forem implementadas.
-- [ ] Atualizar `docs/uso-ia/amanda-luz/` com o que foi gerado com apoio de IA.
+- [x] F1: rastreabilidade atualizada (seção 5) e `padrao-projeto.md` com a F1 implementada.
+- [ ] F3: atualizar a rastreabilidade quando for implementada.
+- [x] F2 e F1: `docs/uso-ia/amanda-luz/` atualizado com o que foi gerado com apoio de IA.
 - [ ] Commits pequenos, por etapa, em português, com `(AMANDA-Fx)` no título.
 
 ## 5. Rastreabilidade
@@ -262,23 +264,32 @@ Cada regra está ligada ao que a aplica, ao banco, à API e aos testes que a exe
 
 Frontend: as chamadas à API estão em `aprendizagem-api.ts`, testadas em `aprendizagem-api.test.ts` (8 testes). Telas, rotas e menu ainda não foram feitos.
 
-### AMANDA-F1 e AMANDA-F3 (prevista)
+### AMANDA-F1 (implementada)
+
+Os cenários estão em `solicitacao-trilha.feature` (10 cenários, 13 execuções, aprovados no `mvn test` do domínio).
+
+| Regra | Cenários | Domínio | Banco | Endpoint | Testes automatizados |
+|---|---|---|---|---|---|
+| RN1 — sem pedido pendente nem matrícula ativa na trilha | 2 próprios (pendente em outra trilha e rejeitada antes não bloqueiam). O bloqueio da mesma trilha é testado em `solicitacao-acesso-trilha.feature` (RN4 da ERIC-F3) | `SolicitacaoAcessoTrilhaServico` (Eric): `existePendentePorServidorETrilha` e `existeAtivaPorServidorETrilha` | `SAT_SOLICITACAO_ACESSO_TRILHA`, `MTR_MATRICULA_TRILHA` (Eric) | `POST .../solicitacao-acesso-trilha/solicitar` (Eric) e `GET .../outra-trilha` | `OutraTrilhaAplicacaoRepositorioTest`; `SolicitacaoTrilhaControladorTest.servidorVeATrilhaComoDisponivelEDepoisDeSolicitarComoPendente`, `trilhaComMatriculaAtivaSaiDaListaMasComMatriculaInativaContinua`, `pedidoRejeitadoApareceComoRejeitadaENaoImpedeUmNovoPedido` |
+| RN2 — justificativa de 10 a 500 caracteres | 7 execuções: 0, 9 e 501 recusados; 10 e 500 aceitos; só espaços; espaços nas pontas | `Justificativa`, usada em `SolicitacaoAcessoTrilhaServico.solicitar` | (sem coluna nova) | `POST .../solicitar` (422 com a mensagem da regra) | `SolicitacaoTrilhaControladorTest.justificativaForaDoTamanhoEhRecusadaENaoGravaNemNotifica` e `justificativaNosLimitesEhAceita`; `justificativaValida` em `solicitacao-trilha-api.test.ts` |
+| RN3 — notificação ao gestor da trilha | 4: gestor da trilha notificado; outro gestor não; pedido recusado por justificativa inválida e por duplicidade não notificam | `SolicitacaoRegistrada`, `NotificadorDeGestor`, `Notificacao` | `NOT_NOTIFICACAO` | `GET .../notificacao/minhas` | `NotificacaoRepositorioTest`; `SolicitacaoTrilhaControladorTest.gestorDaTrilhaRecebeANotificacaoEOutrosUsuariosNao` e `pedidoDuplicadoEhRecusadoENaoGeraNovaNotificacao` |
+
+Frontend: as chamadas à API estão em `solicitacao-trilha-api.ts`, testadas em `solicitacao-trilha-api.test.ts` (8 testes). Telas, rotas e menu não foram feitos.
+
+### AMANDA-F3 (prevista)
 
 | Regra | Cenários | Onde será aplicada |
 |---|---|---|
-| F1 RN1 | pendente, vínculo ativo, outra trilha, recusada antes | `SolicitacaoAcessoTrilhaServico.solicitar` (`existePendente`, `possuiVinculoAtivo`) |
-| F1 RN2 | tamanhos 0, 9, 501, 10 e 500; só espaços; espaços nas extremidades | `Justificativa` (construtor) |
-| F1 RN3 | gestor da trilha notificado; outro gestor não; rejeição não notifica | `SolicitacaoRegistrada` e `NotificadorDeGestor` |
 | F3 RN1 | sem concluir, concluída, sem matrícula, inativa | `AvaliacaoCursoServico.avaliar` e `MatriculaCurso.permiteAcesso` |
 | F3 RN2 | reavaliar atualiza, alunos diferentes, outro curso | `AvaliacaoCursoServico.avaliar` (`buscarPorMatricula`) e `AVC.MTC_ID` único |
 | F3 RN3 | primeira, média de dois, editar sem mudar o total | `AvaliacaoEnviada`, `RecalculadorDeMediaDoCurso`, `ResumoAvaliacaoCurso` |
 
 ## 6. Riscos e pontos a confirmar
 
-1. **Dependência do Eric em F1.** Trilha, gestor da trilha e matrícula na trilha são dele e não existem. Ver a seção 7.
+1. **Dependência do Eric em F1 (resolvida).** A trilha, o gestor da trilha, a matrícula na trilha e o `solicitar` passaram a existir com a ERIC-F2 e a ERIC-F3, e a F1 foi construída sobre eles. Ver a seção 7.
 2. **`CONCLUIDA` x consulta do Gabriel.** Se a consulta dele não aceitar `CONCLUIDA`, o aluno perde acesso ao curso ao terminar. Combinar a mudança antes da etapa 7.
 3. **Mover as entidades JPA de `integracao`.** Elas afetam código do Gabriel e do Mircio. Os testes dos dois precisam continuar passando, e a mudança deve ser avisada no grupo.
-4. **`Notificacao` x MIRCIO-F3.** A F3 do Mircio também lista `Notificacao`, para avisos aos alunos. Proposta: a Amanda cria o agregado genérico, e o Mircio reaproveita. Confirmar para não haver dois.
+4. **`Notificacao` x MIRCIO-F3.** A F3 do Mircio também lista `Notificacao`, para avisos aos alunos. A Amanda criou o agregado genérico (destinatário, mensagem, instante e lida) no pacote `notificacao`, e o Mircio pode reaproveitá-lo. Avisar o Mircio, para não haver dois.
 5. **`cucumber-picocontainer`.** Muda o `pom` do domínio. A alternativa sem dependência é usar frases diferentes em cada `.feature`, o que duplica passos.
 6. **Observadores no domínio.** Diverge do "Módulos previstos" de `padrao-projeto.md`. A justificativa está na seção 3.1.
 7. **Certificado.** Está atribuído à Amanda no context map, mas não está em nenhuma funcionalidade dela. Ficou fora do plano. Confirmar com o grupo.
@@ -289,27 +300,16 @@ Frontend: as chamadas à API estão em `aprendizagem-api.ts`, testadas em `apren
 
 ## 7. Dependência das funcionalidades do Eric
 
+A F1 dependia do que o Eric entregou. Na versão original deste plano, a trilha e a matrícula na trilha ainda não existiam; hoje elas existem, e a F1 foi implementada sobre elas.
+
 | O que a Amanda usa | Dono | Existe? | Usado em |
 |---|---|---|---|
 | `Curso`, `Aula`, `Modulo` | Gabriel | Sim | F2, F3 |
-| `MatriculaCurso` | Amanda | Só o identificador e a tabela | F2, F3 |
-| `UsuarioIdentificador` | Eric | Não | F1, F2 (log) |
-| `TrilhaDeAprendizagem` (existência e gestor) | Eric | Não | F1 RN1, RN3 |
-| `MatriculaTrilha` (vínculo ativo) | Eric | Não | F1 RN1 |
-| Aprovar e indeferir solicitação | Eric | Não | Não bloqueia F1 |
+| `MatriculaCurso` | Amanda | Sim | F2, F3 |
+| `UsuarioIdentificador`, `Usuario` | Eric | Sim | F1, F2 (log) |
+| `TrilhaDeAprendizagem` (existência e gestor) | Eric | Sim | F1 RN1, RN3 |
+| `MatriculaTrilha` (matrícula ativa) | Eric | Sim | F1 RN1 |
+| `SolicitacaoAcessoTrilha` e o `solicitar` | Eric | Sim | F1 (o `solicitar` ganhou a validação da RN2 e a publicação do evento da RN3, só de forma aditiva) |
+| Aprovar e rejeitar solicitação | Eric | Sim | Não é da F1 |
 
-### O que dá para fazer antes do Eric
-
-| Parte | Etapas | Viável agora? | Como |
-|---|---|---|---|
-| F2 completa | 1 a 9 | **Sim** | Depende só do Gabriel, que está pronto. `UsuarioIdentificador` é só um identificador do login. |
-| F3 completa | 1 a 9 | **Sim** | Depende só de F2. |
-| F1 domínio e testes | 1 a 5 | **Sim** | O serviço consulta a trilha por métodos do próprio `ISolicitacaoAcessoTrilhaRepositorio` (`existeTrilha`, `buscarGestorDaTrilha`, `possuiVinculoAtivo`), simulados com Mockito no Cucumber. Não precisa de nenhuma classe do Eric. |
-| F1 banco, infraestrutura, backend e frontend | 6 a 9 | **Não, ainda** | A implementação desses métodos consulta as tabelas de trilha e matrícula na trilha, que não existem. |
-
-**Para destravar F1 sem esperar o Eric**, há duas opções:
-
-- **(a)** Combinar com o Eric o contrato mínimo agora: nomes das tabelas, prefixos e as colunas `TRI_ID`, gestor e situação da matrícula na trilha. Ele cria as tabelas primeiro, e a Amanda implementa a consulta.
-- **(b)** Implementar F1 até a etapa 5 e deixar as etapas 6 a 9 para quando o Eric entregar a trilha.
-
-Recomendação: começar já por F2 e F3, fazer F1 até a etapa 5 e, nesse meio-tempo, combinar com o Eric a opção (a).
+Arquivos do Eric alterados pela F1, sempre com autorização da Amanda: `SolicitacaoAcessoTrilhaServico` (construtor extra e o corpo do `solicitar`). Nenhum controlador, entidade JPA, tabela ou arquivo de teste dele foi alterado.
