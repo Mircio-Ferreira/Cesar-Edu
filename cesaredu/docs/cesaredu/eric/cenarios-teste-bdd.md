@@ -10,6 +10,6 @@ Os cenários estão distribuídos por agregado: [professor.feature](../../../dom
 | RN2 — CPF e e-mail únicos globalmente | Cadastro com CPF e e-mail ainda não utilizados | CPF ou e-mail já usado por conta de qualquer perfil impede o cadastro |
 | RN3 — Credencial provisória e primeiro acesso | Primeiro acesso exige troca da senha e libera navegação após a troca | Senha provisória não libera navegação antes da troca obrigatória |
 | RN4 — Vínculo permanente do professor | Professor é associado à trilha no cadastro | Alterar a trilha ou excluir o vínculo é recusado e mantém a associação |
-| RN5 — Conta e matrícula ativa do servidor | Cadastro cria conta provisória e matrícula ativa na trilha do gestor | Cadastro não autorizado não cria conta nem matrícula |
+| RN5 — Conta e matrícula do servidor | Cadastro cria conta provisória e matrícula ativa; gestor desativa sem apagar o histórico | Matrícula não pode ser reativada, transferida ou excluída; cadastro não autorizado não cria conta nem matrícula |
 
 Cada regra tem cenários de sucesso e rejeição. A autorização fora da trilha e a duplicidade de identidade também verificam que nenhuma matrícula/vinculação parcial é persistida.

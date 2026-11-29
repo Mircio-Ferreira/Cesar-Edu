@@ -9,13 +9,13 @@
 
 ## Escopo
 
-O gestor cadastra professores com vínculo permanente à sua trilha e servidores com matrícula ativa na trilha. Ambos recebem conta com credencial provisória, troca obrigatória no primeiro acesso e CPF/e-mail únicos entre todos os perfis. A matrícula do servidor não é irrevogável e não substitui o fluxo da ERIC-F3.
+O gestor cadastra professores com vínculo permanente à sua trilha e servidores com matrícula ativa na trilha. Ambos recebem conta com credencial provisória, troca obrigatória no primeiro acesso e CPF/e-mail únicos entre todos os perfis. O gestor pode desativar a matrícula, sem reativá-la, transferi-la ou excluí-la; ela não substitui o fluxo da ERIC-F3.
 
 ## Decisões confirmadas
 
 - O papel de negócio é `GESTOR`; `ADMINISTRADOR` não será usado para autorizar regras.
 - O cadastro só pode ser feito por gestor ativo e na trilha sob sua responsabilidade.
-- O cadastro de servidor cria uma matrícula ativa; ela permanece sujeita ao fluxo de acesso interdisciplinar da ERIC-F3.
+- O cadastro de servidor cria uma matrícula ativa; somente o gestor responsável pode desativá-la, sem reativação, transferência ou exclusão; ela permanece sujeita ao fluxo de acesso interdisciplinar da ERIC-F3.
 - O vínculo professor–trilha é permanente: inclusão permitida, alteração e exclusão bloqueadas pelo proxy.
 - CPF e e-mail são únicos globalmente, sem distinção por perfil.
 
@@ -41,13 +41,14 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Restringir inclusão e consulta ao gestor da trilha nos serviços, sem usar ADMINISTRADOR; atualização/exclusão do vínculo docente são negadas pelo serviço.
 - [x] Validar unicidade global de CPF/e-mail, credencial codificada com troca pendente e troca da credencial pelo próprio usuário.
 - [x] Criar matrícula ativa para o servidor cadastrado.
+- [x] Permitir somente a desativação da matrícula pelo gestor responsável, preservando-a e impedindo reativação, transferência ou exclusão.
 - [ ] Implementar o proxy de infraestrutura que também bloqueia alteração/exclusão do vínculo por acesso direto ao repositório (etapa 7).
 - [x] Validar com `mvn -q compile` usando Java 25.
 
 ### 5 — Desenvolver testes
 - [x] Criar `ProfessorStepDefinitions` e `MatriculaTrilhaStepDefinitions`, com repositórios mockados via Mockito.
 - [x] Automatizar os cenários de ambas as features; não alterar `CucumberTests`.
-- [x] Executar `mvn test -pl dominio-cesaredu -am`: 73 cenários/testes, todos passaram.
+- [x] Executar `mvn test -pl dominio-cesaredu -am`: 77 cenários/testes, todos passaram, inclusive desativação e operações proibidas.
 
 ### 6 — Projetar banco
 - [x] Acrescentar `USU_USUARIO`, `TDA_TRILHA_APRENDIZAGEM`, `VPT_VINCULO_PROFESSOR_TRILHA` e `MTR_MATRICULA_TRILHA`, com chaves e campos alinhados aos agregados.

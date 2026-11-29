@@ -24,7 +24,7 @@
 
 ## ERIC-F2 — Cadastro de contas de professores e servidores da trilha (Fácil)
 
-**Descrição:** Permite que o gestor cadastre professores vinculados à sua trilha e servidores matriculados nela. O cadastro gera uma conta com credencial provisória, que deve ser alterada no primeiro acesso. O vínculo professor–trilha é fixo e permanente; a matrícula do servidor é ativa e segue o fluxo de solicitações de acesso da ERIC-F3.
+**Descrição:** Permite que o gestor cadastre professores vinculados à sua trilha e servidores matriculados nela. O cadastro gera uma conta com credencial provisória, que deve ser alterada no primeiro acesso. O vínculo professor–trilha é fixo e permanente; a matrícula do servidor é criada ativa e pode somente ser desativada pelo gestor responsável, sem exclusão ou reativação, seguindo o fluxo de solicitações de acesso da ERIC-F3.
 
 **Entidades:** Gestor, Professor, Servidor, TrilhaDeAprendizagem, VinculoProfessorTrilha, MatriculaTrilha, Usuario
 
@@ -34,7 +34,7 @@
 - **RN 2 — Unicidade de CPF e e-mail no cadastro** *(Baixa)*: impede o cadastro de professor ou servidor com CPF ou e-mail já existente para qualquer perfil.
 - **RN 3 — Credencial provisória e indicador de primeiro acesso** *(Baixa)*: ao criar qualquer uma das contas, gera senha provisória e marca a alteração obrigatória como pendente; no primeiro login exige nova senha antes de liberar a navegação.
 - **RN 4 — Atribuição fixa e irrevogável à trilha** *(Média)*: o vínculo é permanente; o sistema bloqueia alteração ou exclusão após a confirmação do cadastro.
-- **RN 5 — Cadastro de servidor e matrícula ativa** *(Baixa)*: o gestor ativo pode cadastrar um servidor na própria trilha; a conta recebe credencial provisória e a matrícula é criada ativa. A matrícula não é irrevogável e não substitui nem reabre solicitações de acesso da ERIC-F3.
+- **RN 5 — Cadastro e desativação de matrícula de servidor** *(Baixa)*: o gestor ativo pode cadastrar um servidor na própria trilha; a conta recebe credencial provisória e a matrícula é criada ativa. O gestor responsável pode desativá-la, preservando o histórico; não pode reativá-la, transferi-la para outra trilha ou excluí-la. Isso não substitui nem reabre solicitações de acesso da ERIC-F3.
 
 ## ERIC-F3 — Gestão e homologação de solicitações de acesso interdisciplinar a outras trilhas (Fácil)
 

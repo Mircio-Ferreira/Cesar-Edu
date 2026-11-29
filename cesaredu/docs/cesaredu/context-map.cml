@@ -131,6 +131,7 @@ BoundedContext cesaredu implements cesaredu {
 				void excluir(@MatriculaTrilhaIdentificador identificador);
 				@MatriculaTrilha matricular(@UsuarioIdentificador servidor, @TrilhaDeAprendizagemIdentificador trilha);
 				@MatriculaTrilha cadastrarServidor(@Usuario servidor, @TrilhaDeAprendizagemIdentificador trilha);
+				@MatriculaTrilha desativar(@MatriculaTrilhaIdentificador identificador);
 			}
 		}
 

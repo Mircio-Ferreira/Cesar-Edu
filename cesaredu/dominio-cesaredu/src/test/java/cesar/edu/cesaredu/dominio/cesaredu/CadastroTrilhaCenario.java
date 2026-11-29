@@ -164,6 +164,11 @@ public final class CadastroTrilhaCenario {
 			matriculas.put(identificador.toString(), incluida);
 			return incluida;
 		});
+		doAnswer(chamada -> {
+			MatriculaTrilha matricula = chamada.getArgument(0);
+			matriculas.put(matricula.getIdentificador().orElseThrow().toString(), matricula);
+			return null;
+		}).when(matriculaRepositorio).alterar(any());
 	}
 
 	public void autenticar(String usuario, List<String> autorizacoes) {
@@ -211,6 +216,10 @@ public final class CadastroTrilhaCenario {
 
 	public Usuario usuario(String identificador) {
 		return usuarios.get(identificador);
+	}
+
+	public MatriculaTrilha matricula(String identificador) {
+		return matriculas.get(identificador);
 	}
 
 	public boolean existePorCpf(String cpf) {

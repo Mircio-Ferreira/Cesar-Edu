@@ -57,7 +57,7 @@ Funcionalidade: Cadastrar servidores em uma trilha
     Então a navegação do servidor é bloqueada
     E a conta do servidor continua marcada para troca obrigatória de credencial
 
-  # RN5 - a matrícula do servidor é ativa e não herda a irrevogabilidade do vínculo docente
+  # RN5 - a matrícula é ativa ao ser criada e o gestor pode somente desativá-la
 
   Cenário: RN5 - Matrícula criada pelo gestor é ativa sem depender de solicitação interdisciplinar
     Dado que o gestor ativo "gestor1" está autenticado
@@ -71,3 +71,31 @@ Funcionalidade: Cadastrar servidores em uma trilha
     Quando tento cadastrar um servidor com CPF "77777777777" e e-mail "servidor3@exemplo.org" na trilha "10"
     Então o cadastro é rejeitado por identidade duplicada
     E o servidor "servidor3" continua com apenas uma matrícula ativa na trilha "10"
+
+  Cenário: RN5 - Gestor desativa matrícula ativa sem excluir o histórico
+    Dado que o gestor ativo "gestor1" está autenticado
+    E que o servidor "servidor3" tem conta com CPF "77777777777" e e-mail "servidor3@exemplo.org" e matrícula ativa na trilha "10"
+    Quando o gestor desativa a matrícula "matricula1"
+    Então a matrícula "matricula1" fica inativa
+    E a matrícula "matricula1" continua registrada
+
+  Cenário: RN5 - Gestor não pode reativar uma matrícula desativada
+    Dado que o gestor ativo "gestor1" está autenticado
+    E que o servidor "servidor3" tem conta com CPF "77777777777" e e-mail "servidor3@exemplo.org" e matrícula ativa na trilha "10"
+    Quando o gestor tenta reativar a matrícula "matricula1"
+    Então a alteração da matrícula é rejeitada
+    E a matrícula "matricula1" continua ativa
+
+  Cenário: RN5 - Gestor não pode transferir uma matrícula para outra trilha
+    Dado que o gestor ativo "gestor1" está autenticado
+    E que o servidor "servidor3" tem conta com CPF "77777777777" e e-mail "servidor3@exemplo.org" e matrícula ativa na trilha "10"
+    Quando o gestor tenta transferir a matrícula "matricula1" para a trilha "20"
+    Então a alteração da matrícula é rejeitada
+    E a matrícula "matricula1" continua ativa
+
+  Cenário: RN5 - Gestor não pode excluir uma matrícula
+    Dado que o gestor ativo "gestor1" está autenticado
+    E que o servidor "servidor3" tem conta com CPF "77777777777" e e-mail "servidor3@exemplo.org" e matrícula ativa na trilha "10"
+    Quando o gestor tenta excluir a matrícula "matricula1"
+    Então a exclusão da matrícula é rejeitada por falta de autorização
+    E a matrícula "matricula1" continua ativa

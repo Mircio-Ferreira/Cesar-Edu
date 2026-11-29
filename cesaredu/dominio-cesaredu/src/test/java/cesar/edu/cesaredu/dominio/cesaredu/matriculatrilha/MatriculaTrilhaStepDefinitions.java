@@ -123,6 +123,31 @@ public final class MatriculaTrilhaStepDefinitions {
 		podeNavegar = contexto.usuario("servidor1").podeNavegar();
 	}
 
+	@Quando("o gestor desativa a matrícula {string}")
+	public void gestorDesativaMatricula(String identificador) {
+		executar(() -> matriculaIncluida = contexto.matriculaTrilhaServico
+				.desativar(new MatriculaTrilhaIdentificador(identificador)));
+	}
+
+	@Quando("o gestor tenta reativar a matrícula {string}")
+	public void gestorTentaReativarMatricula(String identificador) {
+		var matricula = contexto.matricula(identificador);
+		executar(() -> contexto.matriculaTrilhaServico.alterar(new MatriculaTrilha(matricula.getIdentificador(),
+				matricula.getServidor(), matricula.getTrilha(), true)));
+	}
+
+	@Quando("o gestor tenta transferir a matrícula {string} para a trilha {string}")
+	public void gestorTentaTransferirMatricula(String identificador, String trilha) {
+		var matricula = contexto.matricula(identificador);
+		executar(() -> contexto.matriculaTrilhaServico.alterar(new MatriculaTrilha(matricula.getIdentificador(),
+				matricula.getServidor(), new TrilhaDeAprendizagemIdentificador(trilha), false)));
+	}
+
+	@Quando("o gestor tenta excluir a matrícula {string}")
+	public void gestorTentaExcluirMatricula(String identificador) {
+		executar(() -> contexto.matriculaTrilhaServico.excluir(new MatriculaTrilhaIdentificador(identificador)));
+	}
+
 	@Entao("a conta do servidor é criada com credencial provisória")
 	public void contaServidorCriada() {
 		assertNull(excecaoCapturada);
@@ -176,6 +201,32 @@ public final class MatriculaTrilhaStepDefinitions {
 	@Entao("o servidor {string} continua com apenas uma matrícula ativa na trilha {string}")
 	public void servidorContinuaComUmaMatricula(String servidor, String trilha) {
 		assertEquals(1, contexto.quantidadeMatriculasAtivas(servidor, trilha));
+	}
+
+	@Entao("a matrícula {string} fica inativa")
+	public void matriculaFicaInativa(String identificador) {
+		assertNull(excecaoCapturada);
+		assertFalse(contexto.matricula(identificador).isAtiva());
+	}
+
+	@Entao("a matrícula {string} continua registrada")
+	public void matriculaContinuaRegistrada(String identificador) {
+		assertNotNull(contexto.matricula(identificador));
+	}
+
+	@Entao("a matrícula {string} continua ativa")
+	public void matriculaContinuaAtiva(String identificador) {
+		assertTrue(contexto.matricula(identificador).isAtiva());
+	}
+
+	@Entao("a alteração da matrícula é rejeitada")
+	public void alteracaoDaMatriculaRejeitada() {
+		assertInstanceOf(IllegalArgumentException.class, excecaoCapturada);
+	}
+
+	@Entao("a exclusão da matrícula é rejeitada por falta de autorização")
+	public void exclusaoDaMatriculaRejeitada() {
+		assertInstanceOf(NaoAutorizadoExcecao.class, excecaoCapturada);
 	}
 
 	@Entao("a credencial provisória do servidor deixa de ser válida")

@@ -25,6 +25,7 @@ public final class MatriculaTrilhaServico extends
 	public static final String SERVIDOR_INVALIDO = "A matrícula deve pertencer a uma conta ativa de perfil SERVIDOR";
 	public static final String TRILHA_DE_OUTRO_GESTOR = "Somente o gestor ativo da trilha pode matricular servidor";
 	public static final String MATRICULA_ATIVA_EXISTENTE = "O servidor %s já possui matrícula ativa na trilha %s";
+	public static final String MATRICULA_SOMENTE_DESATIVACAO = "A matrícula só pode ser desativada, sem alterar seus vínculos";
 
 	private final IMatriculaTrilhaRepositorio repositorio;
 	private final IUsuarioRepositorio usuarioRepositorio;
@@ -52,7 +53,7 @@ public final class MatriculaTrilhaServico extends
 		Objects.requireNonNull(identificador);
 		var incluir = acessoGestorTrilha.gestorAtivo();
 		var gerenciar = identificador.map(this::responsavel).orElse(incluir);
-		return new AgregadoAutorizacoes<>(incluir, gerenciar, false, false);
+		return new AgregadoAutorizacoes<>(incluir, gerenciar, gerenciar, false);
 	}
 
 	@Override
@@ -69,19 +70,36 @@ public final class MatriculaTrilhaServico extends
 	@Override
 	protected void validarInclusaoAlteracao(MatriculaTrilha matricula) {
 		Objects.requireNonNull(matricula);
+		if (matricula.getIdentificador().isEmpty()) {
+			Validate.isTrue(matricula.isAtiva(), "A matrícula criada deve estar ativa");
+			validarInexistencia(servidorId -> repositorio.existeAtivaPorServidorETrilha(servidorId,
+					matricula.getTrilha()), matricula.getServidor(), MATRICULA_ATIVA_EXISTENTE);
+		} else {
+			var atual = repositorio.buscarPorIdentificador(matricula.getIdentificador().orElseThrow());
+			Validate.isTrue(atual.isAtiva() && !matricula.isAtiva()
+					&& atual.getServidor().equals(matricula.getServidor())
+					&& atual.getTrilha().equals(matricula.getTrilha()), MATRICULA_SOMENTE_DESATIVACAO);
+		}
 		var servidor = matricula.getServidor();
 		validarExistencia(usuarioRepositorio::existePorIdentificador, servidor,
 				UsuarioServico.IDENTIFICADOR_INEXISTENTE_MODELO);
 		var conta = usuarioRepositorio.buscarPorIdentificador(servidor);
 		Validate.isTrue(conta.getPerfil() == Autorizacao.SERVIDOR && conta.isAtivo(), SERVIDOR_INVALIDO);
-		validarInexistencia(servidorId -> repositorio.existeAtivaPorServidorETrilha(servidorId, matricula.getTrilha()),
-				servidor, MATRICULA_ATIVA_EXISTENTE);
 	}
 
 	public MatriculaTrilha matricular(UsuarioIdentificador servidor, TrilhaDeAprendizagemIdentificador trilha) {
 		Objects.requireNonNull(servidor);
 		Objects.requireNonNull(trilha);
 		return incluir(new MatriculaTrilha(Optional.empty(), servidor, trilha, true));
+	}
+
+	public MatriculaTrilha desativar(MatriculaTrilhaIdentificador identificador) {
+		Objects.requireNonNull(identificador);
+		var atual = buscar(identificador);
+		Validate.isTrue(atual.isAtiva(), "A matrícula já está inativa");
+		var desativada = new MatriculaTrilha(atual.getIdentificador(), atual.getServidor(), atual.getTrilha(), false);
+		alterar(desativada);
+		return desativada;
 	}
 
 	public MatriculaTrilha cadastrarServidor(Usuario servidor, TrilhaDeAprendizagemIdentificador trilha) {
