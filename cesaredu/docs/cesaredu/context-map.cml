@@ -18,8 +18,26 @@ BoundedContext cesaredu implements cesaredu {
 				String emailContato
 				String perfil
 				boolean ativo
+				String credencialCodificada
+				boolean alteracaoCredencialPendente
+
+				Repository UsuarioRepository {
+					@Usuario incluir(@Usuario agregado);
+					boolean existePorIdentificador(@UsuarioIdentificador identificador);
+					@Usuario buscarPorIdentificador(@UsuarioIdentificador identificador);
+					void alterar(@Usuario agregado);
+					void excluir(@UsuarioIdentificador identificador);
+					boolean existePorCpf(String cpf, @UsuarioIdentificador identificadorIgnorado);
+					boolean existePorEmail(String emailContato, @UsuarioIdentificador identificadorIgnorado);
+				}
 			}
 			ValueObject UsuarioIdentificador { String valor }
+			Service UsuarioServico {
+				@Usuario incluir(@Usuario agregado);
+				@Usuario buscar(@UsuarioIdentificador identificador);
+				void alterar(@Usuario agregado);
+				@Usuario trocarCredencial(@UsuarioIdentificador identificador, String credencialCodificada);
+			}
 		}
 
 		// Responsável: Eric Gonçalves Albuquerque — gerenciamento das trilhas.
@@ -29,8 +47,20 @@ BoundedContext cesaredu implements cesaredu {
 				-TrilhaDeAprendizagemIdentificador identificador key
 				String nome
 				-UsuarioIdentificador gestor
+
+				Repository TrilhaDeAprendizagemRepository {
+					@TrilhaDeAprendizagem incluir(@TrilhaDeAprendizagem agregado);
+					boolean existePorIdentificador(@TrilhaDeAprendizagemIdentificador identificador);
+					@TrilhaDeAprendizagem buscarPorIdentificador(@TrilhaDeAprendizagemIdentificador identificador);
+					void alterar(@TrilhaDeAprendizagem agregado);
+					void excluir(@TrilhaDeAprendizagemIdentificador identificador);
+					boolean pertenceAoGestor(@TrilhaDeAprendizagemIdentificador trilha, @UsuarioIdentificador gestor);
+				}
 			}
 			ValueObject TrilhaDeAprendizagemIdentificador { String valor }
+			Service TrilhaDeAprendizagemServico {
+				@TrilhaDeAprendizagem buscar(@TrilhaDeAprendizagemIdentificador identificador);
+			}
 		}
 
 		// Responsável: Eric Gonçalves Albuquerque — associação de professores às trilhas.
@@ -40,8 +70,23 @@ BoundedContext cesaredu implements cesaredu {
 				-ProfessorIdentificador identificador key
 				-UsuarioIdentificador usuario
 				-TrilhaDeAprendizagemIdentificador trilha
+
+				Repository ProfessorRepository {
+					@Professor incluir(@Professor agregado);
+					boolean existePorIdentificador(@ProfessorIdentificador identificador);
+					@Professor buscarPorIdentificador(@ProfessorIdentificador identificador);
+					void alterar(@Professor agregado);
+					void excluir(@ProfessorIdentificador identificador);
+					boolean existePorUsuario(@UsuarioIdentificador usuario, @ProfessorIdentificador identificadorIgnorado);
+				}
 			}
 			ValueObject ProfessorIdentificador { String valor }
+			Service ProfessorServico {
+				@Professor incluir(@Professor agregado);
+				@Professor buscar(@ProfessorIdentificador identificador);
+				void alterar(@Professor agregado);
+				void excluir(@ProfessorIdentificador identificador);
+			}
 		}
 
 		// Responsabilidade compartilhada: Amanda Luz Chaves solicita o acesso;
@@ -67,8 +112,24 @@ BoundedContext cesaredu implements cesaredu {
 				-UsuarioIdentificador servidor
 				-TrilhaDeAprendizagemIdentificador trilha
 				String situacao
+
+				Repository MatriculaTrilhaRepository {
+					@MatriculaTrilha incluir(@MatriculaTrilha agregado);
+					boolean existePorIdentificador(@MatriculaTrilhaIdentificador identificador);
+					@MatriculaTrilha buscarPorIdentificador(@MatriculaTrilhaIdentificador identificador);
+					void alterar(@MatriculaTrilha agregado);
+					void excluir(@MatriculaTrilhaIdentificador identificador);
+					boolean existePorServidorETrilha(@UsuarioIdentificador servidor, @TrilhaDeAprendizagemIdentificador trilha);
+				}
 			}
 			ValueObject MatriculaTrilhaIdentificador { String valor }
+			Service MatriculaTrilhaServico {
+				@MatriculaTrilha incluir(@MatriculaTrilha agregado);
+				@MatriculaTrilha buscar(@MatriculaTrilhaIdentificador identificador);
+				void alterar(@MatriculaTrilha agregado);
+				void excluir(@MatriculaTrilhaIdentificador identificador);
+				@MatriculaTrilha matricular(@UsuarioIdentificador servidor, @TrilhaDeAprendizagemIdentificador trilha);
+			}
 		}
 
 		// Responsável: Gabriel Aniceto de Sousa Alencar Barros — CRUD de cursos.

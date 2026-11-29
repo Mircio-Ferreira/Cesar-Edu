@@ -32,9 +32,9 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
 
 ### 3 — Projetar software
-- [ ] Completar `docs/cesaredu/context-map.cml` com serviços, repositórios e objetos de valor necessários a Usuario, Professor, TrilhaDeAprendizagem e MatriculaTrilha.
-- [ ] Modelar o proxy e as operações de cadastro conforme o padrão definido.
-- [ ] Validar o Context Mapper e confirmar `validated without errors`.
+- [x] Completar `docs/cesaredu/context-map.cml` com credencial codificada e primeiro acesso em Usuario, repositórios para unicidade global e escopo do gestor, e serviços/repositórios de Professor, TrilhaDeAprendizagem e MatriculaTrilha.
+- [x] Declarar a interface de repositório do vínculo que será protegida pelo proxy; o proxy é detalhe de implementação da infraestrutura.
+- [x] Validar `docs/cesaredu/context-map.cml` com Context Mapper 6.12.0: `has been validated without errors`.
 
 ### 4 — Desenvolver domínio
 - [ ] Implementar os agregados, objetos de valor, serviços e SPIs definidos no modelo, com D5, programação defensiva e `@NullMarked`.
