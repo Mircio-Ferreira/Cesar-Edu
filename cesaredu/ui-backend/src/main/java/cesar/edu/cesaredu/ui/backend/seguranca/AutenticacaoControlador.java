@@ -6,7 +6,11 @@ import java.util.Optional;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.MatriculaTrilhaServico;
+import cesar.edu.cesaredu.dominio.cesaredu.professor.ProfessorServico;
 import cesar.edu.cesaredu.dominio.cesaredu.prova.ProvaServico;
+import cesar.edu.cesaredu.dominio.cesaredu.usuario.UsuarioIdentificador;
+import cesar.edu.cesaredu.dominio.cesaredu.usuario.spi.IUsuarioRepositorio;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.ui.Backend;
 import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoControladorAbstrato;
@@ -15,15 +19,29 @@ import dev.sauloaraujo.d5.framework.ui.seguranca.AutenticacaoControladorAbstrato
 @RequestMapping(Backend.PREFIXO + "autenticacao")
 public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final ProvaServico provaServico;
+	private final ProfessorServico professorServico;
+	private final MatriculaTrilhaServico matriculaTrilhaServico;
+	private final IUsuarioRepositorio usuarioRepositorio;
 
-	public AutenticacaoControlador(ISegurancaServico segurancaServico, ProvaServico provaServico) {
+	public AutenticacaoControlador(ISegurancaServico segurancaServico, ProvaServico provaServico,
+			ProfessorServico professorServico, MatriculaTrilhaServico matriculaTrilhaServico,
+			IUsuarioRepositorio usuarioRepositorio) {
 		super(segurancaServico);
 		this.provaServico = Objects.requireNonNull(provaServico);
+		this.professorServico = Objects.requireNonNull(professorServico);
+		this.matriculaTrilhaServico = Objects.requireNonNull(matriculaTrilhaServico);
+		this.usuarioRepositorio = Objects.requireNonNull(usuarioRepositorio);
 	}
 
 	@Override
 	protected AutenticacaoRecurso recurso() {
 		var prova = provaServico.criarAutorizacoes(Optional.empty());
-		return new AutenticacaoRecurso(segurancaServico.getUsuario(), segurancaServico.getAutorizacoes(), prova);
+		var professor = professorServico.criarAutorizacoes(Optional.empty());
+		var matricula = matriculaTrilhaServico.criarAutorizacoes(Optional.empty());
+		var usuario = new UsuarioIdentificador(segurancaServico.getUsuario());
+		var alteracaoPendente = usuarioRepositorio.existePorIdentificador(usuario)
+				&& usuarioRepositorio.buscarPorIdentificador(usuario).isAlteracaoCredencialPendente();
+		return new AutenticacaoRecurso(segurancaServico.getUsuario(), segurancaServico.getAutorizacoes(), prova,
+				professor, matricula, alteracaoPendente);
 	}
 }

@@ -18,6 +18,9 @@ O gestor cadastra professores com vínculo permanente à sua trilha e servidores
 - O cadastro de servidor cria uma matrícula ativa; somente o gestor responsável pode desativá-la, sem reativação, transferência ou exclusão; ela permanece sujeita ao fluxo de acesso interdisciplinar da ERIC-F3.
 - O vínculo professor–trilha é permanente: inclusão permitida, alteração e exclusão bloqueadas pelo proxy.
 - CPF e e-mail são únicos globalmente, sem distinção por perfil.
+- A credencial provisória será devolvida uma única vez na resposta do cadastro e armazenada somente como hash; perda exige fluxo separado de redefinição.
+- A conta de demonstração GESTOR será persistida como `gestor@cesaredu.local` / `gestor`; as contas de demonstração existentes permanecem disponíveis.
+- Contas persistidas autenticam pelo e-mail e usam o identificador numérico como identidade interna; quem estiver com troca obrigatória pendente só acessa autenticação e troca de credencial.
 
 ## Etapas
 
@@ -42,7 +45,7 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Validar unicidade global de CPF/e-mail, credencial codificada com troca pendente e troca da credencial pelo próprio usuário.
 - [x] Criar matrícula ativa para o servidor cadastrado.
 - [x] Permitir somente a desativação da matrícula pelo gestor responsável, preservando-a e impedindo reativação, transferência ou exclusão.
-- [ ] Implementar o proxy de infraestrutura que também bloqueia alteração/exclusão do vínculo por acesso direto ao repositório (etapa 7).
+- [x] Implementar o proxy de infraestrutura que também bloqueia alteração/exclusão do vínculo por acesso direto ao repositório (etapa 7).
 - [x] Validar com `mvn -q compile` usando Java 25.
 
 ### 5 — Desenvolver testes
@@ -62,9 +65,10 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Executar `mvn test -pl infraestrutura -am`: 14 testes novos e a suíte existente passaram.
 
 ### 8 — Desenvolver backend
-- [ ] Implementar projeções/consultas, serviço de aplicação, endpoints REST, Swagger e autenticação/autorização de GESTOR.
-- [ ] Testar endpoints com `@SpringBootTest`, MockMvc e `springSecurity()`, incluindo acesso negado e persistência.
-- [ ] Executar `mvn test -pl ui-backend -am`.
+- [x] Implementar serviço de aplicação, endpoints REST, Swagger e autenticação/autorização de GESTOR, preservando as demonstrações atuais.
+- [x] Retornar a credencial provisória uma única vez, persistir somente o hash e exigir sua troca antes de liberar os endpoints.
+- [x] Testar cadastro de professor/servidor, persistência, autorização, troca obrigatória da credencial e endpoints com `@SpringBootTest`, MockMvc e `springSecurity()`.
+- [x] Executar `mvn test -pl ui-backend -am`: testes BDD, infraestrutura e backend passaram.
 
 ### 9 — Desenvolver frontend
 - [ ] Implementar rotas e telas de cadastro de professor e servidor, seguindo os padrões existentes.

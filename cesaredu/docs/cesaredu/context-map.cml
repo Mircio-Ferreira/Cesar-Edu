@@ -27,6 +27,7 @@ BoundedContext cesaredu implements cesaredu {
 					@Usuario buscarPorIdentificador(@UsuarioIdentificador identificador);
 					void alterar(@Usuario agregado);
 					void excluir(@UsuarioIdentificador identificador);
+					@Usuario buscarPorEmailContato(String emailContato);
 					boolean existePorCpf(String cpf, @UsuarioIdentificador identificadorIgnorado);
 					boolean existePorEmail(String emailContato, @UsuarioIdentificador identificadorIgnorado);
 				}

@@ -47,6 +47,8 @@ class UsuarioRepositorioTest {
 		assertEquals("$2a$encoded-credential", buscada.credencialCodificada());
 		assertTrue(buscada.isAtivo());
 		assertTrue(buscada.isAlteracaoCredencialPendente());
+		assertEquals(identificador, repositorio.buscarPorEmailContato(" SERVIDOR@EXEMPLO.ORG ").orElseThrow()
+				.getIdentificador().orElseThrow());
 	}
 
 	@Test

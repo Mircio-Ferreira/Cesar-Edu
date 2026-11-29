@@ -1,5 +1,6 @@
 package cesar.edu.cesaredu.infraestrutura.cesaredu.usuario;
 
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -55,6 +56,13 @@ public final class UsuarioRepositorio
 		Objects.requireNonNull(cpf);
 		Objects.requireNonNull(identificadorIgnorado);
 		return repositorioJpa.existePorCpf(cpf, identificadorIgnorado.map(this::paraIdentificadorJpa).orElse(null));
+	}
+
+	@Override
+	public Optional<Usuario> buscarPorEmailContato(String emailContato) {
+		Objects.requireNonNull(emailContato);
+		var normalizado = emailContato.trim().toLowerCase(Locale.ROOT);
+		return repositorioJpa.findByEmailContato(normalizado).map(this::paraAgregado);
 	}
 
 	@Override
