@@ -1,5 +1,7 @@
 package cesar.edu.cesaredu.dominio.cesaredu.solicitacaoacessotrilha;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -7,8 +9,10 @@ import java.util.Optional;
 import org.apache.commons.lang3.Validate;
 
 import cesar.edu.cesaredu.dominio.Autorizacao;
+import cesar.edu.cesaredu.dominio.cesaredu.evento.PublicadorDeEventos;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.MatriculaTrilhaServico;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.spi.IMatriculaTrilhaRepositorio;
+import cesar.edu.cesaredu.dominio.cesaredu.notificacao.SolicitacaoRegistrada;
 import cesar.edu.cesaredu.dominio.cesaredu.solicitacaoacessotrilha.spi.ISolicitacaoAcessoTrilhaRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.trilha.AcessoGestorTrilha;
 import cesar.edu.cesaredu.dominio.cesaredu.trilha.TrilhaDeAprendizagemIdentificador;
@@ -36,11 +40,26 @@ public final class SolicitacaoAcessoTrilhaServico extends AgregadoServicoAbstrat
 	private final IMatriculaTrilhaRepositorio matriculaRepositorio;
 	private final AcessoGestorTrilha acessoGestorTrilha;
 	private final MatriculaTrilhaServico matriculaTrilhaServico;
+	private final PublicadorDeEventos publicadorDeEventos;
+	private final Clock relogio;
 
+	/**
+	 * Construtor sem eventos: nenhum observador é avisado da solicitação. Mantido para quem não precisa do Observer
+	 * (os testes da ERIC-F3).
+	 */
 	public SolicitacaoAcessoTrilhaServico(ISegurancaServico segurancaServico,
 			ISolicitacaoAcessoTrilhaRepositorio repositorio, IUsuarioRepositorio usuarioRepositorio,
 			ITrilhaDeAprendizagemRepositorio trilhaRepositorio, IMatriculaTrilhaRepositorio matriculaRepositorio,
 			AcessoGestorTrilha acessoGestorTrilha, MatriculaTrilhaServico matriculaTrilhaServico) {
+		this(segurancaServico, repositorio, usuarioRepositorio, trilhaRepositorio, matriculaRepositorio,
+				acessoGestorTrilha, matriculaTrilhaServico, new PublicadorDeEventos(List.of()), Clock.systemDefaultZone());
+	}
+
+	public SolicitacaoAcessoTrilhaServico(ISegurancaServico segurancaServico,
+			ISolicitacaoAcessoTrilhaRepositorio repositorio, IUsuarioRepositorio usuarioRepositorio,
+			ITrilhaDeAprendizagemRepositorio trilhaRepositorio, IMatriculaTrilhaRepositorio matriculaRepositorio,
+			AcessoGestorTrilha acessoGestorTrilha, MatriculaTrilhaServico matriculaTrilhaServico,
+			PublicadorDeEventos publicadorDeEventos, Clock relogio) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.usuarioRepositorio = Objects.requireNonNull(usuarioRepositorio);
@@ -48,6 +67,8 @@ public final class SolicitacaoAcessoTrilhaServico extends AgregadoServicoAbstrat
 		this.matriculaRepositorio = Objects.requireNonNull(matriculaRepositorio);
 		this.acessoGestorTrilha = Objects.requireNonNull(acessoGestorTrilha);
 		this.matriculaTrilhaServico = Objects.requireNonNull(matriculaTrilhaServico);
+		this.publicadorDeEventos = Objects.requireNonNull(publicadorDeEventos);
+		this.relogio = Objects.requireNonNull(relogio);
 	}
 
 	private boolean responsavel(SolicitacaoAcessoTrilhaIdentificador identificador) {
@@ -117,9 +138,13 @@ public final class SolicitacaoAcessoTrilhaServico extends AgregadoServicoAbstrat
 	public SolicitacaoAcessoTrilha solicitar(TrilhaDeAprendizagemIdentificador trilha, String justificativa) {
 		Objects.requireNonNull(trilha);
 		Objects.requireNonNull(justificativa);
+		var texto = new Justificativa(justificativa).toString();
 		var servidor = new UsuarioIdentificador(getSegurancaServico().getUsuario());
-		return incluir(new SolicitacaoAcessoTrilha(Optional.empty(), servidor, trilha, justificativa,
+		var solicitacao = incluir(new SolicitacaoAcessoTrilha(Optional.empty(), servidor, trilha, texto,
 				SituacaoSolicitacaoAcessoTrilha.PENDENTE, Optional.empty()));
+		publicadorDeEventos.publicar(new SolicitacaoRegistrada(solicitacao.getIdentificador().orElseThrow(), servidor,
+				trilha, Instant.now(relogio)));
+		return solicitacao;
 	}
 
 	public void aprovar(SolicitacaoAcessoTrilhaIdentificador identificador) {
