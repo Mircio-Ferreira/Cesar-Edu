@@ -120,10 +120,10 @@ Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, pacote `cesar.edu.c
 
 ### Etapa 5 — Desenvolver os testes
 Skill: `desenvolver-testes`.
-- [ ] Criar `ProvaStepDefinitions` em `cesar.edu.cesaredu.dominio.cesaredu.prova`, com `@Dado`, `@Quando` e `@Então` de `io.cucumber.java.pt`.
-- [ ] Mockar `IProvaRepositorio`, `ICursoRepositorio` e `ISegurancaServico` com Mockito.
-- [ ] Não alterar `CucumberTests`.
-- [ ] Rodar `mvn test -pl dominio-cesaredu` e confirmar que todos os cenários de `prova.feature` passam.
+- [x] Criar `ProvaStepDefinitions` em `cesar.edu.cesaredu.dominio.cesaredu.prova` (em `src/test/java`), com `@Dado`, `@Quando` e `@Entao` de `io.cucumber.java.pt`.
+- [x] Simular `IProvaRepositorio`, `ICursoRepositorio` e `ISegurancaServico` com Mockito, com repositórios em memória (mesmo estilo do exemplo do D5).
+- [x] Não alterar `CucumberTests`.
+- [ ] Rodar `mvn test -pl dominio-cesaredu -am` no terminal do grupo e confirmar que todos os cenários de `prova.feature` passam. Executado de forma equivalente com o Cucumber CLI (35 cenários, 248 passos, todos passando); o Maven com o surefire ainda precisa ser rodado.
 
 ### Etapa 6 — Projetar o banco
 Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.

@@ -3,7 +3,7 @@
 **Responsável:** Mircio Ferreira dos Santos Neto
 **Funcionalidade:** [MIRCIO-F1](../funcionalidades.md)
 **Plano:** [plano de funcionalidade de prova](../plano/plano-de-funcionalidade-de-prova.md)
-**Situação:** cenários especificados. A automação com Cucumber (`ProvaStepDefinitions`) é a etapa 5 do plano e ainda não foi feita.
+**Situação:** automatizados com Cucumber em `dominio-cesaredu/src/test/java/cesar/edu/cesaredu/dominio/cesaredu/prova/ProvaStepDefinitions.java`. Os 35 cenários (contando cada linha dos esquemas) passam.
 
 ## Onde fica o arquivo executável
 
