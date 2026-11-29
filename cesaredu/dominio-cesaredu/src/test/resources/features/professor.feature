@@ -18,15 +18,15 @@ Funcionalidade: Cadastrar professores para uma trilha
     E o vínculo permanente com a trilha "10" é criado
 
   Esquema do Cenário: RN1 - Usuário sem gestão ativa da trilha não cadastra professor
-    Dado que sou <situacao> "<gestor>"
+    Dado que sou o gestor "<situacao>" "<gestor>"
     Quando tento cadastrar o professor "Professor Um" com CPF "11111111111" e e-mail "professor@exemplo.org" na trilha "10"
-    Então a operação é rejeitada por falta de autorização
+    Então a inclusão é rejeitada por falta de autorização
     E nenhuma conta ou vínculo de professor é criado
 
     Exemplos:
-      | situacao       | gestor  |
-      | gestor inativo | gestor1 |
-      | gestor ativo   | gestor2 |
+      | situacao | gestor  |
+      | inativo  | gestor1 |
+      | ativo    | gestor2 |
 
   # RN2 - CPF e e-mail são únicos entre todos os perfis
 
@@ -38,9 +38,9 @@ Funcionalidade: Cadastrar professores para uma trilha
 
   Esquema do Cenário: RN2 - CPF ou e-mail usado por qualquer perfil impede o cadastro
     Dado que sou o gestor ativo "gestor1"
-    E que já existe uma conta de perfil "<perfil>" com <campo> "<valor>"
+    E que já existe uma conta de perfil "<perfil>" com campo "<campo>" "<valor>"
     Quando tento cadastrar um professor com CPF "33333333333" e e-mail "duplicado@exemplo.org" na trilha "10"
-    Então a operação é rejeitada por duplicidade de <campo>
+    Então a operação é rejeitada por duplicidade de "<campo>"
     E nenhuma conta ou vínculo de professor é criado
 
     Exemplos:

@@ -72,6 +72,10 @@ public final class Usuario implements IAgregado<UsuarioIdentificador> {
 		return alteracaoCredencialPendente;
 	}
 
+	public boolean podeNavegar() {
+		return !alteracaoCredencialPendente;
+	}
+
 	public String credencialCodificada() {
 		return credencialCodificada;
 	}

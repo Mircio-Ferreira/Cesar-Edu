@@ -45,9 +45,9 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Validar com `mvn -q compile` usando Java 25.
 
 ### 5 — Desenvolver testes
-- [ ] Criar StepDefinitions do agregado e automatizar todos os cenários com Cucumber e Mockito.
-- [ ] Não alterar `CucumberTests`.
-- [ ] Executar `mvn test -pl dominio-cesaredu -am`.
+- [x] Criar `ProfessorStepDefinitions` e `MatriculaTrilhaStepDefinitions`, com repositórios mockados via Mockito.
+- [x] Automatizar os cenários de ambas as features; não alterar `CucumberTests`.
+- [x] Executar `mvn test -pl dominio-cesaredu -am`: 73 cenários/testes, todos passaram.
 
 ### 6 — Projetar banco
 - [ ] Acrescentar ao `docs/cesaredu/projeto.dbml` as tabelas necessárias, respeitando o modelo compartilhado do subdomínio.
