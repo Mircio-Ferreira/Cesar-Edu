@@ -3,7 +3,7 @@
 **Responsável:** Amanda Luz Chaves
 **Funcionalidade:** [AMANDA-F1](../funcionalidades.md)
 **Plano:** [plano de implementação](../plano/plano-de-implementacao-amanda.md)
-**Situação:** cenários especificados sobre o domínio da ERIC-F3. A automação com Cucumber (step definitions) ainda não foi feita.
+**Situação:** cenários automatizados com Cucumber em `SolicitacaoTrilhaStepDefinitions`, sobre o domínio da ERIC-F3.
 
 ## Onde fica o arquivo executável
 
@@ -25,7 +25,7 @@ Este documento reproduz o mesmo conteúdo para consulta. Ao alterar um cenário,
 
 - O modelo do Eric não tem "secretaria": a trilha tem um gestor, e é ele quem recebe a notificação. Por isso a especificação e os cenários falam em "gestor da trilha".
 - A solicitação já rejeitada não impede um novo pedido, porque o serviço do Eric só bloqueia pedido pendente e matrícula ativa. O cenário confere esse comportamento.
-- Os passos de contexto ("que o servidor ... está autenticado", "que ... responde pela trilha") são do Eric e são reaproveitados.
+- O contexto de teste é próprio (`ContextoSolicitacaoTrilha`), e não o `CadastroTrilhaCenario` do Eric: cada classe de passos dele cria o seu contexto, então os passos dele não enxergam o meu estado, e o contexto dele monta o serviço sem o publicador de eventos. O meu monta o serviço com o publicador e o `NotificadorDeGestor` reais, e por isso a RN3 é testada de ponta a ponta. As frases de contexto são distintas das dele, para os passos não colidirem.
 - Não há cenário de trilha inexistente nem de usuário que não é servidor, porque esses casos já estão cobertos pelo serviço do Eric.
 
 ## Cenários (Gherkin)
@@ -39,21 +39,20 @@ Funcionalidade: Solicitar acesso a outras trilhas de aprendizagem
   respeitando a justificativa válida e a notificação ao gestor da trilha
 
   Contexto:
-    Dado que "gestor1" responde pela trilha "10"
-    E que "gestor2" responde pela trilha "20"
-    E que o servidor "servidor1" está autenticado
-    E que não existe solicitação nem matrícula ativa do servidor "servidor1" na trilha "10"
+    Dado que a trilha "10" tem o gestor "gestor1"
+    E que a trilha "20" tem o gestor "gestor2"
+    E que sou o servidor "servidor1"
 
   # RN1 - o bloqueio de pedido pendente ou de matrícula ativa na mesma trilha é testado em
   # solicitacao-acesso-trilha.feature (RN4 da ERIC-F3); aqui ficam os casos que não bloqueiam.
 
   Cenário: RN1 - Solicitação pendente em outra trilha não impede o novo pedido
-    Dado que o servidor "servidor1" já possui "solicitação pendente" para a trilha "20"
+    Dado que já tenho uma solicitação pendente para a trilha "20"
     Quando eu solicito acesso à trilha "10" com a justificativa "Preciso aprender gestão de contratos"
     Então a solicitação é registrada como pendente para a trilha "10"
 
   Cenário: RN1 - Solicitação rejeitada anteriormente não impede o novo pedido
-    Dado que a solicitação "antiga" do servidor "servidor1" para a trilha "10" está "rejeitada"
+    Dado que tive uma solicitação rejeitada para a trilha "10"
     Quando eu solicito acesso à trilha "10" com a justificativa "Preciso aprender gestão de contratos"
     Então a solicitação é registrada como pendente para a trilha "10"
 
@@ -103,7 +102,7 @@ Funcionalidade: Solicitar acesso a outras trilhas de aprendizagem
     E o gestor "gestor1" não recebe notificação
 
   Cenário: RN3 - Pedido recusado por duplicidade não gera nova notificação
-    Dado que o servidor "servidor1" já possui "solicitação pendente" para a trilha "10"
+    Dado que já tenho uma solicitação pendente para a trilha "10"
     Quando eu tento solicitar acesso à trilha "10" com a justificativa "Preciso aprender gestão de contratos"
     Então o pedido é recusado porque já existe solicitação pendente para a trilha
     E o gestor "gestor1" não recebe notificação

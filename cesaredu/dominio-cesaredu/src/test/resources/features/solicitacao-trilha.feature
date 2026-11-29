@@ -6,21 +6,20 @@ Funcionalidade: Solicitar acesso a outras trilhas de aprendizagem
   respeitando a justificativa válida e a notificação ao gestor da trilha
 
   Contexto:
-    Dado que "gestor1" responde pela trilha "10"
-    E que "gestor2" responde pela trilha "20"
-    E que o servidor "servidor1" está autenticado
-    E que não existe solicitação nem matrícula ativa do servidor "servidor1" na trilha "10"
+    Dado que a trilha "10" tem o gestor "gestor1"
+    E que a trilha "20" tem o gestor "gestor2"
+    E que sou o servidor "servidor1"
 
   # RN1 - o bloqueio de pedido pendente ou de matrícula ativa na mesma trilha é testado em
   # solicitacao-acesso-trilha.feature (RN4 da ERIC-F3); aqui ficam os casos que não bloqueiam.
 
   Cenário: RN1 - Solicitação pendente em outra trilha não impede o novo pedido
-    Dado que o servidor "servidor1" já possui "solicitação pendente" para a trilha "20"
+    Dado que já tenho uma solicitação pendente para a trilha "20"
     Quando eu solicito acesso à trilha "10" com a justificativa "Preciso aprender gestão de contratos"
     Então a solicitação é registrada como pendente para a trilha "10"
 
   Cenário: RN1 - Solicitação rejeitada anteriormente não impede o novo pedido
-    Dado que a solicitação "antiga" do servidor "servidor1" para a trilha "10" está "rejeitada"
+    Dado que tive uma solicitação rejeitada para a trilha "10"
     Quando eu solicito acesso à trilha "10" com a justificativa "Preciso aprender gestão de contratos"
     Então a solicitação é registrada como pendente para a trilha "10"
 
@@ -70,7 +69,7 @@ Funcionalidade: Solicitar acesso a outras trilhas de aprendizagem
     E o gestor "gestor1" não recebe notificação
 
   Cenário: RN3 - Pedido recusado por duplicidade não gera nova notificação
-    Dado que o servidor "servidor1" já possui "solicitação pendente" para a trilha "10"
+    Dado que já tenho uma solicitação pendente para a trilha "10"
     Quando eu tento solicitar acesso à trilha "10" com a justificativa "Preciso aprender gestão de contratos"
     Então o pedido é recusado porque já existe solicitação pendente para a trilha
     E o gestor "gestor1" não recebe notificação
