@@ -41,8 +41,8 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Validar com `mvn -q compile` usando Java 25.
 
 ### 5 — Desenvolver testes
-- [ ] Criar StepDefinitions com Cucumber e Mockito; não alterar `CucumberTests`.
-- [ ] Executar `mvn test -pl dominio-cesaredu -am`.
+- [x] Criar `SolicitacaoAcessoTrilhaStepDefinitions` com Cucumber e Mockito; não alterar `CucumberTests`.
+- [x] Executar `mvn test -pl dominio-cesaredu -am`: 88 cenários passaram, incluindo a ERIC-F3 e os cenários anteriores.
 
 ### 6 — Projetar banco
 - [ ] Acrescentar as tabelas necessárias ao arquivo compartilhado `docs/cesaredu/projeto.dbml`.

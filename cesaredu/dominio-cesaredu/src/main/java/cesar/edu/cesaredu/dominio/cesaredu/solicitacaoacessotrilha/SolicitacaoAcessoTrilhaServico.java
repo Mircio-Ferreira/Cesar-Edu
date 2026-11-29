@@ -27,8 +27,8 @@ public final class SolicitacaoAcessoTrilhaServico extends AgregadoServicoAbstrat
 	public static final String IDENTIFICADOR_EXISTENTE_MODELO = "Já existe solicitação de acesso com o identificador %s";
 	public static final String SOMENTE_SERVIDOR_SOLICITA = "Somente servidor ativo pode solicitar acesso a outra trilha";
 	public static final String SOMENTE_GESTOR_ANALISA = "Somente o gestor ativo responsável pode analisar a solicitação";
-	public static final String SOLICITACAO_PENDENTE_EXISTENTE = "Já existe solicitação pendente para o servidor %s na trilha %s";
-	public static final String MATRICULA_ATIVA_EXISTENTE = "O servidor %s já possui matrícula ativa na trilha %s";
+	public static final String SOLICITACAO_PENDENTE_EXISTENTE = "Já existe solicitação pendente para o servidor %s";
+	public static final String MATRICULA_ATIVA_EXISTENTE = "O servidor %s já possui matrícula ativa na trilha solicitada";
 
 	private final ISolicitacaoAcessoTrilhaRepositorio repositorio;
 	private final IUsuarioRepositorio usuarioRepositorio;

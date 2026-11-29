@@ -20,6 +20,11 @@ import cesar.edu.cesaredu.dominio.cesaredu.professor.Professor;
 import cesar.edu.cesaredu.dominio.cesaredu.professor.ProfessorIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.professor.ProfessorServico;
 import cesar.edu.cesaredu.dominio.cesaredu.professor.spi.IProfessorRepositorio;
+import cesar.edu.cesaredu.dominio.cesaredu.solicitacaoacessotrilha.SituacaoSolicitacaoAcessoTrilha;
+import cesar.edu.cesaredu.dominio.cesaredu.solicitacaoacessotrilha.SolicitacaoAcessoTrilha;
+import cesar.edu.cesaredu.dominio.cesaredu.solicitacaoacessotrilha.SolicitacaoAcessoTrilhaIdentificador;
+import cesar.edu.cesaredu.dominio.cesaredu.solicitacaoacessotrilha.SolicitacaoAcessoTrilhaServico;
+import cesar.edu.cesaredu.dominio.cesaredu.solicitacaoacessotrilha.spi.ISolicitacaoAcessoTrilhaRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.trilha.AcessoGestorTrilha;
 import cesar.edu.cesaredu.dominio.cesaredu.trilha.TrilhaDeAprendizagem;
 import cesar.edu.cesaredu.dominio.cesaredu.trilha.TrilhaDeAprendizagemIdentificador;
@@ -36,11 +41,14 @@ public final class CadastroTrilhaCenario {
 	private final Map<String, Professor> professores = new HashMap<>();
 	private final Map<String, MatriculaTrilha> matriculas = new HashMap<>();
 	private final Map<String, TrilhaDeAprendizagem> trilhas = new HashMap<>();
+	private final Map<String, SolicitacaoAcessoTrilha> solicitacoes = new HashMap<>();
 	private final ISegurancaServico segurancaServico = mock(ISegurancaServico.class);
 	private final IUsuarioRepositorio usuarioRepositorio = mock(IUsuarioRepositorio.class);
 	private final IProfessorRepositorio professorRepositorio = mock(IProfessorRepositorio.class);
 	private final IMatriculaTrilhaRepositorio matriculaRepositorio = mock(IMatriculaTrilhaRepositorio.class);
 	private final ITrilhaDeAprendizagemRepositorio trilhaRepositorio = mock(ITrilhaDeAprendizagemRepositorio.class);
+	private final ISolicitacaoAcessoTrilhaRepositorio solicitacaoRepositorio =
+			mock(ISolicitacaoAcessoTrilhaRepositorio.class);
 	private final AcessoGestorTrilha acessoGestorTrilha = new AcessoGestorTrilha(segurancaServico, trilhaRepositorio);
 
 	public final UsuarioServico usuarioServico = new UsuarioServico(segurancaServico, usuarioRepositorio);
@@ -48,12 +56,15 @@ public final class CadastroTrilhaCenario {
 			usuarioRepositorio, acessoGestorTrilha, usuarioServico);
 	public final MatriculaTrilhaServico matriculaTrilhaServico = new MatriculaTrilhaServico(segurancaServico,
 			matriculaRepositorio, usuarioRepositorio, acessoGestorTrilha, usuarioServico);
+	public final SolicitacaoAcessoTrilhaServico solicitacaoAcessoTrilhaServico;
 
 	private String usuarioAutenticado = "";
 	private List<String> autorizacoes = List.of();
 	private int proximoUsuario = 1000;
 	private int proximoProfessor = 2000;
 	private int proximaMatricula = 3000;
+	private int proximaSolicitacao = 4000;
+	private int proximoCpfServidor = 80000;
 
 	public CadastroTrilhaCenario() {
 		when(segurancaServico.getUsuario()).thenAnswer(chamada -> usuarioAutenticado);
@@ -104,6 +115,8 @@ public final class CadastroTrilhaCenario {
 			var encontrada = trilhas.get(trilha.toString());
 			return encontrada != null && encontrada.getGestor().equals(gestor);
 		});
+		when(trilhaRepositorio.existePorIdentificador(any()))
+				.thenAnswer(chamada -> trilhas.containsKey(chamada.getArgument(0).toString()));
 
 		when(professorRepositorio.existePorIdentificador(any()))
 				.thenAnswer(chamada -> professores.containsKey(chamada.getArgument(0).toString()));
@@ -169,6 +182,52 @@ public final class CadastroTrilhaCenario {
 			matriculas.put(matricula.getIdentificador().orElseThrow().toString(), matricula);
 			return null;
 		}).when(matriculaRepositorio).alterar(any());
+
+		when(solicitacaoRepositorio.existePorIdentificador(any()))
+				.thenAnswer(chamada -> solicitacoes.containsKey(chamada.getArgument(0).toString()));
+		when(solicitacaoRepositorio.buscarPorIdentificador(any())).thenAnswer(chamada -> {
+			SolicitacaoAcessoTrilhaIdentificador identificador = chamada.getArgument(0);
+			var solicitacao = solicitacoes.get(identificador.toString());
+			if (solicitacao == null) {
+				throw new AgregadoInexistenteExcecao(
+						String.format(SolicitacaoAcessoTrilhaServico.IDENTIFICADOR_INEXISTENTE_MODELO, identificador));
+			}
+			return solicitacao;
+		});
+		when(solicitacaoRepositorio.pesquisarPendentesPorGestor(any())).thenAnswer(chamada -> {
+			UsuarioIdentificador gestor = chamada.getArgument(0);
+			return solicitacoes.values().stream()
+					.filter(solicitacao -> solicitacao.getSituacao() == SituacaoSolicitacaoAcessoTrilha.PENDENTE)
+					.filter(solicitacao -> {
+						var trilha = trilhas.get(solicitacao.getTrilha().toString());
+						return trilha != null && trilha.getGestor().equals(gestor);
+					}).toList();
+		});
+		when(solicitacaoRepositorio.existePendentePorServidorETrilha(any(), any())).thenAnswer(chamada -> {
+			UsuarioIdentificador servidor = chamada.getArgument(0);
+			TrilhaDeAprendizagemIdentificador trilha = chamada.getArgument(1);
+			return solicitacoes.values().stream().anyMatch(solicitacao ->
+					solicitacao.getSituacao() == SituacaoSolicitacaoAcessoTrilha.PENDENTE
+							&& solicitacao.getServidor().equals(servidor) && solicitacao.getTrilha().equals(trilha));
+		});
+		when(solicitacaoRepositorio.incluir(any())).thenAnswer(chamada -> {
+			SolicitacaoAcessoTrilha solicitacao = chamada.getArgument(0);
+			var identificador = new SolicitacaoAcessoTrilhaIdentificador(String.valueOf(proximaSolicitacao++));
+			var incluida = new SolicitacaoAcessoTrilha(Optional.of(identificador), solicitacao.getServidor(),
+					solicitacao.getTrilha(), solicitacao.getJustificativa(), solicitacao.getSituacao(),
+					solicitacao.getParecer());
+			solicitacoes.put(identificador.toString(), incluida);
+			return incluida;
+		});
+		doAnswer(chamada -> {
+			SolicitacaoAcessoTrilha solicitacao = chamada.getArgument(0);
+			solicitacoes.put(solicitacao.getIdentificador().orElseThrow().toString(), solicitacao);
+			return null;
+		}).when(solicitacaoRepositorio).alterar(any());
+
+		solicitacaoAcessoTrilhaServico = new SolicitacaoAcessoTrilhaServico(segurancaServico,
+				solicitacaoRepositorio, usuarioRepositorio, trilhaRepositorio, matriculaRepositorio,
+				acessoGestorTrilha, matriculaTrilhaServico);
 	}
 
 	public void autenticar(String usuario, List<String> autorizacoes) {
@@ -178,6 +237,18 @@ public final class CadastroTrilhaCenario {
 
 	public void autenticarGestor(String gestor, boolean ativo) {
 		autenticar(gestor, ativo ? List.of(Autorizacao.GESTOR.name()) : List.of());
+	}
+
+	public void autenticarServidor(String servidor) {
+		garantirServidor(servidor);
+		autenticar(servidor, List.of(Autorizacao.SERVIDOR.name()));
+	}
+
+	public void garantirServidor(String servidor) {
+		if (!usuarios.containsKey(servidor)) {
+			adicionarUsuario(servidor, "Servidor " + servidor, String.format("%011d", proximoCpfServidor++),
+					servidor + "@exemplo.org", Autorizacao.SERVIDOR, true, "hash-servidor", false);
+		}
 	}
 
 	public void criarTrilha(String identificador, String gestor) {
@@ -212,6 +283,24 @@ public final class CadastroTrilhaCenario {
 				new TrilhaDeAprendizagemIdentificador(trilha), ativa);
 		matriculas.put(identificador, matricula);
 		return matricula;
+	}
+
+	public SolicitacaoAcessoTrilha adicionarSolicitacao(String identificador, String servidor, String trilha,
+			SituacaoSolicitacaoAcessoTrilha situacao, String parecer) {
+		var id = new SolicitacaoAcessoTrilhaIdentificador(identificador);
+		var solicitacao = new SolicitacaoAcessoTrilha(Optional.of(id), new UsuarioIdentificador(servidor),
+				new TrilhaDeAprendizagemIdentificador(trilha), "Solicito acesso à trilha",
+				situacao, Optional.ofNullable(parecer));
+		solicitacoes.put(identificador, solicitacao);
+		return solicitacao;
+	}
+
+	public SolicitacaoAcessoTrilha solicitacao(String identificador) {
+		return solicitacoes.get(identificador);
+	}
+
+	public long quantidadeSolicitacoes() {
+		return solicitacoes.size();
 	}
 
 	public Usuario usuario(String identificador) {
