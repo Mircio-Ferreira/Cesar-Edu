@@ -3,7 +3,7 @@
 **Responsável:** Mircio Ferreira dos Santos Neto
 **Funcionalidade:** [MIRCIO-F2](../funcionalidades.md)
 **Plano:** [plano de funcionalidade de comentários](../plano/plano-de-funcionalidade-de-comentario.md)
-**Situação:** cenários especificados (30 cenários e 2 esquemas, que geram 34 execuções). A automação com Cucumber (`ComentarioStepDefinitions`) é a etapa 5 do plano e ainda não foi feita.
+**Situação:** cenários especificados (30 cenários e 2 esquemas, que geram 34 execuções). Automatizados com Cucumber em `dominio-cesaredu/src/test/java/cesar/edu/cesaredu/dominio/cesaredu/comentario/ComentarioStepDefinitions.java`; os 34 passam.
 
 ## Onde fica o arquivo executável
 
@@ -12,8 +12,6 @@ O Cucumber só lê o arquivo `.feature` do módulo de domínio, então a versão
 `dominio-cesaredu/src/test/resources/features/comentario.feature`
 
 Este documento reproduz o mesmo conteúdo para consulta. Ao alterar um cenário, altere o `.feature` e copie a mudança para cá.
-
-> Atenção: enquanto os passos não existirem (etapa 5), o `mvn test` de `dominio-cesaredu` reporta passos indefinidos para este arquivo. Não faça `push` do `.feature` sem o `ComentarioStepDefinitions`.
 
 ## Rastreabilidade entre regras e cenários
 

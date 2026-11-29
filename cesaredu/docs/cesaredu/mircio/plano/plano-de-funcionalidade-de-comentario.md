@@ -96,8 +96,9 @@ Skill: `desenvolver-dominio-d5`. Pacote `cesar.edu.cesaredu.dominio.cesaredu.com
 
 ### Etapa 5 — Testes
 Skill: `desenvolver-testes`.
-- [ ] `ComentarioStepDefinitions` em `dominio-cesaredu/src/test/java/.../comentario/`, com repositórios em memória e Mockito.
-- [ ] Rodar o Cucumber e conferir os cenários da F2 (e que os dos outros continuam passando).
+- [x] `ComentarioStepDefinitions` em `dominio-cesaredu/src/test/java/.../comentario/`, com repositórios em memória e Mockito, relógio controlado (cada chamada avança um segundo) e frases exclusivas da F2, para não repetir passos de outras funcionalidades.
+- [x] Cucumber executado com todos os `.feature` do módulo: 167 cenários, todos passando (133 dos outros membros e 34 da F2). Teste de sanidade: desfazer a RN6 e a cascata da RN5 de propósito fez os dois cenários correspondentes falharem.
+- [ ] Rodar `mvn test -pl dominio-cesaredu -am` no terminal do grupo (a execução acima foi feita com o Cucumber direto, fora do Maven).
 
 ### Etapa 6 — Banco
 Skill: `projetar-banco`. Arquivo `docs/cesaredu/projeto.dbml`.
