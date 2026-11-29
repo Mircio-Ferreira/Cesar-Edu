@@ -56,9 +56,10 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Validar o arquivo com `dbml2sql` (PostgreSQL): compilação aprovada, 16 tabelas geradas.
 
 ### 7 — Desenvolver infraestrutura
-- [ ] Implementar entidades JPA, repositórios Spring Data, conversores e proxies.
-- [ ] Criar testes `@DataJpaTest`, inclusive constraints de unicidade e imutabilidade do vínculo.
-- [ ] Executar `mvn test -pl infraestrutura -am`.
+- [x] Implementar entidades JPA e repositórios Spring Data para Usuario, TrilhaDeAprendizagem, Professor e MatriculaTrilha, com conversão de identificadores.
+- [x] Implementar `VinculoProfessorTrilhaProtegido`, que encaminha inclusão/leitura e rejeita alteração/exclusão direta.
+- [x] Criar testes `@DataJpaTest` para mapeamento, chaves estrangeiras, unicidade de CPF/e-mail e de vínculo, matrícula ativa/desativada e proteção do vínculo.
+- [x] Executar `mvn test -pl infraestrutura -am`: 14 testes novos e a suíte existente passaram.
 
 ### 8 — Desenvolver backend
 - [ ] Implementar projeções/consultas, serviço de aplicação, endpoints REST, Swagger e autenticação/autorização de GESTOR.
