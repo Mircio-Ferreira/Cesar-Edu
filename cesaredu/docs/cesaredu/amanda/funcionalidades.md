@@ -23,9 +23,10 @@
 
 **Regras de negócio**
 
-- **RN 1 — Obrigatoriedade de matrícula ativa para acesso ao curso** *(Baixa)*: só alunos com matrícula regular e ativa acessam conteúdos, consomem aulas ou registram progresso.
+- **RN 1 — Obrigatoriedade de matrícula ativa para acesso ao curso** *(Baixa)*: só alunos com matrícula regular e ativa acessam conteúdos, consomem aulas ou registram progresso. A matrícula concluída mantém o acesso ao curso; só a matrícula inativa o bloqueia.
 - **RN 2 — Atualização de progresso e recálculo do percentual de conclusão** *(Média)*: ao concluir uma aula, atualiza o status individual e recalcula o percentual do curso; ao atingir 100%, a matrícula passa a concluída.
 - **RN 3 — Registro de log diário e contagem de ofensivas (streak)** *(Média)*: na primeira aula concluída do dia, salva o log de estudo e incrementa a contagem de dias consecutivos.
+- **RN 4 — Matrícula no curso** *(Baixa)*: o aluno só se matricula em curso publicado e tem no máximo uma matrícula por curso. A matrícula começa ativa, com 0% de conclusão.
 
 ## AMANDA-F3 — Avaliação e feedback do curso pelo aluno (Fácil)
 

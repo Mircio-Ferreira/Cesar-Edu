@@ -97,6 +97,9 @@ Table MTC_MATRICULA_CURSO {
   CUR_ID bigint [not null, ref: > CUR_CURSO.CUR_ID]
   MTC_SERVIDOR varchar(100) [not null]
   MTC_SITUACAO varchar(20) [not null]
+  MTC_PERCENTUAL_CONCLUSAO int [not null, default: 0] // AMANDA-F2 RN2
+
+  indexes { (CUR_ID, MTC_SERVIDOR) [unique] } // AMANDA-F2 RN4: uma matrícula por servidor e curso
 }
 
 Table PRA_PROGRESSO_AULA {
@@ -104,6 +107,18 @@ Table PRA_PROGRESSO_AULA {
   MTC_ID bigint [not null, ref: > MTC_MATRICULA_CURSO.MTC_ID]
   AUL_ID bigint [not null, ref: > AUL_AULA.AUL_ID]
   PRA_CONCLUIDA boolean [not null]
+  PRA_DATA_CONCLUSAO date // AMANDA-F2 RN3: nula enquanto a aula não é concluída
+
+  indexes { (MTC_ID, AUL_ID) [unique] } // AMANDA-F2 RN2: um progresso por matrícula e aula
+}
+
+// Log diário de estudo (AMANDA-F2 RN3). A sequência de dias consecutivos é calculada a partir das datas.
+Table LES_LOG_ESTUDO {
+  LES_ID bigint [pk, increment]
+  LES_SERVIDOR varchar(100) [not null]
+  LES_DATA date [not null]
+
+  indexes { (LES_SERVIDOR, LES_DATA) [unique] }
 }
 
 Table CER_CERTIFICADO {

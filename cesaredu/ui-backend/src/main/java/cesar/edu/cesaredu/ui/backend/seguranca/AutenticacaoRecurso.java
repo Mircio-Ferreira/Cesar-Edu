@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Objects;
 
 import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.MatriculaTrilha;
+import cesar.edu.cesaredu.dominio.cesaredu.matriculacurso.MatriculaCurso;
+import cesar.edu.cesaredu.dominio.cesaredu.progressoaula.ProgressoAulaAutorizacoes;
 import cesar.edu.cesaredu.dominio.cesaredu.professor.Professor;
 import cesar.edu.cesaredu.dominio.cesaredu.prova.Prova;
 import cesar.edu.cesaredu.dominio.cesaredu.solicitacaoacessotrilha.SolicitacaoAcessoTrilha;
@@ -17,10 +19,13 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final AgregadoAutorizacoes<MatriculaTrilha> matriculaTrilha;
 	private final AgregadoAutorizacoes<SolicitacaoAcessoTrilha> solicitacaoAcessoTrilha;
 	private final boolean alteracaoCredencialPendente;
+	private final AgregadoAutorizacoes<MatriculaCurso> matriculaCurso;
+	private final ProgressoAulaAutorizacoes progressoAula;
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, AgregadoAutorizacoes<Prova> prova,
 			AgregadoAutorizacoes<Professor> professor, AgregadoAutorizacoes<MatriculaTrilha> matriculaTrilha,
 			AgregadoAutorizacoes<SolicitacaoAcessoTrilha> solicitacaoAcessoTrilha,
+			AgregadoAutorizacoes<MatriculaCurso> matriculaCurso, ProgressoAulaAutorizacoes progressoAula,
 			boolean alteracaoCredencialPendente) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
@@ -29,12 +34,13 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.matriculaTrilha = Objects.requireNonNull(matriculaTrilha);
 		this.solicitacaoAcessoTrilha = Objects.requireNonNull(solicitacaoAcessoTrilha);
 		this.alteracaoCredencialPendente = alteracaoCredencialPendente;
+		this.matriculaCurso = Objects.requireNonNull(matriculaCurso);
+		this.progressoAula = Objects.requireNonNull(progressoAula);
 	}
 
 	public List<String> getAutorizacoes() { return autorizacoes; }
 
 	public AgregadoAutorizacoes<Prova> getProva() { return prova; }
-
 	public AgregadoAutorizacoes<Professor> getProfessor() { return professor; }
 
 	public AgregadoAutorizacoes<MatriculaTrilha> getMatriculaTrilha() { return matriculaTrilha; }
@@ -44,4 +50,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	}
 
 	public boolean isAlteracaoCredencialPendente() { return alteracaoCredencialPendente; }
+
+	public AgregadoAutorizacoes<MatriculaCurso> getMatriculaCurso() { return matriculaCurso; }
+	public ProgressoAulaAutorizacoes getProgressoAula() { return progressoAula; }
 }
