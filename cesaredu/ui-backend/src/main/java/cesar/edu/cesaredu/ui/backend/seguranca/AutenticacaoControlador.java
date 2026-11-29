@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import cesar.edu.cesaredu.dominio.cesaredu.comentario.ComentarioServico;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.MatriculaTrilhaServico;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculacurso.MatriculaCursoServico;
 import cesar.edu.cesaredu.dominio.cesaredu.progressoaula.ProgressoAulaServico;
@@ -28,12 +29,13 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final IUsuarioRepositorio usuarioRepositorio;
 	private final MatriculaCursoServico matriculaCursoServico;
 	private final ProgressoAulaServico progressoAulaServico;
+	private final ComentarioServico comentarioServico;
 
 	public AutenticacaoControlador(ISegurancaServico segurancaServico, ProvaServico provaServico,
 			ProfessorServico professorServico, MatriculaTrilhaServico matriculaTrilhaServico,
 			SolicitacaoAcessoTrilhaServico solicitacaoAcessoTrilhaServico,
 			IUsuarioRepositorio usuarioRepositorio, MatriculaCursoServico matriculaCursoServico,
-			ProgressoAulaServico progressoAulaServico) {
+			ProgressoAulaServico progressoAulaServico, ComentarioServico comentarioServico) {
 		super(segurancaServico);
 		this.provaServico = Objects.requireNonNull(provaServico);
 		this.professorServico = Objects.requireNonNull(professorServico);
@@ -42,6 +44,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.usuarioRepositorio = Objects.requireNonNull(usuarioRepositorio);
 		this.matriculaCursoServico = Objects.requireNonNull(matriculaCursoServico);
 		this.progressoAulaServico = Objects.requireNonNull(progressoAulaServico);
+		this.comentarioServico = Objects.requireNonNull(comentarioServico);
 	}
 
 	@Override
@@ -52,10 +55,11 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		var solicitacao = solicitacaoAcessoTrilhaServico.criarAutorizacoes(Optional.empty());
 		var matriculaCurso = matriculaCursoServico.criarAutorizacoes(Optional.empty());
 		var progressoAula = progressoAulaServico.criarAutorizacoes(Optional.empty());
+		var comentario = comentarioServico.criarAutorizacoes(Optional.empty());
 		var usuario = new UsuarioIdentificador(segurancaServico.getUsuario());
 		var alteracaoPendente = usuarioRepositorio.existePorIdentificador(usuario)
 				&& usuarioRepositorio.buscarPorIdentificador(usuario).isAlteracaoCredencialPendente();
 		return new AutenticacaoRecurso(segurancaServico.getUsuario(), segurancaServico.getAutorizacoes(), prova,
-				professor, matricula, solicitacao, matriculaCurso, progressoAula, alteracaoPendente);
+				professor, matricula, solicitacao, matriculaCurso, progressoAula, comentario, alteracaoPendente);
 	}
 }

@@ -3,6 +3,7 @@ package cesar.edu.cesaredu.ui.backend.seguranca;
 import java.util.List;
 import java.util.Objects;
 
+import cesar.edu.cesaredu.dominio.cesaredu.comentario.Comentario;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.MatriculaTrilha;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculacurso.MatriculaCurso;
 import cesar.edu.cesaredu.dominio.cesaredu.progressoaula.ProgressoAulaAutorizacoes;
@@ -21,12 +22,13 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final boolean alteracaoCredencialPendente;
 	private final AgregadoAutorizacoes<MatriculaCurso> matriculaCurso;
 	private final ProgressoAulaAutorizacoes progressoAula;
+	private final AgregadoAutorizacoes<Comentario> comentario;
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, AgregadoAutorizacoes<Prova> prova,
 			AgregadoAutorizacoes<Professor> professor, AgregadoAutorizacoes<MatriculaTrilha> matriculaTrilha,
 			AgregadoAutorizacoes<SolicitacaoAcessoTrilha> solicitacaoAcessoTrilha,
 			AgregadoAutorizacoes<MatriculaCurso> matriculaCurso, ProgressoAulaAutorizacoes progressoAula,
-			boolean alteracaoCredencialPendente) {
+			AgregadoAutorizacoes<Comentario> comentario, boolean alteracaoCredencialPendente) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
 		this.prova = Objects.requireNonNull(prova);
@@ -36,6 +38,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.alteracaoCredencialPendente = alteracaoCredencialPendente;
 		this.matriculaCurso = Objects.requireNonNull(matriculaCurso);
 		this.progressoAula = Objects.requireNonNull(progressoAula);
+		this.comentario = Objects.requireNonNull(comentario);
 	}
 
 	public List<String> getAutorizacoes() { return autorizacoes; }
@@ -53,4 +56,5 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 
 	public AgregadoAutorizacoes<MatriculaCurso> getMatriculaCurso() { return matriculaCurso; }
 	public ProgressoAulaAutorizacoes getProgressoAula() { return progressoAula; }
+	public AgregadoAutorizacoes<Comentario> getComentario() { return comentario; }
 }

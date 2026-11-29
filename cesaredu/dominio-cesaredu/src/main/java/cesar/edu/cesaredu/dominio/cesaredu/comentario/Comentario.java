@@ -79,9 +79,12 @@ public final class Comentario implements IAgregado<ComentarioIdentificador> {
 		return comentarioPai.isPresent();
 	}
 
-	/** Cópia com a data de publicação definida (feita pelo servidor, e não pelo cliente). */
+	/**
+	 * Mensagem nova, publicada em {@code publicacao}: a data é definida pelo servidor, e não pelo cliente, e uma
+	 * mensagem nova nunca é "editada", seja qual for o valor recebido.
+	 */
 	public Comentario publicadoEm(Instant publicacao) {
-		return new Comentario(identificador, aula, autor, comentarioPai, conteudo, editado,
+		return new Comentario(identificador, aula, autor, comentarioPai, conteudo, false,
 				Optional.of(Objects.requireNonNull(publicacao)));
 	}
 

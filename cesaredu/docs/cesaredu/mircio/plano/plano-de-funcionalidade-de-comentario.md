@@ -114,11 +114,12 @@ Skill: `desenvolver-infraestrutura-dominio-d5`. Pacote `...infraestrutura.cesare
 
 ### Etapa 8 — Backend
 Skill: `desenvolver-backend-d5`.
-- [ ] `aplicacao`: `ComentarioProjecao` (inclui o indicador `professor` e a quantidade de respostas), `ComentarioOrdenacao`, `ComentarioConsulta` (por aula, e por comentário pai para listar as respostas), `ComentarioAplicacaoServico` e `spi`.
-- [ ] `infraestrutura`: `ComentarioAplicacaoRepositorio`, com restrição ao vínculo, e teste.
-- [ ] `ui-backend`: `ComentarioControlador` em `/backend/cesaredu/comentario`, com anotações do Swagger.
-- [ ] Acrescentar o atributo `comentario` em `AutenticacaoRecurso` e o serviço no `AutenticacaoControlador`, sem remover o que os outros membros acrescentaram.
-- [ ] `ComentarioControladorTest` (MockMvc, segurança real e banco em memória), no estilo do `ProvaControladorTest`.
+- [x] `aplicacao` (`...aplicacao.cesaredu.comentario`): `ComentarioProjecao` (aula, autor, pai opcional, conteúdo, `editado`, data, indicador `professor` e quantidade de respostas), `ComentarioOrdenacao` (`INSTANTE`), `ComentarioConsulta` (aula obrigatória e, opcionalmente, o comentário pai), `ComentarioAplicacaoServico` e `spi/IComentarioAplicacaoRepositorio`.
+- [x] `infraestrutura`: `ComentarioAplicacaoRepositorio`, com a consulta JPQL em `ComentarioJpaRepositorio` (junta comentário, aula, módulo e curso; calcula o selo do professor e conta as respostas) e restrita a quem tem vínculo com o curso: o professor responsável ou o aluno com matrícula que não seja inativa (RN1). Sem ordenação informada, lista por data crescente. `ComentarioAplicacaoRepositorioTest`, 9 testes.
+- [x] `ui-backend`: `ComentarioControlador` em `/backend/cesaredu/comentario` (incluir, alterar, excluir e pesquisa herdados do D5, com Swagger) e o endpoint extra `GET {identificador}/discussao`, que devolve o pai e as respostas por data, cada mensagem com o indicador `professor`.
+- [x] O atributo `comentario` foi acrescentado a `AutenticacaoRecurso` e a `AutenticacaoControlador`, sem remover o dos outros membros.
+- [x] `ComentarioControladorTest` (MockMvc, segurança real e banco em memória): professor e servidor conversam, selo do professor, edição só do autor, exclusão em cascata, servidor sem matrícula, resposta a uma resposta (422), conteúdo fora do limite, pesquisa sem aula (422), gestor e usuário sem papel (403), autorizações em `/backend/autenticacao` e documentação OpenAPI. 8 testes.
+- Detalhe da API: o corpo do `incluir` e do `alterar` precisa levar `"editado": false`, porque o Jackson recusa um campo `boolean` ausente. O servidor ignora esse valor: uma mensagem nova nunca é publicada como editada, e a edição marca "editado" sozinha.
 
 ### Etapa 9 — Frontend
 Skill: `desenvolver-frontend`. Pasta `ui-frontend/src/main/react/src/app`.
