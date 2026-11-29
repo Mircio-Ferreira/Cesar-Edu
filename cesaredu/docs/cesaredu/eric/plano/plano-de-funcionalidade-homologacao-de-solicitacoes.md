@@ -35,9 +35,10 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Validar o modelo com Context Mapper 6.12.0: `has been validated without errors`.
 
 ### 4 — Desenvolver domínio
-- [ ] Implementar serviços e SPIs com D5, programação defensiva e `@NullMarked`.
-- [ ] Implementar proxy de autorização/imutabilidade, justificativa mínima, decisão irreversível e matrícula automática.
-- [ ] Usar `NaoAutorizadoExcecao` ao decidir solicitação de trilha de outro gestor.
+- [x] Implementar agregado, identificador, situação, serviço e SPI com D5, programação defensiva e `@NullMarked`.
+- [x] Validar parecer mínimo, estado pendente, decisão definitiva, duplicidade e criação da matrícula ativa.
+- [x] Rejeitar com `NaoAutorizadoExcecao` consultas/decisões de gestores sem responsabilidade pela trilha; a proteção no proxy JPA fica para a etapa 7.
+- [x] Validar com `mvn -q compile` usando Java 25.
 
 ### 5 — Desenvolver testes
 - [ ] Criar StepDefinitions com Cucumber e Mockito; não alterar `CucumberTests`.
