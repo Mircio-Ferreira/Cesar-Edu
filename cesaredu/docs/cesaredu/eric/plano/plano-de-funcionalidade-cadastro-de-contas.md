@@ -50,7 +50,9 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] Executar `mvn test -pl dominio-cesaredu -am`: 73 cenários/testes, todos passaram.
 
 ### 6 — Projetar banco
-- [ ] Acrescentar ao `docs/cesaredu/projeto.dbml` as tabelas necessárias, respeitando o modelo compartilhado do subdomínio.
+- [x] Acrescentar `USU_USUARIO`, `TDA_TRILHA_APRENDIZAGEM`, `VPT_VINCULO_PROFESSOR_TRILHA` e `MTR_MATRICULA_TRILHA`, com chaves e campos alinhados aos agregados.
+- [x] Garantir CPF/e-mail globalmente únicos e um único vínculo docente por usuário; manter índice de consulta da matrícula sem restringir registros inativos.
+- [x] Validar o arquivo com `dbml2sql` (PostgreSQL): compilação aprovada, 16 tabelas geradas.
 
 ### 7 — Desenvolver infraestrutura
 - [ ] Implementar entidades JPA, repositórios Spring Data, conversores e proxies.

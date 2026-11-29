@@ -1,3 +1,35 @@
+Table USU_USUARIO {
+  USU_ID bigint [pk, increment]
+  USU_NOME varchar(150) [not null]
+  USU_CPF varchar(11) [not null, unique]
+  USU_EMAIL_CONTATO varchar(254) [not null, unique]
+  USU_PERFIL varchar(30) [not null]
+  USU_ATIVO boolean [not null]
+  USU_CREDENCIAL_CODIFICADA varchar(255) [not null]
+  USU_ALTERACAO_CREDENCIAL_PENDENTE boolean [not null]
+}
+
+Table TDA_TRILHA_APRENDIZAGEM {
+  TDA_ID bigint [pk, increment]
+  TDA_NOME varchar(150) [not null]
+  USU_ID bigint [not null, ref: > USU_USUARIO.USU_ID]
+}
+
+Table VPT_VINCULO_PROFESSOR_TRILHA {
+  VPT_ID bigint [pk, increment]
+  USU_ID bigint [not null, unique, ref: > USU_USUARIO.USU_ID]
+  TDA_ID bigint [not null, ref: > TDA_TRILHA_APRENDIZAGEM.TDA_ID]
+}
+
+Table MTR_MATRICULA_TRILHA {
+  MTR_ID bigint [pk, increment]
+  USU_ID bigint [not null, ref: > USU_USUARIO.USU_ID]
+  TDA_ID bigint [not null, ref: > TDA_TRILHA_APRENDIZAGEM.TDA_ID]
+  MTR_ATIVA boolean [not null]
+
+  indexes { (USU_ID, TDA_ID, MTR_ATIVA) }
+}
+
 Table CUR_CURSO {
   CUR_ID bigint [pk, increment]
   CUR_TITULO varchar(150) [not null]
