@@ -3,7 +3,7 @@
 **Responsável:** Amanda Luz Chaves
 **Funcionalidade:** [AMANDA-F3](../funcionalidades.md)
 **Plano:** [plano de implementação](../plano/plano-de-implementacao-amanda.md)
-**Situação:** cenários especificados. A automação com Cucumber (step definitions) ainda não foi feita.
+**Situação:** cenários automatizados com Cucumber em `AvaliacaoCursoStepDefinitions`, sobre o `ContextoAluno` compartilhado com a F2. O Observer roda de ponta a ponta: o `AvaliacaoCursoServico` publica `AvaliacaoEnviada`, e o `RecalculadorDeMediaDoCurso` atualiza a média.
 
 ## Onde fica o arquivo executável
 
