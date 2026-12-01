@@ -44,6 +44,7 @@ public abstract class AprendizagemControladorTesteBase {
 	private final Map<String, String> alunosDaTrilha = new HashMap<>();
 	private String trilhaDeTeste;
 	private String professorDeTeste;
+	private String gestorDeTeste;
 
 	protected MockMvc mvc;
 
@@ -90,6 +91,17 @@ public abstract class AprendizagemControladorTesteBase {
 		return user(aluno).authorities(new SimpleGrantedAuthority("SERVIDOR"));
 	}
 
+	/** O gestor responsável pela trilha de teste. */
+	protected RequestPostProcessor gestorDaTrilha() {
+		trilhaDeTeste();
+		return user(gestorDeTeste).authorities(new SimpleGrantedAuthority("GESTOR"));
+	}
+
+	/** Identificador da trilha de teste. */
+	protected String trilhaDeTesteId() {
+		return trilhaDeTeste();
+	}
+
 	/** Servidor sem matrícula em nenhuma trilha. */
 	protected RequestPostProcessor alunoSemTrilha() {
 		return user(inserirUsuario("SERVIDOR")).authorities(new SimpleGrantedAuthority("SERVIDOR"));
@@ -106,9 +118,9 @@ public abstract class AprendizagemControladorTesteBase {
 	/** Trilha de teste, com o gestor e o professor dos cursos criados por `criarCurso`. */
 	private String trilhaDeTeste() {
 		if (trilhaDeTeste == null) {
-			var gestor = inserirUsuario("GESTOR");
+			gestorDeTeste = inserirUsuario("GESTOR");
 			jdbc.update("insert into TDA_TRILHA_APRENDIZAGEM (TDA_NOME, USU_ID) values ('Trilha de teste', ?)",
-					Long.valueOf(gestor));
+					Long.valueOf(gestorDeTeste));
 			trilhaDeTeste = jdbc.queryForObject("select max(TDA_ID) from TDA_TRILHA_APRENDIZAGEM", String.class);
 			professorDeTeste = inserirUsuario("PROFESSOR");
 			jdbc.update("insert into VPT_VINCULO_PROFESSOR_TRILHA (USU_ID, TDA_ID) values (?, ?)",

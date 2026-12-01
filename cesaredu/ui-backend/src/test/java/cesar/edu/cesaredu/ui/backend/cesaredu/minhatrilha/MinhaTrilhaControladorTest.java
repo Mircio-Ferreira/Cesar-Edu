@@ -42,8 +42,21 @@ class MinhaTrilhaControladorTest extends AprendizagemControladorTesteBase {
 	}
 
 	@Test
-	void soOServidorConsultaAsPropriasTrilhas() throws Exception {
+	void gestorVeSomenteAsTrilhasDeQueEResponsavel() throws Exception {
+		var trilha = trilhaDeTesteId();
+
+		var minhas = get(BASE, gestorDaTrilha());
+		assertEquals(200, minhas.status(), minhas.corpo());
+		assertTrue(minhas.corpo().contains("\"nome\":\"Trilha de teste\"") && minhas.corpo().contains("\"trilha\":\"" + trilha + "\""),
+				minhas.corpo());
+		assertEquals(1, minhas.corpo().split("\"trilha\"", -1).length - 1, "só a trilha dele");
+
+		assertEquals("[]", get(BASE, alunoSemTrilha()).corpo());
+	}
+
+	@Test
+	void soOServidorOuOGestorConsultaAsPropriasTrilhas() throws Exception {
 		assertEquals(403, get(BASE, basico("professor")).status());
-		assertEquals(403, get(BASE, basico("gestor")).status());
+		assertEquals(403, get(BASE, basico("u")).status());
 	}
 }

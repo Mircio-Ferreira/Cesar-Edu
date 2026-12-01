@@ -8,4 +8,7 @@ import cesar.edu.cesaredu.dominio.cesaredu.usuario.UsuarioIdentificador;
 public interface IMinhaTrilhaAplicacaoRepositorio {
 	/** Trilhas com matrícula ativa do servidor, por nome. */
 	List<MinhaTrilhaProjecao> listarDoServidor(UsuarioIdentificador servidor);
+
+	/** Trilhas de que o gestor é responsável, por nome. */
+	List<MinhaTrilhaProjecao> listarDoGestor(UsuarioIdentificador gestor);
 }

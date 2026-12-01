@@ -18,10 +18,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @RequestMapping(Backend.PREFIXO + "cesaredu/minha-trilha")
 @Tag(name = "Minhas trilhas", description = """
-		Trilhas em que o servidor tem matrícula ativa, com o gestor responsável, para ele ler o feed de avisos de \
-		cada uma (MIRCIO-F3). Somente o servidor consulta.""")
+		Trilhas do usuário autenticado (MIRCIO-F3): para o servidor, aquelas em que tem matrícula ativa, para ler o feed \
+		de avisos de cada uma; para o gestor, aquelas de que é responsável, para publicar os avisos delas.""")
 @ApiResponses({ @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
-		@ApiResponse(responseCode = "403", description = "O usuário não é servidor.") })
+		@ApiResponse(responseCode = "403", description = "O usuário não é servidor nem gestor.") })
 public class MinhaTrilhaControlador {
 	private final MinhaTrilhaAplicacaoServico servico;
 
@@ -30,7 +30,7 @@ public class MinhaTrilhaControlador {
 	}
 
 	@GetMapping
-	@Operation(summary = "Minhas trilhas", description = "Lista, por nome, as trilhas com matrícula ativa do servidor autenticado.")
+	@Operation(summary = "Minhas trilhas", description = "Lista, por nome, as trilhas com matrícula ativa do servidor autenticado ou as trilhas de que o gestor autenticado é responsável.")
 	@ApiResponse(responseCode = "200", description = "Trilhas encontradas.")
 	public List<MinhaTrilhaProjecao> listar() {
 		return servico.listar();
