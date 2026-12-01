@@ -5,7 +5,7 @@
 **Funcionalidades cobertas:** MIRCIO-F1 (realização da prova, nova parte), MIRCIO-F2 (comentários na aula), MIRCIO-F3 (feed de avisos), GABRIEL-F1 a F4 (leitura de curso, módulo, aula e material), AMANDA-F1 (outras trilhas, já pronta), AMANDA-F2 RN4 (matrícula no curso, regra nova de trilha)
 **Subdomínio:** cesaredu
 **Fonte visual:** submódulo `docs/prototipo-telas`, arquivos `aluno-*.html`
-**Situação:** planejado.
+**Situação:** implementado (domínio, banco, infraestrutura, backend e telas em React) na `main`, em 10 commits. O que foi diferente do plano está na seção 9. O visual não foi conferido em um navegador pela IA.
 
 ## 1. Objetivo
 
@@ -131,3 +131,27 @@ Cada etapa termina com os testes da camada verdes e um commit `tipo: descrição
 - Sem o administrador `a`, nenhuma tela de administração fica acessível na aplicação.
 - O ambiente da IA não abre porta: o visual será conferido pelo usuário no navegador.
 - O feed só funciona para quem tem matrícula ativa na trilha (RN3 da F3), então um servidor sem trilha vê a tela vazia com uma mensagem.
+
+## 9. O que mudou em relação ao plano
+
+- **Correção na entidade, não na prova:** a correção fica em `TentativaProva.realizar(prova, matrícula, número, alternativas, instante)`, e não em `Prova.corrigir`, para o pacote da prova não depender do da tentativa. O serviço ganhou também `proximoNumero` e `listarPorCurso`.
+- **Cursos por trilha na tela:** a tela Trilhas continua com as listas "Meus cursos" e "Cursos disponíveis", agora já filtradas pelo backend. Não agrupei os cursos por trilha (isso exigia mudar as projeções da Amanda); a trilha aparece no "Mural de avisos".
+- **Contas fixas:** `a`, `professor`, `servidor` e `u` ficam atrás de `cesaredu.contas-fixas.ativa`, ligada só nos testes. Para os testes da Amanda continuarem valendo com a regra de trilha, a base `AprendizagemControladorTesteBase` passou a criar o professor, o servidor e a trilha de teste no banco.
+- **Saída para a página inicial:** a barra do gestor ia para `/login`. Ao testar, vi que a rota protegida também redirecionava para o login assim que a sessão sumia, então `sair()` passou a marcar que a saída foi pedida e a `RotaProtegida` não redireciona nesse caso.
+- **Reuso:** a discussão da aula é o mesmo componente do professor (`DiscussaoDaAula`), com o texto de apoio mudado pelo parâmetro `perfil`.
+- **Feed:** o nome do gestor vem do `AvisoControlador`, que consulta o usuário; o aviso do gestor de demonstração sem cadastro mostra o login.
+- **Banco de demonstração:** além das 18 contas, cada gestor publica dois avisos de boas-vindas.
+
+## 10. Verificações feitas
+
+- Domínio: 230 cenários do Cucumber passam, com 31 cenários novos da prova e 5 da regra de trilha. Teste de sanidade: arredondar a nota para cima e tirar a checagem de trilha de propósito fez 4 cenários falharem.
+- Infraestrutura: 149 testes; ui-backend: 80 testes, com os de prova, minhas trilhas e a matrícula bloqueada por trilha.
+- Frontend: 161 testes, `tsc` e `npm run build` passam.
+- Backend de verdade: subi o `ui-backend` e conferi, com `curl`, o login das contas das trilhas, o filtro de cursos por trilha, o bloqueio da matrícula em curso de outra trilha, a prova sem gabarito, as tentativas e o feed.
+- Limites: o Context Mapper e o `dbml2sql` não estão instalados neste ambiente, então o `context-map.cml` e o `projeto.dbml` não foram validados pelas ferramentas. O Mockito não consegue se anexar à JVM neste ambiente pelo meio padrão; os testes passam usando o próprio `mockito-core` como agente (`-DargLine="-javaagent:<mockito-core.jar>"`).
+
+## 11. Pendências
+
+- Conferir cada tela no navegador contra o protótipo.
+- Combinar com a Amanda a regra nova de matrícula por trilha (RN5) e a mudança na base dos testes dela.
+- Validar o `context-map.cml` com `cm validate` e o `projeto.dbml` com `dbml2sql`.

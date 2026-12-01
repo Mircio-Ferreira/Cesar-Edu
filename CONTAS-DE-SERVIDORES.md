@@ -15,6 +15,14 @@ Seis trilhas de aprendizagem, cada uma com o seu gestor, o seu professor e o seu
 
 Exemplo: login `servidor-atendimento`, senha `servidor-atendimento`.
 
+## O que cada perfil faz
+
+- **Gestor:** publica avisos para os servidores da trilha dele e decide os pedidos de acesso de outras trilhas.
+- **Professor:** cria cursos, módulos, aulas, materiais e a prova. Os cursos dele só aparecem para os servidores da trilha dele.
+- **Servidor:** vê os cursos da trilha dele, assiste às aulas, baixa os materiais, comenta, faz a prova, lê o feed de avisos do gestor e pede acesso a outras trilhas.
+
+O banco começa sem cursos. Para ver as telas do servidor com conteúdo, entre como `professor-atendimento`, crie um curso publicado com módulo, aula e prova, e depois entre como `servidor-atendimento`.
+
 ## Como funciona
 
 - Cada gestor é dono de uma única trilha. O professor tem vínculo com a trilha e o servidor tem matrícula ativa nela.
@@ -23,5 +31,6 @@ Exemplo: login `servidor-atendimento`, senha `servidor-atendimento`.
 - A chave `cesaredu.demonstracao.servidores.ativa=false` em `cesaredu/ui-backend/src/main/resources/application.properties` desliga a criação.
 - Se o banco for perdido ao reiniciar o backend, as contas são recriadas na subida seguinte.
 - Os CPFs são fictícios.
+- Cada gestor já publica dois avisos de boas-vindas na própria trilha.
 
-Os usuários locais `a`, `professor`, `servidor` e `u` do README continuam existindo.
+As contas fixas `a`, `professor`, `servidor` e `u` não existem mais na aplicação; só os testes do `ui-backend` as usam.

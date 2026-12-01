@@ -113,16 +113,17 @@ npm install
 npm run start
 ```
 
-O banco H2 é criado automaticamente pelo Spring/JPA. Ao subir com `spring-boot:run`, o backend cria para o usuário `professor` quatro cursos de demonstração (com módulos, aulas, materiais, prova e comentários), só quando ele ainda não tem cursos; a chave `cesaredu.demonstracao.professor.ativa=false` desliga isso. Também cria seis trilhas, cada uma com um gestor, um professor e um servidor, só quando `gestor-atendimento` ainda não existe; a chave `cesaredu.demonstracao.servidores.ativa=false` desliga isso. Usuários locais para login:
+O banco H2 é criado automaticamente pelo Spring/JPA. Ao subir com `spring-boot:run`, o backend cria seis trilhas (`atendimento`, `processos`, `licitacoes`, `redacao`, `pessoas` e `tecnologia`) e, para cada uma, um gestor, um professor e um servidor, só quando `gestor-atendimento` ainda não existe; a chave `cesaredu.demonstracao.servidores.ativa=false` desliga isso. Também publica dois avisos do gestor em cada trilha. O banco não traz cursos: entre como o professor de uma trilha e crie o conteúdo, que os servidores dessa trilha passam a ver.
+
+A aplicação só tem as contas das trilhas; as contas fixas `a`, `professor`, `servidor` e `u` existem apenas nos testes do `ui-backend` (chave `cesaredu.contas-fixas.ativa`). O usuário é o perfil, um hífen e o nome da trilha, e a senha é igual ao usuário:
 
 | Perfil | Usuário | Senha |
 |---|---|---|
-| Administrador | `a` | `a` |
-| Professor | `professor` | `professor` |
-| Servidor | `servidor` | `servidor` |
-| Gestor, professor e servidor de uma trilha | `gestor-atendimento`, `professor-atendimento`, `servidor-atendimento` | igual ao usuário |
+| Gestor da trilha | `gestor-atendimento` | `gestor-atendimento` |
+| Professor da trilha | `professor-atendimento` | `professor-atendimento` |
+| Servidor da trilha | `servidor-atendimento` | `servidor-atendimento` |
 
-As seis trilhas de demonstração são `atendimento`, `processos`, `licitacoes`, `redacao`, `pessoas` e `tecnologia`; troque o final do usuário pelo nome da trilha. A lista completa está em [CONTAS-DE-SERVIDORES.md](CONTAS-DE-SERVIDORES.md).
+Troque o final do usuário pelo nome da trilha para entrar nas outras cinco. A lista completa está em [CONTAS-DE-SERVIDORES.md](CONTAS-DE-SERVIDORES.md). Um servidor só vê e só se matricula nos cursos dos professores da trilha em que tem matrícula ativa; para ver outra trilha, ele pede acesso e o gestor aprova.
 
 ### Testes
 

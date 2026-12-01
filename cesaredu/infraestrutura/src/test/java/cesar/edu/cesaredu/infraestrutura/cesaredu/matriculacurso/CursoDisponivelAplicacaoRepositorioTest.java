@@ -28,10 +28,22 @@ class CursoDisponivelAplicacaoRepositorioTest {
 
 	private MatriculaCursoRepositorio repositorio;
 	private CursoDisponivelAplicacaoRepositorio repositorioAplicacao;
-	private String usuario = "aluno1";
+	private String usuario = "";
+	private String aluno1 = "";
+	private String aluno2 = "";
+	private String professor = "";
+	private String trilha = "";
+	private int sequencia;
 
 	@BeforeEach
 	void configurar() {
+		trilha = inserirTrilha();
+		professor = inserirUsuario("PROFESSOR");
+		entityManager.createNativeQuery("insert into VPT_VINCULO_PROFESSOR_TRILHA (USU_ID, TDA_ID) values (?, ?)")
+				.setParameter(1, Long.valueOf(professor)).setParameter(2, Long.valueOf(trilha)).executeUpdate();
+		aluno1 = inserirAlunoDaTrilha(trilha);
+		aluno2 = inserirAlunoDaTrilha(trilha);
+		usuario = aluno1;
 		repositorio = new MatriculaCursoRepositorio(repositorioJpa);
 		repositorioAplicacao = new CursoDisponivelAplicacaoRepositorio(repositorioJpa, new ISegurancaServico() {
 			@Override
@@ -46,11 +58,36 @@ class CursoDisponivelAplicacaoRepositorioTest {
 		});
 	}
 
+	// Os construtores das entidades pertencem a outros pacotes, por isso usuários, trilhas e cursos entram por SQL.
+	private String inserirUsuario(String perfil) {
+		var numero = ++sequencia;
+		entityManager.createNativeQuery("insert into USU_USUARIO (USU_NOME, USU_CPF, USU_EMAIL_CONTATO, USU_PERFIL, USU_ATIVO, "
+				+ "USU_CREDENCIAL_CODIFICADA, USU_ALTERACAO_CREDENCIAL_PENDENTE) values (?, ?, ?, ?, true, 'x', false)")
+				.setParameter(1, "Usuário " + numero).setParameter(2, String.format("7%010d", numero))
+				.setParameter(3, "u" + numero + "@teste.org").setParameter(4, perfil).executeUpdate();
+		return entityManager.createNativeQuery("select max(USU_ID) from USU_USUARIO").getSingleResult().toString();
+	}
+
+	private String inserirTrilha() {
+		var gestor = inserirUsuario("GESTOR");
+		entityManager.createNativeQuery("insert into TDA_TRILHA_APRENDIZAGEM (TDA_NOME, USU_ID) values ('Trilha', ?)")
+				.setParameter(1, Long.valueOf(gestor)).executeUpdate();
+		return entityManager.createNativeQuery("select max(TDA_ID) from TDA_TRILHA_APRENDIZAGEM").getSingleResult()
+				.toString();
+	}
+
+	private String inserirAlunoDaTrilha(String trilhaDoAluno) {
+		var aluno = inserirUsuario("SERVIDOR");
+		entityManager.createNativeQuery("insert into MTR_MATRICULA_TRILHA (USU_ID, TDA_ID, MTR_ATIVA) values (?, ?, true)")
+				.setParameter(1, Long.valueOf(aluno)).setParameter(2, Long.valueOf(trilhaDoAluno)).executeUpdate();
+		return aluno;
+	}
+
 	// O construtor de CursoJpa pertence ao pacote do curso, por isso o curso é inserido por SQL.
 	private CursoIdentificador inserirCurso(String titulo, String situacao) {
 		entityManager.createNativeQuery(
-				"insert into CUR_CURSO (CUR_TITULO, CUR_DESCRICAO, CUR_SITUACAO, CUR_PROFESSOR) values (?, 'Sobre o curso', ?, 'professor1')")
-				.setParameter(1, titulo).setParameter(2, situacao).executeUpdate();
+				"insert into CUR_CURSO (CUR_TITULO, CUR_DESCRICAO, CUR_SITUACAO, CUR_PROFESSOR) values (?, 'Sobre o curso', ?, ?)")
+				.setParameter(1, titulo).setParameter(2, situacao).setParameter(3, professor).executeUpdate();
 		return new CursoIdentificador(
 				entityManager.createNativeQuery("select max(CUR_ID) from CUR_CURSO").getSingleResult().toString());
 	}
@@ -94,7 +131,7 @@ class CursoDisponivelAplicacaoRepositorioTest {
 	void naoListaCursosEmQueOAlunoJaTemMatriculaEmQualquerSituacao() {
 		var licitacoes = inserirCurso("Licitações", "PUBLICADO");
 		inserirCurso("Contratos", "PUBLICADO");
-		matricular("aluno1", licitacoes);
+		matricular(aluno1, licitacoes);
 
 		assertEquals(List.of("Contratos"), titulos(Optional.empty()));
 	}
@@ -102,10 +139,10 @@ class CursoDisponivelAplicacaoRepositorioTest {
 	@Test
 	void matriculaDeOutroAlunoNaoEscondeOCurso() {
 		var licitacoes = inserirCurso("Licitações", "PUBLICADO");
-		matricular("aluno2", licitacoes);
+		matricular(aluno2, licitacoes);
 
 		assertEquals(List.of("Licitações"), titulos(Optional.empty()));
-		usuario = "aluno2";
+		usuario = aluno2;
 		assertEquals(List.of(), titulos(Optional.empty()));
 	}
 
@@ -121,7 +158,7 @@ class CursoDisponivelAplicacaoRepositorioTest {
 		assertEquals(curso, projecao.getCurso());
 		assertEquals("Licitações", projecao.getTitulo());
 		assertEquals("Sobre o curso", projecao.getDescricao());
-		assertEquals("professor1", projecao.getProfessor());
+		assertEquals(professor, projecao.getProfessor());
 		assertEquals(3, projecao.getTotalAulas());
 	}
 
@@ -139,5 +176,36 @@ class CursoDisponivelAplicacaoRepositorioTest {
 		var resultado = repositorioAplicacao.pesquisar(segundaPagina);
 		assertEquals(3, resultado.getTotal());
 		assertEquals(List.of("Licitações Públicas"), resultado.getProjecoes().stream().map(p -> p.getTitulo()).toList());
+	}
+
+	@Test
+	void soListaCursosDeProfessoresDeUmaTrilhaComMatriculaAtivaDoAluno() {
+		inserirCurso("Licitações", "PUBLICADO");
+		var outraTrilha = inserirTrilha();
+		var outroProfessor = inserirUsuario("PROFESSOR");
+		entityManager.createNativeQuery("insert into VPT_VINCULO_PROFESSOR_TRILHA (USU_ID, TDA_ID) values (?, ?)")
+				.setParameter(1, Long.valueOf(outroProfessor)).setParameter(2, Long.valueOf(outraTrilha)).executeUpdate();
+		entityManager.createNativeQuery(
+				"insert into CUR_CURSO (CUR_TITULO, CUR_DESCRICAO, CUR_SITUACAO, CUR_PROFESSOR) values ('Saúde', 'Sobre o curso', 'PUBLICADO', ?)")
+				.setParameter(1, outroProfessor).executeUpdate();
+		entityManager.createNativeQuery(
+				"insert into CUR_CURSO (CUR_TITULO, CUR_DESCRICAO, CUR_SITUACAO, CUR_PROFESSOR) values ('Sem trilha', 'Sobre o curso', 'PUBLICADO', 'professor-sem-trilha')")
+				.executeUpdate();
+
+		assertEquals(List.of("Licitações"), titulos(Optional.empty()));
+
+		// Com a matrícula aprovada na segunda trilha, o aluno passa a ver os cursos dela também.
+		entityManager.createNativeQuery("insert into MTR_MATRICULA_TRILHA (USU_ID, TDA_ID, MTR_ATIVA) values (?, ?, true)")
+				.setParameter(1, Long.valueOf(aluno1)).setParameter(2, Long.valueOf(outraTrilha)).executeUpdate();
+		assertEquals(List.of("Licitações", "Saúde"), titulos(Optional.empty()));
+	}
+
+	@Test
+	void matriculaDesativadaNaTrilhaEscondeOsCursosDela() {
+		inserirCurso("Licitações", "PUBLICADO");
+		entityManager.createNativeQuery("update MTR_MATRICULA_TRILHA set MTR_ATIVA = false where USU_ID = ?")
+				.setParameter(1, Long.valueOf(aluno1)).executeUpdate();
+
+		assertEquals(List.of(), titulos(Optional.empty()));
 	}
 }

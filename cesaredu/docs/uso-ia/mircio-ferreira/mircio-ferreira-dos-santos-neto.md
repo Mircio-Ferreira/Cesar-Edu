@@ -222,7 +222,40 @@ Sessão de 01/12/2026, na pasta renomeada (`5* periodo` passou a `5 periodo`).
 - Validações: `tsc`, 145 testes e `npm run build` passando nas execuções da IA. O visual não foi conferido no navegador.
 - Aprovação humana: o usuário pediu a tela do professor e, depois, a do servidor.
 
+# Telas do servidor — prova, trilhas e feed
+
+Sessão de 01/12/2026. Plano em `docs/cesaredu/mircio/plano/plano-das-telas-do-servidor.md`.
+
+## Interação 28 — Perguntas de decisão e plano
+
+- Pedido: integrar a tela do servidor ao que o professor cria (curso, módulo, aula, comentário, material, prova), com pedido de acesso a outras trilhas e o feed do gestor, perguntando os pontos de decisão.
+- A IA levantou o que já existia (telas e endpoints) e perguntou o que o código não respondia. Decisões do usuário: o servidor vê só os cursos da trilha dele, e o backend também bloqueia a matrícula em curso de outra trilha; prova a qualquer momento, com tentativas ilimitadas e todas as questões respondidas; o backend guarda o que foi marcado para a revisão; feed do gestor na tela Avisos junto das notificações e o último aviso no mural de Trilhas; apagar os cursos e as contas fixas sem trilha; logout para a página inicial; 9 etapas com um commit por etapa.
+- Correção do usuário: algumas perguntas foram recusadas até a IA explicar de outro jeito o que cada opção significava (revisão da prova, tela de avisos, matrícula).
+
+## Interação 29 — Especificação, cenários, modelo e domínio (etapas 1 a 4)
+
+- Regras novas: RN7 a RN9 da prova (realização, correção e revisão) e RN5 da matrícula por trilha (da AMANDA-F2), com 36 cenários novos em `tentativa-prova.feature` e `progresso-aula.feature`, rastreabilidade e context map.
+- Domínio: `TentativaProva.realizar` (correção e revisão), `RespostaDaTentativa`, `TentativaProvaServico` e a regra de trilha em `MatriculaCursoServico`.
+- Limite: o Context Mapper não está instalado, então o `context-map.cml` não foi validado pela ferramenta.
+
+## Interação 30 — Testes, banco, infraestrutura e backend (etapas 5 a 8)
+
+- 230 cenários do Cucumber passam; teste de sanidade com a regra quebrada de propósito fez 4 cenários falharem.
+- Banco: `TEN_ENVIADA_EM` e `RTP_RESPOSTA_TENTATIVA`; infraestrutura com as respostas da tentativa, a prova por curso e o vínculo por usuário.
+- Backend: API da tentativa de prova, "minhas trilhas", nome do gestor no feed e cursos disponíveis só das trilhas do servidor; contas fixas atrás de chave e sem os dados do professor de demonstração.
+- Efeito colateral corrigido: 15 testes da Amanda passaram a falhar com a regra de trilha; a base `AprendizagemControladorTesteBase` agora cria professor, servidor e trilha de teste.
+- A IA subiu o backend e conferiu o fluxo com `curl` (login, filtro, bloqueio, prova sem gabarito, tentativas e feed). O 401 do login de antes veio de um backend iniciado sem as contas novas.
+- Limite: o Mockito não se anexava à JVM; passou usando o `mockito-core` como agente (`-javaagent`). O usuário não autorizou parar processos em massa, então a IA encerrou só o backend que ela mesma subiu.
+
+## Interação 31 — Frontend e fechamento (etapas 9 e 10)
+
+- Telas: prova (sobre, fazer, resultado com revisão), materiais e comentários na aula (e tela de comentários), feed no Avisos, mural em Trilhas, atalho "Prova do curso" e vídeo já existente.
+- Correção descoberta por teste: a saída da barra ia para `/login` e a rota protegida também redirecionava para o login antes; `sair()` passou a marcar a saída pedida.
+- Validações: 161 testes do frontend, `tsc` e `npm run build`; 230 + 149 + 80 testes Java no build completo.
+- Pendente: o visual não foi conferido no navegador.
+
 ## Pendências
 
-- Reiniciar o backend com `mvn -pl ui-backend spring-boot:run` e confirmar o login `gestor-atendimento`.
-- Conferir o vídeo e as mensagens de erro no navegador, com um link do YouTube e com um `.mp4`.
+- Conferir as telas do servidor no navegador, com um curso criado por `professor-atendimento`.
+- Combinar com a Amanda a regra de matrícula por trilha (RN5) e a mudança na base de testes dela.
+- Validar o `context-map.cml` e o `projeto.dbml` com as ferramentas (`cm validate`, `dbml2sql`).
