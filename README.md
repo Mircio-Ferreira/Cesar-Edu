@@ -123,7 +123,7 @@ A aplicação só tem as contas das trilhas; as contas fixas `a`, `professor`, `
 | Professor da trilha | `professor-atendimento` | `professor-atendimento` |
 | Servidor da trilha | `servidor-atendimento` | `servidor-atendimento` |
 
-Troque o final do usuário pelo nome da trilha para entrar nas outras cinco. A lista completa está em [CONTAS-DE-SERVIDORES.md](CONTAS-DE-SERVIDORES.md). Um servidor só vê e só se matricula nos cursos dos professores da trilha em que tem matrícula ativa; para ver outra trilha, ele pede acesso e o gestor aprova.
+Troque o final do usuário pelo nome da trilha para entrar nas outras cinco. A lista completa está em [CONTAS-DE-SERVIDORES.md](CONTAS-DE-SERVIDORES.md). O gestor publica, edita e exclui os avisos da trilha em `/gestor/avisos`, e os servidores da trilha leem o feed em Avisos. Um servidor só vê e só se matricula nos cursos dos professores da trilha em que tem matrícula ativa; para ver outra trilha, ele pede acesso e o gestor aprova.
 
 ### Testes
 

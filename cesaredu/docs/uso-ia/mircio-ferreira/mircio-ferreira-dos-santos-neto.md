@@ -261,8 +261,32 @@ Sessão de 01/12/2026. Plano em `docs/cesaredu/mircio/plano/plano-das-telas-do-s
 - Validações: um teste temporário (já apagado) confirmou 6 cursos, 12 módulos, 24 aulas, 18 materiais, 6 provas e 18 questões, e que `servidor-atendimento` só vê o curso de atendimento. O ambiente da IA não abre porta, então o backend não subiu; a conferência foi pela API em teste.
 - Limite: a IA não conseguiu abrir os vídeos; os links são de um bucket público do Google e dependem de acesso à internet.
 
+# Tela de avisos do gestor
+
+Sessão de 01/12/2026. Plano em `docs/cesaredu/mircio/plano/plano-da-tela-de-avisos-do-gestor.md`.
+
+## Interação 33 — Auditoria das funcionalidades
+
+- Pedido: verificar se as funcionalidades de Mircio atendem os requisitos, o padrão do `AGENTS.md` e as práticas de DDD. A IA usou três agentes de revisão, um por funcionalidade, e conferiu os achados mais graves no código. O usuário também pediu para ver se alguém fora ele alterou as funcionalidades dele: a IA comparou os commits e achou só a troca de administrador por gestor (Gabriel) e a coluna `TEN_INSTANTE` do dashboard (Eric).
+- Resultado: o domínio garante todas as regras; o que faltava era a tela do gestor para avisos, a regra de exclusão da prova com tentativas, e vários cenários que não testavam o que diziam. A IA também errou ao dizer que o feed quase não usava o Iterator e corrigiu depois de o usuário perguntar.
+
+## Interação 34 — Perguntas de decisão e plano
+
+- Pedido: planejar a parte de avisos do gestor para os servidores, com perguntas em cada passo.
+- Decisões do usuário: a trilha do gestor vem de um endpoint próprio (`minha-trilha`); sem barra de formatação, porque o backend guarda texto puro; o item "Avisos" entra no menu do Eric; só a primeira trilha do gestor; corrigir também os pontos da auditoria da F3 (nome do gestor numa consulta só e 403 nos dois caminhos); não mexer nas sobrescritas do `AvisoServico`; um commit por etapa.
+
+## Interação 35 — Cenários, backend e tela (etapas 2 a 5)
+
+- Cenários: o de "nunca editado" passou a conferir o feed; as rejeições conferem a mensagem; cenários novos para autor diferente, trilha inexistente e aviso imutável (234 cenários passam).
+- Backend: `minha-trilha` devolve as trilhas do gestor; `AvisoProjecao.gestorNome`; `AvisoServico.validarLeitura`; a pesquisa de avisos responde 403 como o feed. A IA manteve o feed pelo Iterator em vez de trocá-lo por uma projeção, e registrou isso no plano.
+- Tela do front: `AvisosDoGestor.tsx` e `avisos-api.ts`, rota `/gestor/avisos` e item "Avisos" no `LayoutGestor`. A tela tem a caixa de texto com contador de 2000 caracteres, "Publicar no Feed", o feed com o selo "editado" e "Visível para: Alunos da Trilha X", e os modais "Editar aviso" e "Excluir aviso?". O `FeedDeAvisos` do servidor foi reaproveitado, com as ações do gestor opcionais. Ficaram de fora do protótipo a barra de formatação e o seletor de trilha, por decisão do usuário.
+- Validações: 234 cenários, 149 testes de infraestrutura, 85 do `ui-backend` e 178 do frontend, mais `tsc` e `npm run build`.
+- Erros da IA: o commit da tela saiu com um teste do Eric falhando (o menu "sem Avisos"), porque o comando encadeado não parou na falha; a IA corrigiu o teste e refez o commit. Um erro de compilação incremental ("Failed to find merged annotation") sumiu com um `clean`.
+- Limite: o visual não foi conferido no navegador, e o Mockito só funciona neste ambiente como agente (`-javaagent`).
+
 ## Pendências
 
-- Conferir as telas do servidor no navegador, com um curso criado por `professor-atendimento`.
-- Combinar com a Amanda a regra de matrícula por trilha (RN5) e a mudança na base de testes dela.
-- Validar o `context-map.cml` e o `projeto.dbml` com as ferramentas (`cm validate`, `dbml2sql`).
+- Conferir as telas do servidor e a do gestor (`/gestor/avisos`) no navegador.
+- Avisar o Eric do item "Avisos" no `LayoutGestor` e do ajuste no `App.test.tsx`; combinar a regra de matrícula por trilha (RN5) com a Amanda.
+- Validar o `context-map.cml` e o `projeto.dbml` com `cm validate` e `dbml2sql`.
+- Pontos da auditoria ainda abertos: exclusão de prova com tentativas, "prova sem gabarito" e `incluir` da tentativa no domínio, botão "Responder" em respostas, RN1 da F2 com matrícula concluída, e a decisão sobre o gabarito na revisão com tentativas ilimitadas.

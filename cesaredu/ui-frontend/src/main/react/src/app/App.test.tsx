@@ -418,7 +418,7 @@ describe('App', () => {
     const roteador = renderizar('/inicio');
     await usuario.click(await screen.findByRole('button', { name: 'Sair' }));
 
-    await vi.waitFor(() => expect(roteador.state.location.pathname).toBe('/'));
+    await vi.waitFor(() => expect(roteador.state.location.pathname).toBe('/'), { timeout: 4000 });
     expect(roteador.state.location.search).toBe('');
   });
 });

@@ -5,7 +5,7 @@
 **Funcionalidade coberta:** MIRCIO-F3 — Gestão de avisos e notificações do gestor para alunos da trilha (RN1 a RN5)
 **Subdomínio:** cesaredu
 **Fonte visual:** submódulo `docs/prototipo-telas`, arquivo `gestor-avisos.html`
-**Situação:** planejado.
+**Situação:** implementado (cenários, backend e a tela em React) na `main`, em 6 commits. O que foi diferente do plano está na seção 11. O visual não foi conferido em um navegador pela IA.
 
 ## 1. Objetivo
 
@@ -113,3 +113,26 @@ Ao fim da implementação, acrescentar em `docs/uso-ia/mircio-ferreira/mircio-fe
 - **Validações:** números de testes do Cucumber, da infraestrutura, do `ui-backend` e do frontend, `tsc` e `npm run build`, com o comando usado.
 - **Limites:** o visual não foi conferido no navegador; qualquer limite do ambiente que aparecer (porta, Mockito).
 - **Pendências:** conferir a tela no navegador; avisar o Eric da mudança no `LayoutGestor`.
+
+## 11. O que mudou em relação ao plano
+
+- **Feed:** continua saindo de `AvisoServico.feed`, percorrido pelo Iterator (`FeedDeAvisos`), e não de uma projeção, porque a projeção faria o Iterator sair do caminho de produção. O que foi corrigido foi a consulta por aviso: o nome do gestor vem de `AvisoProjecao.gestorNome`, numa única pesquisa. O `IUsuarioRepositorio` saiu do controlador.
+- **RN3 unificada:** o `AvisoServico.validarLeitura` é usado pelo `feed` e pela pesquisa (`AvisoAplicacaoServico.pesquisar`), e os dois respondem 403 a quem não pode ler.
+- **`FeedDeAvisos.getAvisos()`** foi removido, como previsto.
+- **Teste de repositório do `minha-trilha`:** não criei um teste de infraestrutura próprio; a consulta é coberta pelo teste de API (`MinhaTrilhaControladorTest`).
+- **Teste do Eric:** `App.test.tsx` afirmava que o menu do gestor não tinha "Avisos". Atualizei para exigir o item, que agora existe.
+- **Teste do logout:** o teste `leva para a página inicial ao sair` falhou uma vez sob carga da máquina; o tempo de espera passou de 1 s para 4 s.
+- **`padrao-projeto.md`:** atualizado com o uso real do Iterator (inclusive o que ainda não usa: a correção da prova percorre as questões por posição, e a tela de comentários não usa a `Discussao`).
+
+## 12. Verificações feitas
+
+- Domínio: 234 cenários do Cucumber passam (3 novos de aviso e os de rejeição passaram a conferir a mensagem).
+- Infraestrutura: 149 testes; `ui-backend`: 85 testes (a pesquisa de avisos sem vínculo passou a esperar 403; novos testes das trilhas do gestor).
+- Frontend: 178 testes (8 novos da tela do gestor), `tsc` e `npm run build` passam.
+- Comando do Java neste ambiente: `mvn clean install -DargLine="-javaagent:<mockito-core.jar>"`, porque o Mockito não se anexa à JVM pelo meio padrão aqui.
+
+## 13. Pendências
+
+- Conferir a tela `/gestor/avisos` no navegador contra o protótipo `gestor-avisos.html`.
+- Avisar o Eric do item "Avisos" no `LayoutGestor` e do ajuste no `App.test.tsx`.
+- Decidir com o grupo se um gestor com mais de uma trilha precisa de um seletor na tela.

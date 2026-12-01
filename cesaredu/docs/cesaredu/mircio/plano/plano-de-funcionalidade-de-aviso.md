@@ -63,7 +63,7 @@ Um commit por etapa, na branch `funcionalidade_avisos_mircio`. O `push` só depo
   - `infraestrutura`: `AvisoAplicacaoRepositorio` e a consulta JPQL, restrita pela RN3 (gestor responsável pela trilha ou aluno com vínculo ativo, conforme o papel do usuário); sem ordenação informada, do mais recente ao mais antigo. `AvisoAplicacaoRepositorioTest`, 8 testes.
   - `ui-backend`: `AvisoControlador` em `/backend/cesaredu/aviso` com Swagger, mais o endpoint `GET feed?trilha=`, que devolve o feed pelo `FeedDeAvisos`; atributo `aviso` em `AutenticacaoRecurso` e `AutenticacaoControlador`, sem remover o dos outros membros. `AvisoControladorTest` (MockMvc, segurança real e banco em memória), 7 testes: o gestor publica, edita e exclui, e os alunos leem o feed; aluno com vínculo inativo, aluno sem vínculo, professor e gestor de outra trilha recebem 403; só o gestor responsável publica; conteúdo fora do limite e pesquisa sem trilha (422); aviso novo nunca é publicado como editado; autorizações em `/backend/autenticacao`; documentação OpenAPI.
   - Detalhe da API: um campo `editado` enviado no corpo é ignorado (o "editado" é derivado de `atualizadoEm`), e o corpo do `incluir` não precisa de nenhum `boolean`.
-- [ ] **Etapa 9 — Frontend:** adiada, por decisão do usuário.
+- [x] **Etapa 9 — Frontend:** a leitura do feed pelo servidor (tela Avisos e mural de Trilhas) e a tela do gestor (`/gestor/avisos`: publicar, editar e excluir), conforme o [plano da tela de avisos do gestor](plano-da-tela-de-avisos-do-gestor.md).
 - [ ] **Fechamento:** `mvn clean test -pl '!ui-frontend'` no terminal, registro do uso de IA e `push`.
 
 ## 5. Rastreabilidade prevista
