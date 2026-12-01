@@ -60,7 +60,7 @@ public abstract class AprendizagemControladorTesteBase {
 	}
 
 	/**
-	 * Usuário em memória cuja senha é igual ao nome (professor, a). O `servidor` é um aluno da trilha de teste, porque
+	 * Usuário em memória cuja senha é igual ao nome (professor, gestor). O `servidor` é um aluno da trilha de teste, porque
 	 * a matrícula no curso exige matrícula ativa na trilha do professor do curso (AMANDA-F2 RN5).
 	 */
 	protected RequestPostProcessor basico(String usuario) {

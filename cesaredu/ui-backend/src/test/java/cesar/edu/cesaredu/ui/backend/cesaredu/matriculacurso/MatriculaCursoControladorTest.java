@@ -63,8 +63,8 @@ class MatriculaCursoControladorTest extends AprendizagemControladorTesteBase {
 	}
 
 	@Test
-	void cursosDisponiveisSaoNegadosAProfessorEAdministrador() throws Exception {
-		for (var usuario : new String[] { "professor", "a" }) {
+	void cursosDisponiveisSaoNegadosAProfessorEGestor() throws Exception {
+		for (var usuario : new String[] { "professor", "gestor" }) {
 			assertEquals(403, get("/backend/cesaredu/matricula-curso/disponiveis", basico(usuario)).status(), usuario);
 		}
 	}
@@ -121,10 +121,10 @@ class MatriculaCursoControladorTest extends AprendizagemControladorTesteBase {
 	}
 
 	@Test
-	void professorEAdministradorNaoSeMatriculam() throws Exception {
+	void professorEGestorNaoSeMatriculam() throws Exception {
 		var curso = criarCurso("PUBLICADO", 4);
 
-		for (var usuario : new String[] { "professor", "a" }) {
+		for (var usuario : new String[] { "professor", "gestor" }) {
 			assertEquals(403, matricular(curso, basico(usuario)).status(), usuario);
 			assertEquals(403, get("/backend/cesaredu/matricula-curso/pesquisa", basico(usuario)).status(), usuario);
 		}

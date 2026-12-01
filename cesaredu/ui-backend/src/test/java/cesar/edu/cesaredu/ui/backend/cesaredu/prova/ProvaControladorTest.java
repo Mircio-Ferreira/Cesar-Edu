@@ -123,8 +123,8 @@ class ProvaControladorTest {
 	}
 
 	@Test
-	void servidorEAdministradorNaoGerenciamProva() throws Exception {
-		for (var usuario : new String[] { "servidor", "a" }) {
+	void servidorEGestorNaoGerenciamProva() throws Exception {
+		for (var usuario : new String[] { "servidor", "gestor" }) {
 			var inclusao = chamar("POST", "/backend/cesaredu/prova/incluir", usuario, PROVA_VALIDA.formatted(curso, 70));
 			assertEquals(403, inclusao.status(), usuario + ": " + inclusao.corpo());
 			assertEquals(403, chamar("GET", "/backend/cesaredu/prova/pesquisa", usuario, null).status(), usuario);

@@ -17,7 +17,7 @@
 - Participantes: interfaces `ICursoRepositorio`, `IModuloRepositorio`, `IAulaRepositorio`, `IMaterialRepositorio` e adaptadores da infraestrutura.
 - Módulos: domínio e infraestrutura.
 - Benefício: domínio testável com doubles e persistência substituível.
-- Evidência: os 16 cenários Cucumber usam os contratos, enquanto o teste `BackendAplicacaoTest` inicializa os adaptadores JPA reais.
+- Evidência: os 17 cenários Cucumber usam os contratos, enquanto o teste `BackendAplicacaoTest` inicializa os adaptadores JPA reais.
 
 ## Template Method — fluxo consistente de agregado
 

@@ -24,8 +24,8 @@ public final class CursoServico extends AgregadoServicoAbstrato<CursoIdentificad
 		this.repositorio = Objects.requireNonNull(repositorio);
 	}
 
-	private boolean administrador() {
-		return getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name());
+	private boolean gestor() {
+		return getSegurancaServico().possuiAutorizacao(Autorizacao.GESTOR.name());
 	}
 
 	private boolean professor() {
@@ -39,7 +39,7 @@ public final class CursoServico extends AgregadoServicoAbstrato<CursoIdentificad
 	}
 
 	private boolean podeBuscar(CursoIdentificador identificador) {
-		if (administrador() || responsavel(identificador)) return true;
+		if (gestor() || responsavel(identificador)) return true;
 		var curso = repositorio.buscarPorIdentificador(identificador);
 		return curso.getSituacao() == SituacaoCurso.PUBLICADO
 				&& repositorio.servidorPossuiAcesso(identificador, getSegurancaServico().getUsuario());
@@ -48,14 +48,14 @@ public final class CursoServico extends AgregadoServicoAbstrato<CursoIdentificad
 	@Override
 	public CursoAutorizacoes criarAutorizacoes(Optional<CursoIdentificador> identificador) {
 		Objects.requireNonNull(identificador);
-		var gerenciar = identificador.map(id -> administrador() || responsavel(id)).orElse(administrador() || professor());
+		var gerenciar = identificador.map(id -> gestor() || responsavel(id)).orElse(gestor() || professor());
 		var buscar = identificador.map(this::podeBuscar).orElse(true);
-		return new CursoAutorizacoes(administrador() || professor(), buscar, gerenciar, false, gerenciar);
+		return new CursoAutorizacoes(gestor() || professor(), buscar, gerenciar, false, gerenciar);
 	}
 
 	@Override protected void validarInclusao(Curso curso) {
 		Validate.isTrue(curso.getIdentificador().isEmpty(), IDENTIFICADOR_INFORMADO);
-		Validate.isTrue(administrador() || curso.getProfessorResponsavel().toString().equals(getSegurancaServico().getUsuario()),
+		Validate.isTrue(gestor() || curso.getProfessorResponsavel().toString().equals(getSegurancaServico().getUsuario()),
 				PROFESSOR_DIFERENTE);
 		Validate.isTrue(curso.getSituacao() != SituacaoCurso.ARQUIVADO, "Curso não pode ser criado arquivado");
 	}
@@ -67,7 +67,7 @@ public final class CursoServico extends AgregadoServicoAbstrato<CursoIdentificad
 
 	public void validarGerenciamento(CursoIdentificador identificador) {
 		validarExistencia(identificador);
-		Validate.validState(administrador() || responsavel(identificador), "Curso não pertence ao professor autenticado");
+		Validate.validState(gestor() || responsavel(identificador), "Curso não pertence ao professor autenticado");
 	}
 
 	public boolean podeVisualizar(CursoIdentificador identificador) {

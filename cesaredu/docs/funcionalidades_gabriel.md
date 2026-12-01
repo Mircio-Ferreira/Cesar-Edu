@@ -4,6 +4,8 @@ Fonte: `Funcionalidades-Gabriel (1).pdf` (20 páginas).
 
 Este documento preserva as quatro funcionalidades, as 16 regras de negócio e suas consultas. Os protótipos são descritos em texto para leitura por agentes de IA; exemplos visuais não constituem requisitos adicionais.
 
+**Decisão complementar do projeto:** o perfil `GESTOR` substitui o antigo perfil administrativo e pode gerenciar cursos, módulos, aulas e materiais de qualquer professor. O professor continua limitado aos cursos pelos quais é responsável.
+
 ## Funcionalidade 1 (Fácil) — Gerenciamento de Cursos
 
 **Descrição:** Permite ao professor realizar o CRUD completo dos cursos pelos quais é responsável e permite ao servidor consultar e visualizar os cursos disponíveis para seu acesso.

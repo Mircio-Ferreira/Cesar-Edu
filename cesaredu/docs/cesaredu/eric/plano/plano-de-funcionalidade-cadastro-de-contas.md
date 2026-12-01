@@ -13,7 +13,7 @@ O gestor cadastra professores com vínculo permanente à sua trilha e servidores
 
 ## Decisões confirmadas
 
-- O papel de negócio é `GESTOR`; `ADMINISTRADOR` não será usado para autorizar regras.
+- O papel de negócio é `GESTOR`.
 - O cadastro só pode ser feito por gestor ativo e na trilha sob sua responsabilidade.
 - O cadastro de servidor cria uma matrícula ativa; somente o gestor responsável pode desativá-la, sem reativação, transferência ou exclusão; ela permanece sujeita ao fluxo de acesso interdisciplinar da ERIC-F3.
 - O vínculo professor–trilha é permanente: inclusão permitida, alteração e exclusão bloqueadas pelo proxy.
@@ -41,7 +41,7 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 
 ### 4 — Desenvolver domínio
 - [x] Implementar Usuario, TrilhaDeAprendizagem, Professor e MatriculaTrilha, seus identificadores, serviços e SPIs com D5, programação defensiva e `@NullMarked`.
-- [x] Restringir inclusão e consulta ao gestor da trilha nos serviços, sem usar ADMINISTRADOR; atualização/exclusão do vínculo docente são negadas pelo serviço.
+- [x] Restringir inclusão e consulta ao gestor da trilha nos serviços; atualização/exclusão do vínculo docente são negadas pelo serviço.
 - [x] Validar unicidade global de CPF/e-mail, credencial codificada com troca pendente e troca da credencial pelo próprio usuário.
 - [x] Criar matrícula ativa para o servidor cadastrado.
 - [x] Permitir somente a desativação da matrícula pelo gestor responsável, preservando-a e impedindo reativação, transferência ou exclusão.

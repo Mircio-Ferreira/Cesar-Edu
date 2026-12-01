@@ -18,11 +18,11 @@ public final class CursoAplicacaoRepositorio extends AgregadoAplicacaoRepositori
 	private final ISegurancaServico seguranca;
 	public CursoAplicacaoRepositorio(CursoJpaRepositorio repositorio, ISegurancaServico seguranca) { this.repositorio = repositorio; this.seguranca = seguranca; }
 	@Override protected Page<CursoProjecao> pesquisar(CursoConsulta consulta, Pageable pagina) {
-		var administrador = seguranca.possuiAutorizacao(Autorizacao.ADMINISTRADOR.name());
+		var gestor = seguranca.possuiAutorizacao(Autorizacao.GESTOR.name());
 		var professor = seguranca.possuiAutorizacao(Autorizacao.PROFESSOR.name());
-		var filtroProfessor = administrador ? consulta.getProfessorResponsavel().orElse(null) : professor ? seguranca.getUsuario() : null;
-		var filtroSituacao = administrador || professor ? consulta.getSituacao().orElse(null) : SituacaoCurso.PUBLICADO;
-		var filtroServidor = administrador || professor ? null : seguranca.getUsuario();
+		var filtroProfessor = gestor ? consulta.getProfessorResponsavel().orElse(null) : professor ? seguranca.getUsuario() : null;
+		var filtroSituacao = gestor || professor ? consulta.getSituacao().orElse(null) : SituacaoCurso.PUBLICADO;
+		var filtroServidor = gestor || professor ? null : seguranca.getUsuario();
 		return repositorio.pesquisar(consulta.getIdentificador().map(id -> Long.valueOf(id.toString())).orElse(null), paraLike(consulta.getTitulo()), filtroSituacao, filtroProfessor, filtroServidor, pagina);
 	}
 	@Override protected String paraPropriedadeOrdenacao(CursoOrdenacao ordenacao) {

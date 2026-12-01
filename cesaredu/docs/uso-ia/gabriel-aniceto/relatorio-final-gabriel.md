@@ -28,9 +28,9 @@ Foram implementados, de ponta a ponta, os gerenciamentos de Curso, Módulo, Aula
 | Comando/validação | Resultado |
 |---|---|
 | `mvn package` no projeto completo | 7 módulos compilados e empacotados, 0 falhas |
-| `mvn -pl dominio-cesaredu -am test` | 16 cenários Cucumber, 0 falhas |
+| `mvn -pl dominio-cesaredu -am test` | 17 cenários Cucumber, 0 falhas |
 | `mvn -pl ui-backend -am test` | Cucumber + contexto Spring/JPA, 0 falhas |
-| `npm test` | 11 testes Vitest, 0 falhas |
+| `npm test` | 161 testes Vitest em 18 arquivos, 0 falhas |
 | `npm run build` | TypeScript e Vite concluídos |
 | `cm validate -i projeto.cml` em `docs/compartilhado` | sem erros |
 | `cm validate -i projeto.cml` em `docs/cesaredu` | sem erros, inclusive comentários de responsabilidade |

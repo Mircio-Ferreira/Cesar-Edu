@@ -92,7 +92,7 @@ class TentativaProvaControladorTest extends AprendizagemControladorTesteBase {
 		assertEquals(409, postJson(BASE + "/realizar", corpo(curso, "1,1"), servidor).status(), "sem matrícula");
 		assertEquals(409, get(BASE + "/prova?curso=" + semProva.identificador(), servidor).status(), "curso sem prova");
 		assertEquals(403, get(BASE + "/prova?curso=" + curso.identificador(), basico("professor")).status(), "professor");
-		assertEquals(403, postJson(BASE + "/realizar", corpo(curso, "1,1"), basico("a")).status(), "administrador");
+		assertEquals(403, postJson(BASE + "/realizar", corpo(curso, "1,1"), basico("gestor")).status(), "gestor");
 	}
 
 	@Test

@@ -122,10 +122,10 @@ class ProgressoAulaControladorTest extends AprendizagemControladorTesteBase {
 	}
 
 	@Test
-	void professorEAdministradorNaoConcluemAulas() throws Exception {
+	void professorEGestorNaoConcluemAulas() throws Exception {
 		var curso = criarCurso("PUBLICADO", 4);
 
-		for (var usuario : new String[] { "professor", "a" }) {
+		for (var usuario : new String[] { "professor", "gestor" }) {
 			assertEquals(403, concluir(curso, 1, basico(usuario)).status(), usuario);
 		}
 	}

@@ -29,7 +29,7 @@ O professor cadastra, pesquisa, altera e exclui provas de múltipla escolha, com
 - `docs/cesaredu/context-map.cml` já tem um rascunho dos agregados `Prova` e `TentativaProva`, sem alternativas, gabarito, serviço nem repositório. Ele será substituído pelo modelo completo.
 - `docs/cesaredu/projeto.dbml` ainda não tem tabelas de prova.
 - Não existe `prova.feature` nem código de prova em nenhum módulo.
-- O `CucumberTests` e o enum `Autorizacao` já existem e são reaproveitados. O enum tem ADMINISTRADOR, mas no projeto o administrador é o gestor, e ele não mexe em provas. Só o papel PROFESSOR é usado.
+- O `CucumberTests` e o enum `Autorizacao` já existem e são reaproveitados. O gestor não mexe em provas; só o papel PROFESSOR é usado.
 - `CursoServico` e `ICursoRepositorio` já resolvem "professor responsável pelo curso" e servem de base para RN6.
 - O Gabriel usa um `GestaoConteudoSteps` com passos genéricos (`a regra "x" está preparada`). Para a prova, seguimos a skill `desenvolver-testes` e criamos `ProvaStepDefinitions` específica, no pacote do agregado.
 
@@ -54,7 +54,7 @@ O modelo de projeto é `docs/cesaredu/context-map.cml` (Context Mapper). Ele imp
 | Nota de corte | `int` de 51 a 100, validado no construtor de `Prova` (RN2). |
 | TentativaDeProva | Agregado próprio, `TentativaProva`. Guarda a `notaCorteAplicada` vigente na época (RN4). A execução da prova pelo aluno não faz parte de F1: o plano entrega só a entidade e a garantia de RN4. |
 | Iterator | `Prova` implementa `Iterable<Questao>` com `IteradorDeQuestoes`. `Questao` implementa `Iterable<Alternativa>`. `ProvaServico` valida RN1 e RN3 com `for` sobre a prova. |
-| Autorização | Ações `incluir`, `buscar`, `alterar` e `excluir` permitidas somente ao professor responsável pelo curso (RN6). Nem o gestor nem o administrador acessam provas, e o servidor também não. O menu "Provas" só aparece para o professor. |
+| Autorização | Ações `incluir`, `buscar`, `alterar` e `excluir` permitidas somente ao professor responsável pelo curso (RN6). Nem o gestor nem o servidor acessam provas. O menu "Provas" só aparece para o professor. |
 
 ## 4. Etapas de implementação
 
@@ -105,7 +105,7 @@ Skill: `desenvolver-dominio-d5`. Módulo `dominio-cesaredu`, pacote `cesar.edu.c
 - [x] `Alternativa` e `Questao` (objetos de valor, implementam `IObjetoValor`). `Questao` valida o mínimo de 2 alternativas e exatamente 1 correta (RN1) e implementa `Iterable<Alternativa>`.
 - [x] `IteradorDeQuestoes` e `Prova implements IAgregado<ProvaIdentificador>, Iterable<Questao>`. A prova exige ao menos 1 questão (RN1) e nota de corte de 51 a 100 (RN2). `Prova.gabarito()` percorre as questões com o iterador.
 - [x] `ProvaServico` (estende `AgregadoServicoAbstrato`, usa `AgregadoAutorizacoes<Prova>` direto, pois não há ação adicional):
-  - `criarAutorizacoes`: só o papel PROFESSOR, e só quando é o responsável pelo curso (RN6). Não consulta ADMINISTRADOR nem GESTOR.
+  - `criarAutorizacoes`: só o papel PROFESSOR, e só quando é o responsável pelo curso (RN6). Não autoriza GESTOR.
   - `validarInclusao`: identificador vazio, curso existente e professor responsável pelo curso (RN6, `NaoAutorizadoExcecao`).
   - `validarInclusaoAlteracao`: unicidade por curso com `existePorCurso` (RN5).
   - `validarAlteracao`: o curso da prova não muda (RN3).
@@ -154,7 +154,7 @@ Skill: `desenvolver-backend-d5`.
 - [x] Módulo `infraestrutura`: `ProvaAplicacaoRepositorio`, que só devolve as provas dos cursos do professor autenticado (RN6), com a consulta JPQL paginada em `ProvaJpaRepositorio`. `ProvaAplicacaoRepositorioTest` com 7 testes (filtro por professor, por título, ordenação, paginação e caracteres coringa do `like`).
 - [x] Módulo `ui-backend`: `ProvaControlador` em `/backend/cesaredu/prova` (incluir, alterar, excluir, pesquisa e as telas de inclusão, alteração e exclusão herdadas do D5).
 - [x] `AutenticacaoRecurso` e `AutenticacaoControlador` ganharam o atributo `prova` (autorizações do usuário sobre a prova, para o menu do frontend). O atributo `autorizacoes` que já existia foi mantido.
-- [x] `ProvaControladorTest` (MockMvc, banco em memória, segurança real): professor responsável inclui, pesquisa, altera e exclui; segunda prova para o curso e nota de corte 50 são recusadas; servidor e administrador recebem 403; `GET /backend/autenticacao` informa as autorizações da prova. 5 testes, todos passando.
+- [x] `ProvaControladorTest` (MockMvc, banco em memória, segurança real): professor responsável inclui, pesquisa, altera e exclui; segunda prova para o curso e nota de corte 50 são recusadas; servidor e gestor recebem 403; `GET /backend/autenticacao` informa as autorizações da prova. 5 testes, todos passando.
 - [x] Swagger (OpenAPI): `ProvaControlador` ganhou `@Tag` e, em cada endpoint, `@Operation` e `@ApiResponse` com as regras de negócio e os códigos de resposta (200, 401, 403, 409 e 422). Para isso, `d5-framework-springdoc` passou de escopo `runtime` para o escopo padrão no `ui-backend/pom.xml`, de modo que as anotações do OpenAPI sejam enxergadas na compilação. Teste `documentacaoOpenApiDescreveOsEndpointsDaProva` confere `/v3/api-docs`.
 - Correção descoberta pelo teste de API: as coleções de questões e alternativas passaram a ser carregadas com `FetchType.EAGER`, porque as consultas GET não rodam em transação e o carregamento tardio lançava `LazyInitializationException`.
 - Observação: consultar uma prova que não existe responde 403, e não 404, porque o framework confere a autorização antes da existência e a autorização depende do curso da prova.

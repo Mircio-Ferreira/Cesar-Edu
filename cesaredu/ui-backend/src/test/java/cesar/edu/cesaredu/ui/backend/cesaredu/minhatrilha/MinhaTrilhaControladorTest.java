@@ -44,6 +44,6 @@ class MinhaTrilhaControladorTest extends AprendizagemControladorTesteBase {
 	@Test
 	void soOServidorConsultaAsPropriasTrilhas() throws Exception {
 		assertEquals(403, get(BASE, basico("professor")).status());
-		assertEquals(403, get(BASE, basico("a")).status());
+		assertEquals(403, get(BASE, basico("gestor")).status());
 	}
 }

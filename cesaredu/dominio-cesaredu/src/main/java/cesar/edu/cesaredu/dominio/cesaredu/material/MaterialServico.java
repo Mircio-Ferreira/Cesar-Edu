@@ -25,8 +25,8 @@ public final class MaterialServico extends AgregadoServicoAbstrato<MaterialIdent
 		this.aulaServico = Objects.requireNonNull(aulaServico);
 	}
 
-	private boolean administrador() {
-		return getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name());
+	private boolean gestor() {
+		return getSegurancaServico().possuiAutorizacao(Autorizacao.GESTOR.name());
 	}
 
 	private boolean professor() {
@@ -41,11 +41,11 @@ public final class MaterialServico extends AgregadoServicoAbstrato<MaterialIdent
 	@Override
 	public AgregadoAutorizacoes<Material> criarAutorizacoes(Optional<MaterialIdentificador> identificador) {
 		Objects.requireNonNull(identificador);
-		var gerenciar = identificador.map(this::podeGerenciar).orElse(administrador() || professor());
+		var gerenciar = identificador.map(this::podeGerenciar).orElse(gestor() || professor());
 		var buscar = identificador
 				.map(id -> aulaServico.criarAutorizacoes(Optional.of(repositorio.buscarPorIdentificador(id).getAula())).getBuscar())
 				.orElse(true);
-		return new AgregadoAutorizacoes<>(administrador() || professor(), buscar, gerenciar, gerenciar);
+		return new AgregadoAutorizacoes<>(gestor() || professor(), buscar, gerenciar, gerenciar);
 	}
 
 	@Override

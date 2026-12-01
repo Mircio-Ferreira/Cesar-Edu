@@ -158,7 +158,7 @@ class ComentarioControladorTest {
 
 	@Test
 	void gestorEUsuarioSemPapelNaoParticipam() throws Exception {
-		for (var usuario : new String[] { "a", "u" }) {
+		for (var usuario : new String[] { "gestor", "u" }) {
 			assertEquals(403, publicar(usuario, aula, null, "Texto").status(), usuario);
 			assertEquals(403, chamar("GET", BASE + "/pesquisa?aula=" + aula, usuario, null).status(), usuario);
 		}

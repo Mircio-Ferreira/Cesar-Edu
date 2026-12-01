@@ -2,7 +2,7 @@
 
 **Situação:** automatizados com Cucumber. Os arquivos `.feature` ficam em `dominio-cesaredu/src/test/resources/features/` e o executor está em `dominio-cesaredu/src/test/java/cesar/edu/cesaredu/dominio/cesaredu/` (`CucumberTests.java` e os passos em `GestaoConteudoSteps.java`).
 
-São 16 cenários, um por regra de negócio (RN01 a RN04) de cada funcionalidade. Cada cenário prepara uma regra pelo nome e confere o resultado esperado (`sucesso`, `negado`, `arquivado`, `desativada`, `bloqueado` ou `excluido`).
+São 17 cenários: um por regra de negócio (RN01 a RN04) de cada funcionalidade e um cenário adicional que confirma o acesso global do gestor. Cada cenário prepara uma regra pelo nome e confere o resultado esperado (`sucesso`, `negado`, `arquivado`, `desativada`, `bloqueado` ou `excluido`).
 
 | Funcionalidade | Arquivo | Resultados esperados |
 |---|---|---|

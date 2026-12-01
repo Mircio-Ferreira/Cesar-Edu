@@ -63,7 +63,7 @@ export function Conteudo() {
   const cliente = useQueryClient();
   const { usuario, autorizacoes } = useAutenticacao();
   const podeGerenciar =
-    autorizacoes.includes('PROFESSOR') || autorizacoes.includes('ADMINISTRADOR');
+    autorizacoes.includes('PROFESSOR') || autorizacoes.includes('GESTOR');
   const [cursoId, setCursoId] = useState<number | null>(null);
   const [moduloId, setModuloId] = useState<number | null>(null);
   const [aulaId, setAulaId] = useState<number | null>(null);

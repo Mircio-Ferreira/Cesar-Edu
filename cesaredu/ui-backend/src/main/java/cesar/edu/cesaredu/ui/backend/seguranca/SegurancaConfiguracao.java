@@ -48,8 +48,8 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 	@Bean
 	UserDetailsService usuarios(PasswordEncoder codificadorSenha, IUsuarioRepositorio usuarioRepositorio,
 			@Value("${cesaredu.contas-fixas.ativa:false}") boolean contasFixasAtivas) {
-		var administrador = User.withUsername("a").password(codificadorSenha.encode("a"))
-				.authorities(Autorizacao.ADMINISTRADOR.name()).build();
+		var gestor = User.withUsername("gestor").password(codificadorSenha.encode("gestor"))
+				.authorities(Autorizacao.GESTOR.name()).build();
 		var professor = User.withUsername("professor").password(codificadorSenha.encode("professor"))
 				.authorities(Autorizacao.PROFESSOR.name()).build();
 		var servidor = User.withUsername("servidor").password(codificadorSenha.encode("servidor"))
@@ -59,7 +59,7 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 				.authorities(Autorizacao.USUARIO.name()).build();
 
 		// As contas fixas sem trilha só existem nos testes; a aplicação entra com as contas das trilhas.
-		var demonstracao = contasFixasAtivas ? new InMemoryUserDetailsManager(administrador, professor, servidor, usuario)
+		var demonstracao = contasFixasAtivas ? new InMemoryUserDetailsManager(gestor, professor, servidor, usuario)
 				: new InMemoryUserDetailsManager();
 		return identificador -> {
 			if (demonstracao.userExists(identificador)) {

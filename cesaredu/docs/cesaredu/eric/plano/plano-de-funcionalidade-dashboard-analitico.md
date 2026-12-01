@@ -13,7 +13,7 @@ Dashboard com filtros interativos e visualizações salvas, auditoria das consul
 
 ## Decisões de projeto
 
-- O papel de negócio é `GESTOR`; `ADMINISTRADOR` não autoriza as regras.
+- O papel de negócio é `GESTOR`.
 - O proxy garante o escopo de trilhas e servidores do gestor responsável antes de delegar as consultas.
 - A janela temporal filtra matrículas pela data de matrícula e eventos pela data do evento; registros sem data ficam fora de períodos finitos e entram somente em “Todo o histórico”.
 - O modelo não contém prazo de conclusão por curso; a métrica de evasão é apresentada como estimativa de inatividade superior a 15 dias, não como abandono confirmado antes do prazo.

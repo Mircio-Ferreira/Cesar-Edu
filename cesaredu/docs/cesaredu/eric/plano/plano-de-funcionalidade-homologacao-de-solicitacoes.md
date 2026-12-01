@@ -13,7 +13,7 @@ O gestor consulta solicitações pendentes destinadas às suas trilhas e aprova 
 
 ## Decisões de projeto
 
-- Usar o papel `GESTOR`; não autorizar regras de negócio com `ADMINISTRADOR`.
+- Usar o papel `GESTOR`.
 - A autorização e o escopo da decisão ficam garantidos pelo proxy, que só delega após verificar gestor, trilha e situação pendente.
 - Reutilizar os rascunhos existentes de `SolicitacaoAcessoTrilha` e `MatriculaTrilha` no context map, completando-os antes da implementação.
 

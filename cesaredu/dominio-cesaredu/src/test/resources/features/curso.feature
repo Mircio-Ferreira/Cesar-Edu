@@ -20,3 +20,8 @@ Funcionalidade: Gerenciamento de cursos
     Dado que a regra "curso-remover-com-historico" está preparada
     Quando executo a operação da regra
     Então a regra deve produzir "arquivado"
+
+  Cenário: Gestor atualiza curso de qualquer professor
+    Dado que a regra "curso-atualizar-gestor" está preparada
+    Quando executo a operação da regra
+    Então a regra deve produzir "sucesso"
