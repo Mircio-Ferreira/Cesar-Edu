@@ -19,6 +19,9 @@ export interface Usuario {
   usuario: string;
   autorizacoes?: string[];
   alteracaoCredencialPendente?: boolean;
+  /** Nome da conta e, para o professor, a trilha do vínculo; ausentes nas contas de demonstração. */
+  nome?: string;
+  trilha?: string;
   [agregado: string]: unknown;
 }
 

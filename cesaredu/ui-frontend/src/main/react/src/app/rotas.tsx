@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { exigirAutenticacao, RotaProtegida } from '../d5';
 import { exigirServidor } from './aluno/exigir-servidor';
+import { exigirProfessor } from './professor/exigir-professor';
 import { ErroRota } from '../d5/bootstrap/ErroRota';
 import { App } from './App';
 
@@ -79,6 +80,60 @@ export const rotas = [
                 path: 'cursos/:curso/aulas/:aula',
                 lazy: async () => ({
                   Component: (await import('./aluno/paginas/Aula')).Aula,
+                }),
+              },
+            ],
+          },
+          {
+            // Área do professor (GABRIEL-F1 a F4, MIRCIO-F1 e F2), no visual do protótipo de telas.
+            path: 'professor',
+            handle: { semBarra: true },
+            loader: exigirProfessor,
+            lazy: async () => ({
+              Component: (await import('./professor/componentes/LayoutProfessor')).LayoutProfessor,
+            }),
+            children: [
+              { index: true, element: <Navigate to="cursos" replace /> },
+              {
+                path: 'cursos',
+                lazy: async () => ({
+                  Component: (await import('./professor/paginas/MeusCursos')).MeusCursos,
+                }),
+              },
+              {
+                path: 'cursos/:curso',
+                lazy: async () => ({
+                  Component: (await import('./professor/paginas/ModulosDoCurso')).ModulosDoCurso,
+                }),
+              },
+              {
+                path: 'cursos/:curso/modulos/:modulo',
+                lazy: async () => ({
+                  Component: (await import('./professor/paginas/AulasDoModulo')).AulasDoModulo,
+                }),
+              },
+              {
+                path: 'cursos/:curso/modulos/:modulo/aulas/:aula',
+                lazy: async () => ({
+                  Component: (await import('./professor/paginas/AulaDoProfessor')).AulaDoProfessor,
+                }),
+              },
+              {
+                path: 'cursos/:curso/prova',
+                lazy: async () => ({
+                  Component: (await import('./professor/paginas/ProvaDoCurso')).ProvaDoCurso,
+                }),
+              },
+              {
+                path: 'cursos/:curso/prova/nova',
+                lazy: async () => ({
+                  Component: (await import('./professor/paginas/NovaProva')).NovaProva,
+                }),
+              },
+              {
+                path: 'cursos/:curso/prova/edicao',
+                lazy: async () => ({
+                  Component: (await import('./professor/paginas/EdicaoDaProva')).EdicaoDaProva,
                 }),
               },
             ],
