@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import cesar.edu.cesaredu.aplicacao.cesaredu.prova.DesempenhoProvaProjecao;
 import cesar.edu.cesaredu.aplicacao.cesaredu.prova.ProvaAplicacaoServico;
 import cesar.edu.cesaredu.aplicacao.cesaredu.prova.ProvaConsulta;
 import cesar.edu.cesaredu.aplicacao.cesaredu.prova.ProvaProjecao;
@@ -36,8 +37,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 		@ApiResponse(responseCode = "403", description = "O usuário não é o professor responsável pelo curso da prova.") })
 public class ProvaControlador extends
 		AgregadoControladorAbstrato<ProvaIdentificador, Prova, AgregadoAutorizacoes<Prova>, ProvaProjecao, ProvaConsulta> {
+	private final ProvaAplicacaoServico aplicacao;
+
 	public ProvaControlador(ProvaServico servico, ProvaAplicacaoServico servicoAplicacao) {
 		super(servico, servicoAplicacao);
+		this.aplicacao = servicoAplicacao;
 	}
 
 	@Override
@@ -114,5 +118,15 @@ public class ProvaControlador extends
 	@ApiResponse(responseCode = "200", description = "Provas encontradas, com o total de resultados.")
 	public IPesquisaRecurso<ProvaProjecao, ProvaConsulta> pesquisa(@ModelAttribute ProvaConsulta consulta) {
 		return super.pesquisa(consulta);
+	}
+
+	@GetMapping("{identificador}/desempenho")
+	@Operation(summary = "Consulta o desempenho dos servidores na prova", description = """
+			Responde a quantidade de servidores que fizeram a prova, o percentual de aprovação na primeira tentativa \
+			e a média das notas (0 a 100). Só o professor responsável pelo curso da prova a consulta.""")
+	@ApiResponse(responseCode = "200", description = "Desempenho calculado sobre as tentativas já registradas.")
+	public DesempenhoProvaProjecao desempenho(
+			@Parameter(description = "Identificador da prova.") @PathVariable ProvaIdentificador identificador) {
+		return aplicacao.desempenho(identificador);
 	}
 }

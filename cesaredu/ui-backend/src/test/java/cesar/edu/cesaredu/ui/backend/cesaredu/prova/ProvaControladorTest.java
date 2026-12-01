@@ -141,6 +141,49 @@ class ProvaControladorTest {
 	}
 
 	@Test
+	void professorResponsavelConsultaODesempenhoDaProva() throws Exception {
+		assertEquals(200, chamar("POST", "/backend/cesaredu/prova/incluir", "professor", PROVA_VALIDA.formatted(curso, 70)).status());
+		var identificador = identificadorDaProva();
+		var matricula = inserirMatricula("servidor-desempenho");
+		jdbc.update("insert into TEN_TENTATIVA_PROVA (PRO_ID, MTC_ID, TEN_NUMERO, TEN_NOTA, TEN_NOTA_CORTE_APLICADA) values (?, ?, 1, 90, 70)",
+				Long.valueOf(identificador), matricula);
+
+		var desempenho = chamar("GET", "/backend/cesaredu/prova/" + identificador + "/desempenho", "professor", null);
+
+		assertEquals(200, desempenho.status(), desempenho.corpo());
+		assertTrue(desempenho.corpo().contains("\"alunosQueFizeram\":1"), desempenho.corpo());
+		assertTrue(desempenho.corpo().contains("\"aprovacaoPrimeiraTentativa\":100"), desempenho.corpo());
+		assertTrue(desempenho.corpo().contains("\"mediaNotas\":90.0"), desempenho.corpo());
+	}
+
+	@Test
+	void servidorNaoConsultaODesempenhoDaProva() throws Exception {
+		assertEquals(200, chamar("POST", "/backend/cesaredu/prova/incluir", "professor", PROVA_VALIDA.formatted(curso, 70)).status());
+		var identificador = identificadorDaProva();
+
+		assertEquals(403, chamar("GET", "/backend/cesaredu/prova/" + identificador + "/desempenho", "servidor", null).status());
+	}
+
+	@Test
+	void pesquisaPeloCursoDevolveAProvaDele() throws Exception {
+		assertEquals(200, chamar("POST", "/backend/cesaredu/prova/incluir", "professor", PROVA_VALIDA.formatted(curso, 70)).status());
+
+		var encontrada = chamar("GET", "/backend/cesaredu/prova/pesquisa?curso=" + curso, "professor", null);
+		var inexistente = chamar("GET", "/backend/cesaredu/prova/pesquisa?curso=999999", "professor", null);
+
+		assertEquals(200, encontrada.status(), encontrada.corpo());
+		assertTrue(encontrada.corpo().contains(tituloCurso), encontrada.corpo());
+		assertEquals(200, inexistente.status(), inexistente.corpo());
+		assertTrue(!inexistente.corpo().contains(tituloCurso), inexistente.corpo());
+	}
+
+	private long inserirMatricula(String servidor) {
+		jdbc.update("insert into MTC_MATRICULA_CURSO (CUR_ID, MTC_SERVIDOR, MTC_SITUACAO) values (?, ?, 'ATIVA')",
+				Long.valueOf(curso), servidor);
+		return jdbc.queryForObject("select max(MTC_ID) from MTC_MATRICULA_CURSO", Long.class);
+	}
+
+	@Test
 	void documentacaoOpenApiDescreveOsEndpointsDaProva() throws Exception {
 		var documentacao = mvc.perform(MockMvcRequestBuilders.get("/v3/api-docs")).andReturn().getResponse();
 		var json = documentacao.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
@@ -149,7 +192,7 @@ class ProvaControladorTest {
 		for (var caminho : new String[] { "/backend/cesaredu/prova/inclusao", "/backend/cesaredu/prova/incluir",
 				"/backend/cesaredu/prova/{identificador}/alteracao", "/backend/cesaredu/prova/{identificador}/alterar",
 				"/backend/cesaredu/prova/{identificador}/exclusao", "/backend/cesaredu/prova/{identificador}/excluir",
-				"/backend/cesaredu/prova/pesquisa" }) {
+				"/backend/cesaredu/prova/pesquisa", "/backend/cesaredu/prova/{identificador}/desempenho" }) {
 			assertTrue(json.contains("\"" + caminho + "\""), "Faltou documentar " + caminho);
 		}
 		assertTrue(json.contains("Inclui a prova de um curso"), json);

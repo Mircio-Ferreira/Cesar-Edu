@@ -5,7 +5,9 @@ import java.util.Objects;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import cesar.edu.cesaredu.aplicacao.cesaredu.prova.DesempenhoProvaProjecao;
 import cesar.edu.cesaredu.aplicacao.cesaredu.prova.ProvaConsulta;
+import cesar.edu.cesaredu.dominio.cesaredu.prova.ProvaIdentificador;
 import cesar.edu.cesaredu.aplicacao.cesaredu.prova.ProvaOrdenacao;
 import cesar.edu.cesaredu.aplicacao.cesaredu.prova.ProvaProjecao;
 import cesar.edu.cesaredu.aplicacao.cesaredu.prova.spi.IProvaAplicacaoRepositorio;
@@ -31,7 +33,15 @@ public final class ProvaAplicacaoRepositorio
 		// A RN6 restringe a pesquisa às provas dos cursos do professor autenticado.
 		var professor = segurancaServico.getUsuario();
 		var cursoTitulo = paraLike(consulta.getCursoTitulo());
-		return repositorioJpa.pesquisar(professor, cursoTitulo, pageable);
+		var curso = consulta.getCurso().map(id -> Long.valueOf(id.toString())).orElse(null);
+		return repositorioJpa.pesquisar(professor, curso, cursoTitulo, pageable);
+	}
+
+	@Override
+	public DesempenhoProvaProjecao desempenho(ProvaIdentificador prova) {
+		Objects.requireNonNull(prova);
+
+		return repositorioJpa.desempenho(Long.valueOf(prova.toString()));
 	}
 
 	@Override
