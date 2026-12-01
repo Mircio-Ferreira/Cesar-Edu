@@ -32,6 +32,36 @@ Funcionalidade: Acompanhar o progresso e o consumo de aulas do curso
     Quando eu me matriculo no curso "Licitações"
     Então a matrícula é registrada com sucesso
 
+  # RN5 - matrícula restrita às trilhas do servidor
+
+  Cenário: RN5 - Matricular-se em curso de uma trilha na qual tenho matrícula ativa
+    Dado que o curso "Primeiros Socorros" é publicado e seu professor pertence à trilha "Saúde"
+    E que tenho matrícula ativa na trilha "Saúde"
+    Quando eu me matriculo no curso "Primeiros Socorros"
+    Então a matrícula é registrada com sucesso
+
+  Cenário: RN5 - Matricular-se em curso de uma segunda trilha aprovada
+    Dado que o curso "Primeiros Socorros" é publicado e seu professor pertence à trilha "Saúde"
+    E que tenho matrícula ativa na trilha "Saúde" além da trilha do curso "Licitações"
+    Quando eu me matriculo no curso "Primeiros Socorros"
+    Então a matrícula é registrada com sucesso
+
+  Cenário: RN5 - Não é possível matricular-se em curso de uma trilha na qual não tenho matrícula
+    Dado que o curso "Primeiros Socorros" é publicado e seu professor pertence à trilha "Saúde"
+    Quando eu tento me matricular no curso "Primeiros Socorros"
+    Então a operação é rejeitada porque o curso não pertence a uma das minhas trilhas
+
+  Cenário: RN5 - Não é possível matricular-se em curso de uma trilha cuja matrícula foi desativada
+    Dado que o curso "Primeiros Socorros" é publicado e seu professor pertence à trilha "Saúde"
+    E que minha matrícula na trilha "Saúde" está desativada
+    Quando eu tento me matricular no curso "Primeiros Socorros"
+    Então a operação é rejeitada porque o curso não pertence a uma das minhas trilhas
+
+  Cenário: RN5 - Não é possível matricular-se em curso de professor sem trilha
+    Dado que o curso "Oficina Livre" é publicado e seu professor não pertence a nenhuma trilha
+    Quando eu tento me matricular no curso "Oficina Livre"
+    Então a operação é rejeitada porque o curso não pertence a uma das minhas trilhas
+
   # RN1 - obrigatoriedade de matrícula ativa
 
   Cenário: RN1 - Aluno com matrícula ativa consulta o progresso do curso
