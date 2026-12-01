@@ -79,6 +79,7 @@ BoundedContext cesaredu implements cesaredu {
 					void alterar(@Professor agregado);
 					void excluir(@ProfessorIdentificador identificador);
 					boolean existePorUsuario(@UsuarioIdentificador usuario, @ProfessorIdentificador identificadorIgnorado);
+					@Professor buscarPorUsuario(@UsuarioIdentificador usuario);
 				}
 			}
 			ValueObject ProfessorIdentificador { String valor }
@@ -273,7 +274,9 @@ BoundedContext cesaredu implements cesaredu {
 			}
 		}
 
-		// Responsável: Amanda Luz Chaves — matrícula do servidor no curso (AMANDA-F2 RN1 e RN4).
+		// Responsável: Amanda Luz Chaves — matrícula do servidor no curso (AMANDA-F2 RN1, RN4 e RN5).
+		// RN5: o servidor só se matricula em curso cujo professor tem vínculo com uma trilha em que ele tem matrícula
+		// ativa (consulta ProfessorRepository.buscarPorUsuario e MatriculaTrilhaRepository.existeAtivaPorServidorETrilha).
 		Aggregate MatriculaCurso {
 			Entity MatriculaCurso {
 				aggregateRoot
@@ -473,6 +476,7 @@ BoundedContext cesaredu implements cesaredu {
 					void alterar(@Prova agregado);
 					void excluir(@ProvaIdentificador identificador);
 					boolean existePorCurso(@CursoIdentificador curso, @ProvaIdentificador identificadorIgnorado);
+					@Prova buscarPorCurso(@CursoIdentificador curso);
 				}
 			}
 			ValueObject ProvaIdentificador { String valor }
@@ -502,6 +506,8 @@ BoundedContext cesaredu implements cesaredu {
 				int numero
 				int nota
 				int notaCorteAplicada
+				DateTime enviadaEm nullable
+				List<RespostaDaTentativa> respostas
 
 				Repository TentativaProvaRepository {
 					@TentativaProva incluir(@TentativaProva agregado);
@@ -509,9 +515,24 @@ BoundedContext cesaredu implements cesaredu {
 					@TentativaProva buscarPorIdentificador(@TentativaProvaIdentificador identificador);
 					void alterar(@TentativaProva agregado);
 					void excluir(@TentativaProvaIdentificador identificador);
+					int contarPorMatricula(@MatriculaCursoIdentificador matricula);
+					List<TentativaProva> listarPorMatricula(@MatriculaCursoIdentificador matricula);
 				}
 			}
 			ValueObject TentativaProvaIdentificador { String valor }
+			// Cópia do que o servidor marcou e do gabarito no envio (MIRCIO-F1 RN9).
+			ValueObject RespostaDaTentativa {
+				String enunciado
+				String textoMarcada
+				String textoCorreta
+				boolean acertou
+			}
+			// MIRCIO-F1 RN7 a RN9: só o servidor com matrícula realiza a prova; a correção usa o gabarito vigente.
+			Service TentativaProvaServico {
+				@Prova buscarProvaDoCurso(@CursoIdentificador curso);
+				@TentativaProva realizar(@CursoIdentificador curso, List<int> alternativasMarcadas);
+				@TentativaProva buscar(@TentativaProvaIdentificador identificador);
+			}
 		}
 
 		// Responsável: Mircio Ferreira dos Santos Neto — comentários e respostas em aulas.
