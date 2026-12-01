@@ -9,6 +9,7 @@ import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.MatriculaCursoConsul
 import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.MatriculaCursoOrdenacao;
 import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.MatriculaCursoProjecao;
 import cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.spi.IMatriculaCursoAplicacaoRepositorio;
+import cesar.edu.cesaredu.dominio.cesaredu.aula.SituacaoAula;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.infraestrutura.AgregadoAplicacaoRepositorioAbstrato;
 
@@ -30,7 +31,7 @@ public final class MatriculaCursoAplicacaoRepositorio
 		Objects.requireNonNull(pageable);
 		// "Meus cursos": cada aluno enxerga apenas as próprias matrículas.
 		var servidor = segurancaServico.getUsuario();
-		return repositorioJpa.pesquisar(servidor, paraLike(consulta.getCursoTitulo()), pageable);
+		return repositorioJpa.pesquisar(servidor, paraLike(consulta.getCursoTitulo()), SituacaoAula.ATIVA, pageable);
 	}
 
 	@Override

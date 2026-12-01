@@ -138,6 +138,16 @@
 - Context Mapper 6.12.0: a Amanda validou o `context-map.cml` da F3, "validated without errors" (o `InterruptedException` que aparece depois é só ruído do encerramento da ferramenta).
 - **Não verificado:** a sintaxe do DBML.
 
+## Interação 21 — Telas do servidor no visual do protótipo (branch `telas`)
+
+- Contexto: a Amanda pediu as telas de todas as funcionalidades dela iguais às do submódulo `prototipo-telas`, em React, com a tela inicial. Depois de aprovar o plano e os três pontos de decisão, autorizou seguir as etapas sozinha, com um commit por etapa, chamando-a só para testar.
+- Decisões escolhidas pela Amanda: CSS do protótipo isolado (sem importar globalmente), alterar os arquivos compartilhados só no necessário (`rotas.tsx`, `App.tsx`, `Login.tsx`) e mostrar só o que o backend já entrega; restaurar o endpoint "cursos disponíveis" do backup.
+- Decisões da IA, a revisar: renomear com `ce-` as classes do protótipo que o Bootstrap também define; mapear a tela "Avisos" para as notificações da F1 (o mural do gestor não existe no backend); não fazer "Meus pedidos", dados da trilha, vídeo, materiais, comentários e prova; os três cartões da tela inicial levam ao mesmo login.
+- Artefatos: `app/aluno/` (CSS isolado, componentes, hooks, modelo, páginas e testes), o commit `8283371` do backup (cursos disponíveis e dados de curso e aula nas consultas) e as rotas do servidor.
+- Alterações em arquivos de colegas, todas necessárias à tela inicial e ao layout sem a barra escura: `rotas.tsx`, `App.tsx`, `Login.tsx` e uma asserção de `App.test.tsx` (que esperava a barra no login).
+- Validações: `tsc` sem erros, `vite build` e 88 testes de frontend aprovados, com o `fetch` simulado. O backend restaurado compila com `javac`.
+- **Não verificado:** a aparência em um navegador (o sandbox da IA bloqueia o Chrome), e o `mvn test` da infraestrutura e do `ui-backend` depois da restauração do endpoint.
+
 ## Observações sobre o processo
 
 - A IA propôs cada etapa, o usuário aprovou, e os commits foram feitos pela IA depois da autorização do usuário. Um commit foi feito antes de a autorização ser pedida; o usuário apontou o erro, o commit foi desfeito e refeito com autorização, e desde então nenhum commit foi feito sem pedido expresso.
@@ -146,6 +156,6 @@
 ## Pendências
 
 - AMANDA-F3: implementada em todas as etapas, com os testes aprovados no Maven. Falta só validar a sintaxe do DBML.
-- AMANDA-F1, AMANDA-F2 e AMANDA-F3: telas, rotas e menu do frontend. As telas da F2 foram feitas e retiradas da branch por decisão da Amanda; estão em `backup/telas-amanda-f2`.
+- Telas do servidor: feitas na branch `telas`; falta conferir a aparência no navegador e rodar o `mvn test` da infraestrutura e do `ui-backend` com o endpoint de cursos disponíveis restaurado. A branch `backup/telas-amanda-f2` guarda a primeira versão das telas da F2.
 - DBML: sintaxe ainda não validada com `dbml2sql`.
-- Avisar o grupo antes do pull request: as mudanças em arquivos de colegas (Gabriel: `MatriculaCursoJpa`, `ProgressoAulaJpa`, `CursoJpaRepositorio`, `App.tsx` e `rotas.tsx` na versão com as telas; Mircio: `AutenticacaoControlador` e `AutenticacaoRecurso`; Eric: `SolicitacaoAcessoTrilhaServico`) e a remoção dos `.class` do controle de versão.
+- Avisar o grupo antes do pull request: as mudanças em arquivos de colegas (Gabriel: `MatriculaCursoJpa`, `ProgressoAulaJpa`, `CursoJpaRepositorio`, `App.tsx`, `rotas.tsx`, `Login.tsx` e uma asserção de `App.test.tsx`, nas telas novas; Mircio: `AutenticacaoControlador` e `AutenticacaoRecurso`; Eric: `SolicitacaoAcessoTrilhaServico`) e a remoção dos `.class` do controle de versão.

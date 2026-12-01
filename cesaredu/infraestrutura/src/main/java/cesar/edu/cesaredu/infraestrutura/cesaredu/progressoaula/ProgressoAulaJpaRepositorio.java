@@ -33,7 +33,7 @@ public interface ProgressoAulaJpaRepositorio extends JpaRepository<ProgressoAula
 
 	/** Aulas do curso na situação informada, com o progresso da matrícula (aula sem progresso aparece como não concluída). */
 	@Query("""
-			select new cesar.edu.cesaredu.aplicacao.cesaredu.progressoaula.ProgressoAulaProjecao(a.identificador, a.titulo, mo.titulo, mo.posicao, a.posicao, coalesce(p.concluida, false), p.dataConclusao)
+			select new cesar.edu.cesaredu.aplicacao.cesaredu.progressoaula.ProgressoAulaProjecao(a.identificador, a.titulo, a.descricao, a.duracaoMinutos, a.conteudo, mo.titulo, mo.posicao, a.posicao, coalesce(p.concluida, false), p.dataConclusao)
 			  from AulaJpa a
 			  join a.moduloRelacionamento mo
 			  left join ProgressoAulaJpa p on p.aula = a.identificador and p.matricula = :matricula

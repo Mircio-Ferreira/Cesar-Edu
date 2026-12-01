@@ -11,19 +11,40 @@ const PROGRESSO_AULA = '/backend/cesaredu/progresso-aula';
 
 export type SituacaoMatricula = 'ATIVA' | 'CONCLUIDA' | 'INATIVA';
 
+/** Maior página que o backend aceita; as telas do aluno carregam tudo de uma vez. */
+export const TAMANHO_MAXIMO_PAGINA = 1000;
+
 /** Uma matrícula do aluno, como listada em "Meus cursos". Os identificadores chegam como texto. */
 export interface MatriculaCursoProjecao {
   identificador: string;
   curso: string;
   cursoTitulo: string;
+  professor: string;
   situacao: SituacaoMatricula;
   percentualConclusao: number;
+  /** Total de aulas ativas do curso. */
+  totalAulas: number;
 }
 
-/** Uma aula do curso com o progresso do aluno autenticado; `dataConclusao` é ISO (`2026-03-10`). */
+/** Curso publicado em que o aluno ainda não está matriculado. */
+export interface CursoDisponivelProjecao {
+  curso: string;
+  titulo: string;
+  descricao: string;
+  professor: string;
+  totalAulas: number;
+}
+
+/**
+ * Uma aula do curso com o progresso do aluno autenticado. `conteudo` é o endereço (URL) do conteúdo da
+ * aula, e `dataConclusao` é ISO (`2026-03-10`).
+ */
 export interface ProgressoAulaProjecao {
   aula: string;
   aulaTitulo: string;
+  aulaDescricao: string;
+  duracaoMinutos: number;
+  conteudo: string;
   moduloTitulo: string;
   posicaoModulo: number;
   posicaoAula: number;
@@ -45,6 +66,7 @@ export interface FiltroPaginado<O extends string> {
 
 export type OrdenacaoMeusCursos = 'CURSO_TITULO' | 'PERCENTUAL_CONCLUSAO';
 export type OrdenacaoAulas = 'POSICAO_MODULO' | 'POSICAO_AULA' | 'TITULO';
+export type OrdenacaoCursosDisponiveis = 'TITULO';
 
 export interface FiltroMeusCursos extends FiltroPaginado<OrdenacaoMeusCursos> {
   /** Trecho do título do curso, sem distinguir maiúsculas de minúsculas. */
@@ -52,6 +74,11 @@ export interface FiltroMeusCursos extends FiltroPaginado<OrdenacaoMeusCursos> {
 }
 
 export type FiltroAulasDoCurso = FiltroPaginado<OrdenacaoAulas>;
+
+export interface FiltroCursosDisponiveis extends FiltroPaginado<OrdenacaoCursosDisponiveis> {
+  /** Trecho do título do curso, sem distinguir maiúsculas de minúsculas. */
+  titulo?: string;
+}
 
 /** Resposta de uma pesquisa: a consulta devolvida pelo backend e a página de resultados. */
 export interface ResultadoPesquisa<T> {
@@ -81,6 +108,13 @@ export function pesquisarMeusCursos(
   filtro: FiltroMeusCursos = {},
 ): Promise<ResultadoPesquisa<MatriculaCursoProjecao>> {
   return chamarApi(`${MATRICULA_CURSO}/pesquisa${consulta({ ...filtro })}`);
+}
+
+/** Cursos publicados em que o aluno autenticado ainda não está matriculado. */
+export function pesquisarCursosDisponiveis(
+  filtro: FiltroCursosDisponiveis = {},
+): Promise<ResultadoPesquisa<CursoDisponivelProjecao>> {
+  return chamarApi(`${MATRICULA_CURSO}/disponiveis${consulta({ ...filtro })}`);
 }
 
 /** Conclui uma aula do curso: recalcula o percentual e registra o dia de estudo (RN1, RN2 e RN3). */

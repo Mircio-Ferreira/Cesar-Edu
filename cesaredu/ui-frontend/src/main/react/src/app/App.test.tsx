@@ -33,7 +33,8 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
     expect(roteador.state.location.pathname).toBe('/login');
     expect(roteador.state.location.search).toBe('?retorno=%2Finicio');
-    expect(document.querySelector('.navbar-brand')).toHaveTextContent('Cesaredu');
+    // O login tem layout próprio, sem a barra de navegação do restante da aplicação.
+    expect(document.querySelector('.navbar-brand')).toBeNull();
   });
 
   it('mostra o início para o usuário autenticado', async () => {

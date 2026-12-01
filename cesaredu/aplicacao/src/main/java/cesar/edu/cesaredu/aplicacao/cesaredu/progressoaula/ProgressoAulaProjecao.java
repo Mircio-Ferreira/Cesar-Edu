@@ -14,16 +14,23 @@ import dev.sauloaraujo.d5.framework.aplicacao.IProjecao;
 public final class ProgressoAulaProjecao implements IProjecao<ProgressoAula> {
 	private final AulaIdentificador aula;
 	private final String aulaTitulo;
+	private final String aulaDescricao;
+	private final int duracaoMinutos;
+	private final String conteudo;
 	private final String moduloTitulo;
 	private final int posicaoModulo;
 	private final int posicaoAula;
 	private final boolean concluida;
 	private final @Nullable LocalDate dataConclusao;
 
-	public ProgressoAulaProjecao(AulaIdentificador aula, String aulaTitulo, String moduloTitulo, int posicaoModulo,
-			int posicaoAula, boolean concluida, @Nullable LocalDate dataConclusao) {
+	public ProgressoAulaProjecao(AulaIdentificador aula, String aulaTitulo, String aulaDescricao, int duracaoMinutos,
+			String conteudo, String moduloTitulo, int posicaoModulo, int posicaoAula, boolean concluida,
+			@Nullable LocalDate dataConclusao) {
 		this.aula = Objects.requireNonNull(aula);
 		this.aulaTitulo = Objects.requireNonNull(aulaTitulo);
+		this.aulaDescricao = Objects.requireNonNull(aulaDescricao);
+		this.duracaoMinutos = duracaoMinutos;
+		this.conteudo = Objects.requireNonNull(conteudo);
 		this.moduloTitulo = Objects.requireNonNull(moduloTitulo);
 		this.posicaoModulo = posicaoModulo;
 		this.posicaoAula = posicaoAula;
@@ -32,10 +39,11 @@ public final class ProgressoAulaProjecao implements IProjecao<ProgressoAula> {
 	}
 
 	/** Construtor chamado pela consulta JPQL com select new. */
-	public ProgressoAulaProjecao(Long aula, String aulaTitulo, String moduloTitulo, int posicaoModulo,
-			int posicaoAula, Boolean concluida, @Nullable LocalDate dataConclusao) {
-		this(new AulaIdentificador(aula.toString()), aulaTitulo, moduloTitulo, posicaoModulo, posicaoAula,
-				Boolean.TRUE.equals(concluida), dataConclusao);
+	public ProgressoAulaProjecao(Long aula, String aulaTitulo, String aulaDescricao, int duracaoMinutos,
+			String conteudo, String moduloTitulo, int posicaoModulo, int posicaoAula, Boolean concluida,
+			@Nullable LocalDate dataConclusao) {
+		this(new AulaIdentificador(aula.toString()), aulaTitulo, aulaDescricao, duracaoMinutos, conteudo,
+				moduloTitulo, posicaoModulo, posicaoAula, Boolean.TRUE.equals(concluida), dataConclusao);
 	}
 
 	public AulaIdentificador getAula() {
@@ -44,6 +52,18 @@ public final class ProgressoAulaProjecao implements IProjecao<ProgressoAula> {
 
 	public String getAulaTitulo() {
 		return aulaTitulo;
+	}
+
+	public String getAulaDescricao() {
+		return aulaDescricao;
+	}
+
+	public int getDuracaoMinutos() {
+		return duracaoMinutos;
+	}
+
+	public String getConteudo() {
+		return conteudo;
 	}
 
 	public String getModuloTitulo() {
