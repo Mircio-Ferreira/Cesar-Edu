@@ -574,7 +574,7 @@ BoundedContext cesaredu implements cesaredu {
 				-TrilhaDeAprendizagemIdentificador trilha
 				-UsuarioIdentificador gestor
 				String conteudo
-				DateTime instante
+				DateTime instante nullable
 				DateTime atualizadoEm nullable
 
 				Repository AvisoRepository {
@@ -587,11 +587,18 @@ BoundedContext cesaredu implements cesaredu {
 				}
 			}
 			ValueObject AvisoIdentificador { String valor }
+			// Os avisos de uma trilha, do mais recente ao mais antigo (Iterable com IteradorDeAvisos). Não é gravado no banco.
+			ValueObject FeedDeAvisos {
+				-TrilhaDeAprendizagemIdentificador trilha
+				List<Aviso> avisos
+			}
 			Service AvisoServico {
 				@Aviso incluir(@Aviso agregado);
 				@Aviso buscar(@AvisoIdentificador identificador);
 				void alterar(@Aviso agregado);
 				void excluir(@AvisoIdentificador identificador);
+				// RN3: só o gestor responsável e os alunos com vínculo ativo leem o feed.
+				@FeedDeAvisos feed(@TrilhaDeAprendizagemIdentificador trilha);
 			}
 		}
 

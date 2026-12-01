@@ -144,8 +144,12 @@ public final class AvisoStepDefinitions {
 	}
 
 	private void publicar(String trilha, Supplier<String> texto) {
+		publicarEmNomeDe(trilha, usuario, texto);
+	}
+
+	private void publicarEmNomeDe(String trilha, String gestor, Supplier<String> texto) {
 		executar(() -> publicado = servico.incluir(new Aviso(Optional.empty(), new TrilhaDeAprendizagemIdentificador(trilha),
-				new UsuarioIdentificador(usuario), texto.get(), Optional.empty(), Optional.empty())));
+				new UsuarioIdentificador(gestor), texto.get(), Optional.empty(), Optional.empty())));
 	}
 
 	private void editar(String identificador, String texto) {
@@ -215,6 +219,18 @@ public final class AvisoStepDefinitions {
 	@Quando("eu tento publicar na trilha {string} o aviso com o texto {string}")
 	public void tentoPublicar(String trilha, String texto) {
 		publicar(trilha, () -> texto);
+	}
+
+	@Quando("eu tento publicar na trilha {string} o aviso com o texto {string} em nome do gestor {string}")
+	public void tentoPublicarEmNomeDe(String trilha, String texto, String gestor) {
+		publicarEmNomeDe(trilha, gestor, () -> texto);
+	}
+
+	@Quando("eu tento mover o aviso {string} para a trilha {string}")
+	public void tentoMover(String identificador, String trilha) {
+		var atual = avisos.get(identificador);
+		executar(() -> servico.alterar(new Aviso(atual.getIdentificador(), new TrilhaDeAprendizagemIdentificador(trilha),
+				atual.getGestor(), atual.getConteudo(), atual.getInstante(), atual.getAtualizadoEm())));
 	}
 
 	@Quando("eu publico na trilha {string} um aviso de {int} caracteres")
@@ -300,10 +316,18 @@ public final class AvisoStepDefinitions {
 		assertTrue(avisos.get(identificador).isEditado());
 	}
 
-	@Entao("o aviso {string} não aparece como editado")
-	public void avisoNaoEditado(String identificador) {
+	@Entao("o feed mostra o aviso {string} sem a marca de editado")
+	public void feedMostraSemEditado(String identificador) {
 		assertNull(excecaoCapturada);
-		assertFalse(avisos.get(identificador).isEditado());
+		var encontrado = false;
+		for (var aviso : feed) {
+			if (aviso.getIdentificador().orElseThrow().toString().equals(identificador)) {
+				encontrado = true;
+				assertFalse(aviso.isEditado());
+				assertTrue(aviso.getAtualizadoEm().isEmpty());
+			}
+		}
+		assertTrue(encontrado, "O aviso " + identificador + " não está no feed");
 	}
 
 	@Entao("a data de atualização do aviso {string} é posterior à da publicação")
@@ -355,14 +379,39 @@ public final class AvisoStepDefinitions {
 
 	// Então: rejeições
 
+	@Entao("a ação não é autorizada")
+	public void acaoNaoAutorizada() {
+		assertInstanceOf(NaoAutorizadoExcecao.class, excecaoCapturada);
+	}
+
 	@Entao("a ação é rejeitada porque o usuário não é o gestor responsável pela trilha")
 	public void rejeitadaSemResponsavel() {
 		assertInstanceOf(NaoAutorizadoExcecao.class, excecaoCapturada);
+		assertEquals(AvisoServico.SEM_RESPONSAVEL, excecaoCapturada.getMessage());
 	}
 
 	@Entao("a ação é rejeitada porque o usuário não possui vínculo ativo com a trilha")
 	public void rejeitadaSemVinculoAtivo() {
 		assertInstanceOf(NaoAutorizadoExcecao.class, excecaoCapturada);
+		assertEquals(AvisoServico.SEM_VINCULO_ATIVO, excecaoCapturada.getMessage());
+	}
+
+	@Entao("a ação é rejeitada porque o gestor do aviso deve ser o usuário autenticado")
+	public void rejeitadaAutorDiferente() {
+		assertInstanceOf(IllegalArgumentException.class, excecaoCapturada);
+		assertEquals(AvisoServico.AUTOR_DIFERENTE, excecaoCapturada.getMessage());
+	}
+
+	@Entao("a ação é rejeitada porque a trilha {string} não existe")
+	public void rejeitadaTrilhaInexistente(String trilha) {
+		assertInstanceOf(AgregadoInexistenteExcecao.class, excecaoCapturada);
+		assertEquals(String.format(AvisoServico.TRILHA_INEXISTENTE_MODELO, trilha), excecaoCapturada.getMessage());
+	}
+
+	@Entao("a ação é rejeitada porque a trilha e o gestor do aviso não podem ser alterados")
+	public void rejeitadaAvisoImutavel() {
+		assertInstanceOf(IllegalArgumentException.class, excecaoCapturada);
+		assertEquals(AvisoServico.AVISO_IMUTAVEL, excecaoCapturada.getMessage());
 	}
 
 	@Entao("a ação é rejeitada porque o conteúdo do aviso deve ter entre 1 e 2000 caracteres")

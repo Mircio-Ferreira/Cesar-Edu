@@ -3,7 +3,7 @@
 **Responsável:** Mircio Ferreira dos Santos Neto
 **Funcionalidade:** [MIRCIO-F3](../funcionalidades.md)
 **Plano:** [plano de funcionalidade de avisos](../plano/plano-de-funcionalidade-de-aviso.md)
-**Situação:** cenários especificados (28 cenários e 2 esquemas, que geram 32 execuções). Automatizados com Cucumber em `dominio-cesaredu/src/test/java/cesar/edu/cesaredu/dominio/cesaredu/aviso/AvisoStepDefinitions.java`; os 32 passam.
+**Situação:** cenários especificados (31 cenários e 2 esquemas, que geram 35 execuções). Automatizados com Cucumber em `dominio-cesaredu/src/test/java/cesar/edu/cesaredu/dominio/cesaredu/aviso/AvisoStepDefinitions.java`; os 35 passam.
 
 ## Onde fica o arquivo executável
 
@@ -17,10 +17,10 @@ Este documento reproduz o mesmo conteúdo para consulta. Ao alterar um cenário,
 
 | Regra | Cenários |
 |---|---|
-| RN1 — só o gestor responsável | o gestor responsável publica, edita e exclui; o gestor de outra trilha, o aluno (mesmo com vínculo ativo) e o professor são bloqueados |
+| RN1 — só o gestor responsável | o gestor responsável publica, edita e exclui; o gestor de outra trilha (mensagem de gestor não responsável ao publicar), o aluno (mesmo com vínculo ativo) e o professor são bloqueados; o gestor não publica em nome de outro; trilha inexistente é recusada; a edição não troca a trilha |
 | RN2 — texto de 1 a 2.000 caracteres | tamanhos 0 e 2001 recusados (esquema); só espaços recusado; tamanhos 1 e 2000 aceitos (esquema); espaços das extremidades não são gravados; a edição respeita o tamanho |
 | RN3 — feed só para quem tem vínculo ativo | o aluno com vínculo ativo vê o feed e consulta o aviso; vínculo inativo, aluno sem vínculo e aluno ativo em outra trilha são bloqueados; o gestor responsável vê o feed e o gestor de outra trilha não |
-| RN4 — editado, com a data da atualização | editar torna o aviso editado, com data de atualização posterior à da publicação; aviso nunca editado não aparece como editado; editar preserva trilha, gestor e data de publicação |
+| RN4 — editado, com a data da atualização | editar torna o aviso editado, com data de atualização posterior à da publicação; aviso nunca editado não aparece como editado no feed; editar preserva trilha, gestor e data de publicação |
 | RN5 — exclusão remove do feed | o aviso excluído sai do feed dos alunos; excluir um aviso preserva os outros |
 | Iterator | o feed lista do mais recente ao mais antigo; o feed de uma trilha não inclui os avisos de outra |
 
@@ -86,12 +86,12 @@ Funcionalidade: Gerenciar avisos do gestor para os alunos da trilha
     Dado que o aluno "aluno1" tem vínculo "ativo" com a trilha de avisos "10"
     E que estou logado como o aluno "aluno1"
     Quando eu tento publicar na trilha "10" o aviso com o texto "Aviso do aluno"
-    Então a ação é rejeitada porque o usuário não é o gestor responsável pela trilha
+    Então a ação não é autorizada
 
   Cenário: RN1 - O professor não publica um aviso
     Dado que estou logado como o professor "professor1"
     Quando eu tento publicar na trilha "10" o aviso com o texto "Aviso do professor"
-    Então a ação é rejeitada porque o usuário não é o gestor responsável pela trilha
+    Então a ação não é autorizada
 
   Cenário: RN1 - O gestor responsável edita um aviso
     Dado que existe o aviso "1" da trilha "10" publicado por "gestor1" com o texto "Reunião na segunda"
@@ -104,7 +104,7 @@ Funcionalidade: Gerenciar avisos do gestor para os alunos da trilha
     E que a trilha de avisos "20" pertence ao gestor "gestor2"
     E que estou logado como o gestor "gestor2"
     Quando eu tento editar o aviso "1" para o texto "Texto alterado"
-    Então a ação é rejeitada porque o usuário não é o gestor responsável pela trilha
+    Então a ação não é autorizada
     E o aviso "1" tem o texto "Reunião na segunda"
 
   Cenário: RN1 - O aluno não edita um aviso
@@ -112,7 +112,7 @@ Funcionalidade: Gerenciar avisos do gestor para os alunos da trilha
     E que o aluno "aluno1" tem vínculo "ativo" com a trilha de avisos "10"
     E que estou logado como o aluno "aluno1"
     Quando eu tento editar o aviso "1" para o texto "Texto alterado"
-    Então a ação é rejeitada porque o usuário não é o gestor responsável pela trilha
+    Então a ação não é autorizada
 
   Cenário: RN1 - O gestor responsável exclui um aviso
     Dado que existe o aviso "1" da trilha "10" publicado por "gestor1" com o texto "Reunião na segunda"
@@ -125,7 +125,7 @@ Funcionalidade: Gerenciar avisos do gestor para os alunos da trilha
     E que a trilha de avisos "20" pertence ao gestor "gestor2"
     E que estou logado como o gestor "gestor2"
     Quando eu tento excluir o aviso "1"
-    Então a ação é rejeitada porque o usuário não é o gestor responsável pela trilha
+    Então a ação não é autorizada
     E o aviso "1" continua existindo
 
   Cenário: RN1 - O aluno não exclui um aviso
@@ -133,8 +133,26 @@ Funcionalidade: Gerenciar avisos do gestor para os alunos da trilha
     E que o aluno "aluno1" tem vínculo "ativo" com a trilha de avisos "10"
     E que estou logado como o aluno "aluno1"
     Quando eu tento excluir o aviso "1"
-    Então a ação é rejeitada porque o usuário não é o gestor responsável pela trilha
+    Então a ação não é autorizada
     E o aviso "1" continua existindo
+
+  Cenário: RN1 - O gestor não publica um aviso em nome de outro gestor
+    Dado que estou logado como o gestor "gestor1"
+    Quando eu tento publicar na trilha "10" o aviso com o texto "Aviso falso" em nome do gestor "gestor2"
+    Então a ação é rejeitada porque o gestor do aviso deve ser o usuário autenticado
+
+  Cenário: RN1 - Não é possível publicar um aviso em uma trilha que não existe
+    Dado que estou logado como o gestor "gestor1"
+    Quando eu tento publicar na trilha "99" o aviso com o texto "Aviso sem trilha"
+    Então a ação é rejeitada porque a trilha "99" não existe
+
+  Cenário: RN1 - A edição não troca a trilha do aviso
+    Dado que existe o aviso "1" da trilha "10" publicado por "gestor1" com o texto "Reunião na segunda"
+    E que a trilha de avisos "20" pertence ao gestor "gestor1"
+    E que estou logado como o gestor "gestor1"
+    Quando eu tento mover o aviso "1" para a trilha "20"
+    Então a ação é rejeitada porque a trilha e o gestor do aviso não podem ser alterados
+    E o aviso "1" continua na trilha "10" e do gestor "gestor1"
 
   # RN2 - conteúdo com 1 a 2.000 caracteres válidos
 
@@ -229,7 +247,7 @@ Funcionalidade: Gerenciar avisos do gestor para os alunos da trilha
     Dado que existe o aviso "1" da trilha "10" publicado por "gestor1" com o texto "Inscrições abertas"
     E que estou logado como o aluno "aluno2"
     Quando eu tento consultar o aviso "1"
-    Então a ação é rejeitada porque o usuário não possui vínculo ativo com a trilha
+    Então a ação não é autorizada
 
   # RN4 - edição pelo gestor, com a sinalização "editado" e a data da última atualização
 
@@ -244,7 +262,7 @@ Funcionalidade: Gerenciar avisos do gestor para os alunos da trilha
     Dado que existe o aviso "1" da trilha "10" publicado por "gestor1" com o texto "Reunião na segunda"
     E que estou logado como o gestor "gestor1"
     Quando eu consulto o feed da trilha "10"
-    Então o aviso "1" não aparece como editado
+    Então o feed mostra o aviso "1" sem a marca de editado
 
   Cenário: RN4 - Editar o aviso preserva a trilha, o gestor e a data de publicação
     Dado que existe o aviso "1" da trilha "10" publicado por "gestor1" com o texto "Reunião na segunda"
