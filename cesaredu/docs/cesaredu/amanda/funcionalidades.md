@@ -27,6 +27,7 @@
 - **RN 2 — Atualização de progresso e recálculo do percentual de conclusão** *(Média)*: ao concluir uma aula, atualiza o status individual e recalcula o percentual do curso; ao atingir 100%, a matrícula passa a concluída.
 - **RN 3 — Registro de log diário e contagem de ofensivas (streak)** *(Média)*: na primeira aula concluída do dia, salva o log de estudo e incrementa a contagem de dias consecutivos.
 - **RN 4 — Matrícula no curso** *(Baixa)*: o aluno só se matricula em curso publicado e tem no máximo uma matrícula por curso. A matrícula começa ativa, com 0% de conclusão.
+- **RN 5 — Matrícula restrita às trilhas do servidor** *(Média)*: o aluno só se matricula em curso cujo professor responsável tem vínculo com uma trilha em que o aluno tem matrícula ativa. Um aluno pode ter mais de uma trilha, por exemplo quando uma solicitação de acesso a outra trilha é aprovada. A lista de cursos disponíveis mostra só esses cursos.
 
 ## AMANDA-F3 — Avaliação e feedback do curso pelo aluno (Fácil)
 

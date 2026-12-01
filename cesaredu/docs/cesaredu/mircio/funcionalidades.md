@@ -9,7 +9,7 @@
 
 **Descrição:** O professor cadastra, pesquisa, altera e exclui provas de múltipla escolha com gabaritos e critérios de aprovação, garantindo a integridade histórica dos exames aplicados.
 
-**Entidades:** Curso, Prova, Questão, Alternativa, Gabarito, TentativaDeProva
+**Entidades:** Curso, Prova, Questão, Alternativa, Gabarito, TentativaDeProva, RespostaDaTentativa
 
 **Regras de negócio**
 
@@ -19,6 +19,9 @@
 - **RN 4 — Efeito não retroativo da alteração da nota de corte** *(Média)*: a nova nota vale apenas para tentativas futuras; tentativas passadas mantêm o resultado calculado na época.
 - **RN 5 — Unicidade de prova por curso** *(Baixa)*: no máximo uma prova por curso; bloqueia a criação de uma segunda.
 - **RN 6 — Autoria e permissão de gestão de prova restrita ao professor do curso** *(Baixa)*: só o professor responsável pelo curso cria, visualiza, edita ou exclui a prova; não manipula provas de outros instrutores.
+- **RN 7 — Realização da prova pelo servidor matriculado** *(Média)*: só o servidor com matrícula no curso (ativa ou concluída) realiza a prova, a qualquer momento e quantas vezes quiser. Cada tentativa recebe o número seguinte ao da última. A prova que o servidor lê não traz o gabarito.
+- **RN 8 — Tentativa completa e correção pelo sistema** *(Média)*: a tentativa só é aceita com exatamente uma alternativa marcada em cada questão da prova. O sistema corrige pelo gabarito vigente: nota = acertos ÷ questões × 100 (arredondada para baixo), e a tentativa é aprovada quando a nota é maior ou igual à nota de corte vigente (RN 4).
+- **RN 9 — Revisão da tentativa pelo próprio servidor** *(Baixa)*: a tentativa guarda o enunciado, a alternativa marcada e a alternativa correta de cada questão, de modo que a revisão não muda se o professor editar a prova depois. Só o servidor autor da tentativa a revê.
 
 **Protótipo:** [Figma](https://www.figma.com/files/team/1420508059409608470/recents-and-sharing/recently-viewed?fuid=1420508057173953503)
 
