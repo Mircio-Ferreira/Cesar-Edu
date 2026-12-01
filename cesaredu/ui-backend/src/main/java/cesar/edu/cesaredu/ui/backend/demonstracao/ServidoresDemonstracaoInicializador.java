@@ -26,8 +26,9 @@ import cesar.edu.cesaredu.dominio.cesaredu.usuario.UsuarioIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.usuario.spi.IUsuarioRepositorio;
 
 /**
- * Cria seis trilhas de demonstração e, para cada uma, um gestor, um professor e um servidor, para que se possa entrar
- * na aplicação em qualquer um dos três perfis sem passar pelo cadastro. As contas estão listadas em
+ * Cria seis trilhas de demonstração e, para cada uma, um gestor, um professor, um servidor e um curso completo do
+ * professor (módulos, aulas com vídeo, materiais e prova), para que se possa entrar na aplicação em qualquer um dos
+ * três perfis sem passar pelo cadastro. As contas estão listadas em
  * `CONTAS-DE-SERVIDORES.md`, na raiz do repositório.
  *
  * <p>Diferente do cadastro real, que gera uma credencial provisória aleatória e exige a troca no primeiro acesso, estas
@@ -49,11 +50,13 @@ public final class ServidoresDemonstracaoInicializador implements ApplicationRun
 	private final IMatriculaTrilhaRepositorio matriculas;
 	private final IProfessorRepositorio professores;
 	private final IAvisoRepositorio avisos;
+	private final CursosDemonstracaoCriador cursos;
 
 	public ServidoresDemonstracaoInicializador(
 			@Value("${cesaredu.demonstracao.servidores.ativa:false}") boolean ativa, PasswordEncoder codificador,
 			TransactionTemplate transacao, IUsuarioRepositorio usuarios, ITrilhaDeAprendizagemRepositorio trilhas,
-			IMatriculaTrilhaRepositorio matriculas, IProfessorRepositorio professores, IAvisoRepositorio avisos) {
+			IMatriculaTrilhaRepositorio matriculas, IProfessorRepositorio professores, IAvisoRepositorio avisos,
+			CursosDemonstracaoCriador cursos) {
 		this.ativa = ativa;
 		this.codificador = Objects.requireNonNull(codificador);
 		this.transacao = Objects.requireNonNull(transacao);
@@ -62,6 +65,7 @@ public final class ServidoresDemonstracaoInicializador implements ApplicationRun
 		this.matriculas = Objects.requireNonNull(matriculas);
 		this.professores = Objects.requireNonNull(professores);
 		this.avisos = Objects.requireNonNull(avisos);
+		this.cursos = Objects.requireNonNull(cursos);
 	}
 
 	@Override
@@ -81,6 +85,7 @@ public final class ServidoresDemonstracaoInicializador implements ApplicationRun
 			var professor = usuario("Professor " + trilha, cpf(indice, 2), login("professor", trilha),
 					Autorizacao.PROFESSOR);
 			professores.incluir(new Professor(Optional.empty(), professor, identificadorTrilha));
+			cursos.criar(trilha, professor);
 
 			var servidor = usuario("Servidor " + trilha, cpf(indice, 3), login("servidor", trilha),
 					Autorizacao.SERVIDOR);

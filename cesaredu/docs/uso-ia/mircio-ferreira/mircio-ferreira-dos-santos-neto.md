@@ -254,6 +254,13 @@ Sessão de 01/12/2026. Plano em `docs/cesaredu/mircio/plano/plano-das-telas-do-s
 - Validações: 161 testes do frontend, `tsc` e `npm run build`; 230 + 149 + 80 testes Java no build completo.
 - Pendente: o visual não foi conferido no navegador.
 
+## Interação 32 — Um curso completo por trilha
+
+- Pedido: criar um curso completo em cada trilha, com módulos, aulas com vídeo, materiais e prova.
+- Decisões da IA: `CursosDemonstracaoCriador`, chamado pelo inicializador das contas, cria para o professor de cada trilha um curso publicado com 2 módulos, 4 aulas, 3 materiais e uma prova de 3 questões (a alternativa certa muda de posição). Os vídeos são amostras públicas em MP4, para exercitar o player.
+- Validações: um teste temporário (já apagado) confirmou 6 cursos, 12 módulos, 24 aulas, 18 materiais, 6 provas e 18 questões, e que `servidor-atendimento` só vê o curso de atendimento. O ambiente da IA não abre porta, então o backend não subiu; a conferência foi pela API em teste.
+- Limite: a IA não conseguiu abrir os vídeos; os links são de um bucket público do Google e dependem de acesso à internet.
+
 ## Pendências
 
 - Conferir as telas do servidor no navegador, com um curso criado por `professor-atendimento`.

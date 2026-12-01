@@ -21,7 +21,18 @@ Exemplo: login `servidor-atendimento`, senha `servidor-atendimento`.
 - **Professor:** cria cursos, módulos, aulas, materiais e a prova. Os cursos dele só aparecem para os servidores da trilha dele.
 - **Servidor:** vê os cursos da trilha dele, assiste às aulas, baixa os materiais, comenta, faz a prova, lê o feed de avisos do gestor e pede acesso a outras trilhas.
 
-O banco começa sem cursos. Para ver as telas do servidor com conteúdo, entre como `professor-atendimento`, crie um curso publicado com módulo, aula e prova, e depois entre como `servidor-atendimento`.
+Cada trilha já vem com um curso completo, do professor dela, publicado e com a prova:
+
+| Trilha | Curso |
+|---|---|
+| atendimento | Atendimento ao Cidadão |
+| processos | Gestão de Processos |
+| licitacoes | Licitações e Contratos |
+| redacao | Redação Oficial |
+| pessoas | Gestão de Pessoas |
+| tecnologia | Tecnologia e Inovação |
+
+Cada curso tem 2 módulos, 4 aulas (cada uma com um vídeo de amostra em MP4), materiais (um guia em arquivo, um link e um vídeo complementar) e uma prova de 3 questões com nota de corte 60. Um servidor só vê o curso da própria trilha.
 
 ## Como funciona
 

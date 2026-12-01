@@ -113,7 +113,7 @@ npm install
 npm run start
 ```
 
-O banco H2 é criado automaticamente pelo Spring/JPA. Ao subir com `spring-boot:run`, o backend cria seis trilhas (`atendimento`, `processos`, `licitacoes`, `redacao`, `pessoas` e `tecnologia`) e, para cada uma, um gestor, um professor e um servidor, só quando `gestor-atendimento` ainda não existe; a chave `cesaredu.demonstracao.servidores.ativa=false` desliga isso. Também publica dois avisos do gestor em cada trilha. O banco não traz cursos: entre como o professor de uma trilha e crie o conteúdo, que os servidores dessa trilha passam a ver.
+O banco H2 é criado automaticamente pelo Spring/JPA. Ao subir com `spring-boot:run`, o backend cria seis trilhas (`atendimento`, `processos`, `licitacoes`, `redacao`, `pessoas` e `tecnologia`) e, para cada uma, um gestor, um professor e um servidor, só quando `gestor-atendimento` ainda não existe; a chave `cesaredu.demonstracao.servidores.ativa=false` desliga isso. Também publica dois avisos do gestor em cada trilha. Cada trilha também ganha um curso completo do professor dela (dois módulos, quatro aulas com vídeo, materiais e uma prova de três questões). Para criar mais conteúdo, entre como o professor da trilha.
 
 A aplicação só tem as contas das trilhas; as contas fixas `a`, `professor`, `servidor` e `u` existem apenas nos testes do `ui-backend` (chave `cesaredu.contas-fixas.ativa`). O usuário é o perfil, um hífen e o nome da trilha, e a senha é igual ao usuário:
 
