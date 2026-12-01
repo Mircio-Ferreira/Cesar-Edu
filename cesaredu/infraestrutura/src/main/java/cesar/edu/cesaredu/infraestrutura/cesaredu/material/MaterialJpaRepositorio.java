@@ -11,7 +11,13 @@ import cesar.edu.cesaredu.dominio.cesaredu.material.TipoMaterial;
 
 public interface MaterialJpaRepositorio extends JpaRepository<MaterialJpa, Long> {
 	@Query("""
-		select m from MaterialJpa m
+		select m.identificador as identificador, m.aula as aula, m.titulo as titulo, m.descricao as descricao,
+		  m.tipo as tipo, m.referencia as referencia,
+		  (select a.nomeOriginal from ArquivoMaterialJpa a
+		    where m.tipo = cesar.edu.cesaredu.dominio.cesaredu.material.TipoMaterial.ARQUIVO and a.identificador = m.referencia) as nomeArquivo,
+		  (select cast(sql('octet_length(?)', a2.conteudo) as long) from ArquivoMaterialJpa a2
+		    where m.tipo = cesar.edu.cesaredu.dominio.cesaredu.material.TipoMaterial.ARQUIVO and a2.identificador = m.referencia) as tamanhoBytes
+		from MaterialJpa m
 		where (:aula is null or m.aula = :aula)
 		  and (:titulo is null or lower(m.titulo) like :titulo escape '\\')
 		  and (:tipo is null or m.tipo = :tipo)

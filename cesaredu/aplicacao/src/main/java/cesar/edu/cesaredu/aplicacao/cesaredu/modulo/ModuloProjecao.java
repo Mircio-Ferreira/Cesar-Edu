@@ -9,4 +9,8 @@ public interface ModuloProjecao extends IProjecao<Modulo> {
 	String getTitulo();
 	String getDescricao();
 	Integer getPosicao();
+	/** Quantidade de aulas ativas do módulo. */
+	Long getQuantidadeAulas();
+	/** Soma da duração, em minutos, das aulas ativas. */
+	Long getDuracaoMinutos();
 }

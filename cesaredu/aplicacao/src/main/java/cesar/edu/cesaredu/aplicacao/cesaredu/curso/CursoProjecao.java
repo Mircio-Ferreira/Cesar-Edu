@@ -10,4 +10,12 @@ public interface CursoProjecao extends IProjecao<Curso> {
 	String getDescricao();
 	SituacaoCurso getSituacao();
 	String getProfessorResponsavel();
+	/** Quantidade de módulos do curso (lado de leitura da tela do professor). */
+	Long getQuantidadeModulos();
+	/** Quantidade de aulas ativas do curso. */
+	Long getQuantidadeAulas();
+	/** Soma da duração, em minutos, das aulas ativas. */
+	Long getDuracaoMinutos();
+	/** Quantidade de servidores matriculados no curso. */
+	Long getQuantidadeAlunos();
 }

@@ -23,7 +23,7 @@ public final class CursoAplicacaoRepositorio extends AgregadoAplicacaoRepositori
 		var filtroProfessor = administrador ? consulta.getProfessorResponsavel().orElse(null) : professor ? seguranca.getUsuario() : null;
 		var filtroSituacao = administrador || professor ? consulta.getSituacao().orElse(null) : SituacaoCurso.PUBLICADO;
 		var filtroServidor = administrador || professor ? null : seguranca.getUsuario();
-		return repositorio.pesquisar(paraLike(consulta.getTitulo()), filtroSituacao, filtroProfessor, filtroServidor, pagina);
+		return repositorio.pesquisar(consulta.getIdentificador().map(id -> Long.valueOf(id.toString())).orElse(null), paraLike(consulta.getTitulo()), filtroSituacao, filtroProfessor, filtroServidor, pagina);
 	}
 	@Override protected String paraPropriedadeOrdenacao(CursoOrdenacao ordenacao) {
 		return switch (ordenacao) { case TITULO -> "titulo"; case SITUACAO -> "situacao"; };
