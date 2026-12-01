@@ -102,7 +102,7 @@ class DashboardControladorTest {
 		assertTrue(corpo.contains("Trilha comparativa"), corpo);
 		assertFalse(corpo.contains("Trilha alheia"), corpo);
 		assertEquals(403, get(BASE + "?trilha=" + outraTrilha, "gestor@cesaredu.local", "gestor").getStatus());
-		assertEquals(403, get(BASE, "a", "a").getStatus());
+		assertEquals(401, get(BASE, "a", "a").getStatus());
 	}
 
 	@Test
