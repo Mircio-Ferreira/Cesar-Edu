@@ -156,8 +156,21 @@ Table TEN_TENTATIVA_PROVA {
   TEN_NUMERO int [not null]
   TEN_NOTA int [not null]
   TEN_NOTA_CORTE_APLICADA int [not null]
+  TEN_ENVIADA_EM timestamp // nulo nas tentativas registradas só com a nota, sem revisão
 
   indexes { (PRO_ID, MTC_ID, TEN_NUMERO) [unique] }
+}
+
+// Revisão da tentativa (MIRCIO-F1 RN9): cópia do enunciado, da alternativa marcada e da correta no envio, de modo
+// que editar a prova depois não muda a revisão. A ordem das respostas é a das questões (RTP_INDICE).
+Table RTP_RESPOSTA_TENTATIVA {
+  RTP_ID bigint [pk, increment]
+  TEN_ID bigint [not null, ref: > TEN_TENTATIVA_PROVA.TEN_ID]
+  RTP_INDICE int [not null]
+  RTP_ENUNCIADO varchar(1000) [not null]
+  RTP_MARCADA varchar(500) [not null]
+  RTP_CORRETA varchar(500) [not null]
+  RTP_ACERTOU boolean [not null]
 }
 
 // Notificações aos usuários, como o aviso ao gestor de uma nova solicitação de acesso (AMANDA-F1 RN3).
