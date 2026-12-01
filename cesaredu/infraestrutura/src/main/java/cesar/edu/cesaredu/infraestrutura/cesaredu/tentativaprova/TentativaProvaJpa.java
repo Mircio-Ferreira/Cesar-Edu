@@ -1,5 +1,7 @@
 package cesar.edu.cesaredu.infraestrutura.cesaredu.tentativaprova;
 
+import java.time.Instant;
+
 import org.jspecify.annotations.Nullable;
 
 import cesar.edu.cesaredu.dominio.cesaredu.tentativaprova.TentativaProva;
@@ -46,6 +48,9 @@ public class TentativaProvaJpa implements IAgregadoJpa<TentativaProva> {
 	@Column(name = "TEN_NOTA_CORTE_APLICADA")
 	private int notaCorteAplicada;
 
+	@Column(name = "TEN_INSTANTE")
+	private @Nullable Instant instante = Instant.now();
+
 	protected TentativaProvaJpa() {
 	}
 
@@ -57,6 +62,7 @@ public class TentativaProvaJpa implements IAgregadoJpa<TentativaProva> {
 		this.numero = numero;
 		this.nota = nota;
 		this.notaCorteAplicada = notaCorteAplicada;
+		this.instante = Instant.now();
 	}
 
 	public @Nullable Long getIdentificador() {
@@ -81,5 +87,9 @@ public class TentativaProvaJpa implements IAgregadoJpa<TentativaProva> {
 
 	public int getNotaCorteAplicada() {
 		return notaCorteAplicada;
+	}
+
+	public @Nullable Instant getInstante() {
+		return instante;
 	}
 }

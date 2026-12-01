@@ -39,6 +39,13 @@ export function App() {
                       </li>
                       {podeGerenciarContas && (
                         <li className="nav-item">
+                          <Link className="nav-link" to="/gestor/dashboard">
+                            Dashboard
+                          </Link>
+                        </li>
+                      )}
+                      {podeGerenciarContas && (
+                        <li className="nav-item">
                           <Link className="nav-link" to="/gestor/contas">
                             Contas da trilha
                           </Link>

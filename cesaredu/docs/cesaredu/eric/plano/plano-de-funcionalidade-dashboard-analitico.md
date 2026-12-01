@@ -15,7 +15,10 @@ Dashboard com filtros interativos e visualizações salvas, auditoria das consul
 
 - O papel de negócio é `GESTOR`; `ADMINISTRADOR` não autoriza as regras.
 - O proxy garante o escopo de trilhas e servidores do gestor responsável antes de delegar as consultas.
-- As regras de cálculo, persistência de filtros, auditoria e agregação serão projetadas a partir das entidades já descritas na especificação e do contexto map.
+- A janela temporal filtra matrículas pela data de matrícula e eventos pela data do evento; registros sem data ficam fora de períodos finitos e entram somente em “Todo o histórico”.
+- O modelo não contém prazo de conclusão por curso; a métrica de evasão é apresentada como estimativa de inatividade superior a 15 dias, não como abandono confirmado antes do prazo.
+- A configuração atual salva filtros e meta mensal. Ordenação e layout personalizáveis seguem pendentes.
+- As projeções e a proteção ficam nas camadas de aplicação e infraestrutura, reaproveitando os agregados existentes; não foi criado um novo agregado de domínio para relatórios.
 
 ## Etapas
 
@@ -25,12 +28,13 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [x] ERIC-F1 e suas dez regras estão especificadas em `docs/cesaredu/eric/funcionalidades.md`.
 
 ### 2 — Especificar testes BDD
-- [ ] Criar feature(s) em português, cobrindo cada regra com cenários positivos e negativos.
-- [ ] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
+- [x] Criar feature em português, cobrindo cada regra com cenários positivos e negativos em `docs/cesaredu/eric/features/dashboard-analitico.feature`.
+- [x] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
+- [ ] Implementar StepDefinitions Cucumber para ERIC-F1; a cobertura atual usa testes MockMvc.
 
 ### 3 — Projetar software
-- [ ] Completar `docs/cesaredu/context-map.cml` com modelos, serviços, repositórios e objetos de valor necessários.
-- [ ] Projetar projeções analíticas, filtros persistidos, auditoria e `DashboardProtegido`.
+- [x] Completar `docs/cesaredu/context-map.cml` com as projeções e componentes de dashboard.
+- [x] Projetar projeções analíticas, filtros persistidos, auditoria e `DashboardProtegido`.
 - [ ] Validar o modelo e confirmar `validated without errors`.
 
 ### 4 — Desenvolver domínio
@@ -43,23 +47,31 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - [ ] Executar `mvn test -pl dominio-cesaredu -am`.
 
 ### 6 — Projetar banco
-- [ ] Acrescentar as tabelas necessárias ao arquivo compartilhado `docs/cesaredu/projeto.dbml`.
+- [x] Acrescentar as tabelas necessárias e timestamps analíticos a `docs/cesaredu/projeto.dbml`.
 
 ### 7 — Desenvolver infraestrutura
-- [ ] Implementar persistência e consultas analíticas JPA, cuidando de paginação e isolamento por gestor.
-- [ ] Criar testes `@DataJpaTest` e executar `mvn test -pl infraestrutura -am`.
+- [x] Implementar persistência e consultas analíticas, cuidando do isolamento por gestor.
+- [ ] Criar testes `@DataJpaTest`; os testes de integração estão no módulo `ui-backend`.
 
 ### 8 — Desenvolver backend
-- [ ] Implementar consultas, projeções, serviços de aplicação, API REST e Swagger.
-- [ ] Testar endpoints com MockMvc e `springSecurity()`, incluindo isolamento de dados e formato das métricas.
+- [x] Implementar consultas, projeções, serviços de aplicação e API REST.
+- [x] Testar endpoints com MockMvc e `springSecurity()`, incluindo isolamento de dados e formato das métricas.
 - [ ] Executar `mvn test -pl ui-backend -am`.
 
 ### 9 — Desenvolver frontend
-- [ ] Implementar dashboard React, filtros, visualizações persistidas, tabelas, indicadores e navegação para homologações.
-- [ ] Integrar estados de carregamento/erro e autorizações do gestor.
+- [x] Implementar dashboard React, filtros, visualizações persistidas, tabelas, indicadores e navegação para homologações.
+- [x] Integrar estados de carregamento/erro e autorização do gestor.
 
 ## Fechamento
 
 - [ ] Verificar os resultados quantitativos das métricas e executar os testes relevantes.
-- [ ] Atualizar o registro de uso de IA em `docs/uso-ia/eric-goncalves/`.
-- [ ] Revisar o diff e confirmar que artefatos `target/` não foram incluídos.
+- [x] Atualizar o registro de uso de IA em `docs/uso-ia/eric-goncalves/`.
+- [x] Revisar o diff e confirmar que nenhum artefato compilado foi incluído; os `.gitkeep` existentes em `target/` foram preservados.
+
+### Validação desta implementação
+
+- `mvn -pl ui-backend -am -DskipTests clean compile`: passou.
+- `npm run build`: passou.
+- Testes focados `App.test.tsx` e `Dashboard.test.tsx`: 8 passaram.
+- `DashboardControladorTest`: não executou os casos; o contexto falhou ao carregar `AprendizagemConfiguracao` com `NoClassDefFoundError: ITrilhaDeAprendizagemRepositorio`, antes de inicializar os testes do dashboard.
+- A validação quantitativa via API permanece pendente até corrigir a inicialização do contexto e executar o teste de integração.

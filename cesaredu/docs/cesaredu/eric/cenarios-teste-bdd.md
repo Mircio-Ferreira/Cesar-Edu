@@ -1,5 +1,24 @@
 # Cenários de teste BDD — Eric Gonçalves Albuquerque
 
+## ERIC-F1 — Dashboard analítico do gestor
+
+Os cenários em português estão em [dashboard-analitico.feature](features/dashboard-analitico.feature). A cobertura automatizada disponível para esta funcionalidade está nos testes MockMvc do backend; os cenários ainda não possuem StepDefinitions Cucumber.
+
+| Regra | Cenário positivo | Cenário negativo |
+|---|---|---|
+| RN1 — Escopo do gestor | Consulta dados das próprias trilhas | Tentativa de consultar trilha de outro gestor é recusada |
+| RN2 — Visualizações salvas | Filtros e meta persistem para reuso | Visualizações de outro gestor não aparecem |
+| RN3 — Auditoria | Consulta registra filtros, instante e duração | Histórico de outro gestor não aparece |
+| RN4 — Meta mensal | Horas concluídas são comparadas com a meta | Sem conclusões no mês, horas exibidas são zero |
+| RN5 — Acompanhamento individual | Mostra status, avanço e nota final | Servidores fora do escopo não aparecem |
+| RN6 — Homologação | Lista solicitações pendentes das próprias trilhas | Perfil sem papel de gestor não acessa a fila |
+| RN7 — Estagnação | Atividade ausente por mais de 15 dias sinaliza servidor | Atividade recente não sinaliza servidor |
+| RN8 — Aprovação inicial | Nota mínima na primeira tentativa conta como aprovação | Aprovação apenas em tentativa posterior não conta |
+| RN9 — Métricas por curso | Exibe média final e reprovação | Curso sem tentativas mantém percentuais em zero |
+| RN10 — Evasão e comparativos | Compara todas as trilhas do gestor, mesmo com filtro de trilha | Trilhas de outros gestores ficam excluídas |
+
+Limitações conhecidas: o modelo atual não guarda prazo de conclusão do curso, então a taxa de evasão ainda usa inatividade superior a 15 dias como estimativa; a visualização salva persiste filtros e meta, mas não permite personalizar ordenação ou layout. Ambos os pontos precisam de decisão/modelagem antes de serem considerados cobertura completa da regra.
+
 ## ERIC-F2 — Cadastro de contas de professores e servidores
 
 Os cenários estão distribuídos por agregado: [professor.feature](../../../dominio-cesaredu/src/test/resources/features/professor.feature) e [matricula-trilha.feature](../../../dominio-cesaredu/src/test/resources/features/matricula-trilha.feature).
