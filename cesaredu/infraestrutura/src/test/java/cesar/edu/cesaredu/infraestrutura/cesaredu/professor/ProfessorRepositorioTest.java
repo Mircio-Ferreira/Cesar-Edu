@@ -72,6 +72,15 @@ class ProfessorRepositorioTest {
 	}
 
 	@Test
+	void buscaOVinculoPeloUsuarioParaSaberATrilha() {
+		proxy.incluir(new Professor(Optional.empty(), usuario, trilha));
+
+		assertEquals(trilha, proxy.buscarPorUsuario(usuario).getTrilha());
+		assertThrows(AgregadoInexistenteExcecao.class, () -> proxy.buscarPorUsuario(new UsuarioIdentificador("999")));
+		assertThrows(AgregadoInexistenteExcecao.class, () -> proxy.buscarPorUsuario(new UsuarioIdentificador("abc")));
+	}
+
+	@Test
 	void bancoImpedeMaisDeUmVinculoPorUsuario() {
 		repositorio.incluir(new Professor(Optional.empty(), usuario, trilha));
 

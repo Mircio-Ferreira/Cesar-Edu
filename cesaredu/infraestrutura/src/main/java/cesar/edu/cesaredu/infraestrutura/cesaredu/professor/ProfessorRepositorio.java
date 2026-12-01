@@ -76,6 +76,14 @@ public final class ProfessorRepositorio
 		return repositorioJpa.existePorUsuario(usuarioJpa.get(), identificadorIgnoradoJpa);
 	}
 
+	@Override
+	public Professor buscarPorUsuario(UsuarioIdentificador usuario) {
+		Objects.requireNonNull(usuario);
+		return converter(usuario.toString()).flatMap(repositorioJpa::buscarPorUsuario).map(this::paraAgregado)
+				.orElseThrow(() -> new AgregadoInexistenteExcecao(
+						"Não existe professor para o usuário %s".formatted(usuario)));
+	}
+
 	private static Optional<Long> converter(String valor) {
 		try {
 			return Optional.of(Long.valueOf(valor));

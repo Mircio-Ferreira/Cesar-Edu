@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,6 +20,7 @@ import cesar.edu.cesaredu.dominio.cesaredu.matriculacurso.MatriculaCursoIdentifi
 import cesar.edu.cesaredu.dominio.cesaredu.prova.Alternativa;
 import cesar.edu.cesaredu.dominio.cesaredu.prova.Prova;
 import cesar.edu.cesaredu.dominio.cesaredu.prova.Questao;
+import cesar.edu.cesaredu.dominio.cesaredu.tentativaprova.RespostaDaTentativa;
 import cesar.edu.cesaredu.dominio.cesaredu.tentativaprova.TentativaProva;
 import cesar.edu.cesaredu.dominio.cesaredu.tentativaprova.TentativaProvaIdentificador;
 import cesar.edu.cesaredu.infraestrutura.cesaredu.curso.CursoJpaRepositorio;
@@ -153,5 +155,48 @@ class TentativaProvaRepositorioTest {
 				matricula, 2, 70);
 		assertEquals(80, nova.getNotaCorteAplicada());
 		assertFalse(nova.isAprovada());
+	}
+
+	@Test
+	void guardaARevisaoDasRespostasNaOrdemDasQuestoesEADataDeEnvio() {
+		var tentativa = TentativaProva.realizar(prova, matricula, 1, List.of(1), Instant.parse("2026-12-01T12:00:00Z"));
+		var incluida = repositorio.incluir(tentativa);
+		sincronizar();
+
+		var buscada = repositorio.buscarPorIdentificador(incluida.getIdentificador().orElseThrow());
+
+		assertEquals(Optional.of(Instant.parse("2026-12-01T12:00:00Z")), buscada.getEnviadaEm());
+		assertEquals(0, buscada.getNota());
+		assertEquals(List.of(new RespostaDaTentativa("Pergunta?", "Não", "Sim", false)), buscada.getRespostas());
+	}
+
+	@Test
+	void tentativaRegistradaSoComANotaNaoTemRevisao() {
+		var incluida = repositorio.incluir(TentativaProva.registrar(prova, matricula, 1, 65));
+		sincronizar();
+
+		var buscada = repositorio.buscarPorIdentificador(incluida.getIdentificador().orElseThrow());
+
+		assertTrue(buscada.getEnviadaEm().isEmpty());
+		assertTrue(buscada.getRespostas().isEmpty());
+	}
+
+	@Test
+	void contaEListaAsTentativasDaMatriculaEmOrdem() {
+		repositorio.incluir(TentativaProva.realizar(prova, matricula, 2, List.of(0), Instant.EPOCH));
+		repositorio.incluir(TentativaProva.realizar(prova, matricula, 1, List.of(1), Instant.EPOCH));
+		sincronizar();
+
+		assertEquals(2, repositorio.contarPorMatricula(matricula));
+		assertEquals(List.of(1, 2),
+				repositorio.listarPorMatricula(matricula).stream().map(TentativaProva::getNumero).toList());
+		assertEquals(0, repositorio.contarPorMatricula(new MatriculaCursoIdentificador("999")));
+	}
+
+	@Test
+	void buscaAProvaPeloCurso() {
+		assertEquals(prova.getIdentificador(), provaRepositorio.buscarPorCurso(prova.getCurso()).getIdentificador());
+		assertThrows(AgregadoInexistenteExcecao.class,
+				() -> provaRepositorio.buscarPorCurso(new CursoIdentificador("999")));
 	}
 }

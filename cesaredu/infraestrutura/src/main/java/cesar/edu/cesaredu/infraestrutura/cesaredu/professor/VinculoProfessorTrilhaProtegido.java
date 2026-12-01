@@ -53,4 +53,9 @@ public final class VinculoProfessorTrilhaProtegido implements IProfessorReposito
 			Optional<ProfessorIdentificador> identificadorIgnorado) {
 		return repositorioReal.existePorUsuario(usuario, identificadorIgnorado);
 	}
+
+	@Override
+	public Professor buscarPorUsuario(UsuarioIdentificador usuario) {
+		return repositorioReal.buscarPorUsuario(usuario);
+	}
 }

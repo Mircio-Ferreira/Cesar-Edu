@@ -1,5 +1,7 @@
 package cesar.edu.cesaredu.infraestrutura.cesaredu.prova;
 
+import java.util.Optional;
+
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +20,9 @@ public interface ProvaJpaRepositorio extends JpaRepository<ProvaJpa, Long> {
 			   and (:identificadorIgnorado is null or p.identificador <> :identificadorIgnorado)
 			""")
 	boolean existePorCurso(@Param("curso") Long curso, @Param("identificadorIgnorado") @Nullable Long identificadorIgnorado);
+
+	@Query("select p from ProvaJpa p where p.curso.identificador = :curso")
+	Optional<ProvaJpa> buscarPorCurso(@Param("curso") Long curso);
 
 	@Query("""
 			select new cesar.edu.cesaredu.aplicacao.cesaredu.prova.ProvaProjecao(p.identificador, c.identificador, c.titulo, p.notaCorte, size(p.questoes))

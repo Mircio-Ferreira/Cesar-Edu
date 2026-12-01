@@ -87,6 +87,15 @@ public final class ProvaRepositorio extends AgregadoRepositorioAbstrato<ProvaIde
 	}
 
 	@Override
+	public Prova buscarPorCurso(CursoIdentificador curso) {
+		Objects.requireNonNull(curso);
+
+		return converter(curso.toString()).flatMap(repositorioJpa::buscarPorCurso).map(this::paraAgregado)
+				.orElseThrow(() -> new AgregadoInexistenteExcecao(
+						"Não existe prova para o curso %s".formatted(curso)));
+	}
+
+	@Override
 	public boolean existePorCurso(CursoIdentificador curso, Optional<ProvaIdentificador> identificadorIgnorado) {
 		Objects.requireNonNull(curso);
 		Objects.requireNonNull(identificadorIgnorado);
