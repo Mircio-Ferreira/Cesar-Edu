@@ -7,22 +7,13 @@ import { Migalhas } from '../componentes/Migalhas';
 import { EstrelasDeAtalho } from '../componentes/Estrelas';
 import { ModalAulaConcluida } from '../componentes/ModalAulaConcluida';
 import { ModalAvaliarCurso } from '../componentes/ModalAvaliarCurso';
+import { PlayerDeVideo } from '../componentes/PlayerDeVideo';
 import { Selo } from '../componentes/Selo';
 import { useAulasDoCurso } from '../hooks/useAulasDoCurso';
 import { useConcluirAula } from '../hooks/useConcluirAula';
 import { useMatriculaDoCurso } from '../hooks/useMatriculaDoCurso';
 import { useMinhaAvaliacao } from '../hooks/useMinhaAvaliacao';
 import { formatarData, formatarDuracao } from '../modelo/aulas';
-
-/** Só endereços http ou https viram link, para um conteúdo malformado nunca virar `javascript:`. */
-function enderecoSeguro(conteudo: string): string | null {
-  try {
-    const url = new URL(conteudo);
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Tela da aula (aluno-aula.html): o conteúdo, "Marcar como concluída" e o progresso do curso. */
 export function Aula() {
@@ -62,7 +53,6 @@ export function Aula() {
   const modulo = organizado.modulos.find((item) =>
     item.aulas.some((outra) => outra.aula === aula.aula),
   );
-  const endereco = enderecoSeguro(aula.conteudo);
   const proxima = organizado.aulas.find((item) => !item.concluida && item.aula !== aula.aula);
 
   function marcarComoConcluida() {
@@ -92,19 +82,7 @@ export function Aula() {
 
       <div className="yt">
         <div className="ce-col">
-          <div className="video">
-            {endereco ? (
-              <a
-                className="play"
-                href={endereco}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Abrir o conteúdo da aula"
-              />
-            ) : (
-              <span className="small">Esta aula não tem um endereço de conteúdo válido.</span>
-            )}
-          </div>
+          <PlayerDeVideo endereco={aula.conteudo} titulo={aula.aulaTitulo} />
 
           <div className="ce-row between" style={{ justifyContent: 'flex-end' }}>
             <div className="ce-row">

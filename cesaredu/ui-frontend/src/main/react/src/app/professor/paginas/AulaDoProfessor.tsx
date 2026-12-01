@@ -17,6 +17,7 @@ import { estadoDasConsultas } from '../componentes/Estados';
 import { MateriaisDaAula } from '../componentes/MateriaisDaAula';
 import { ModalDeConfirmacao } from '../componentes/Modal';
 import { ModalDeAula } from '../componentes/ModalDeAula';
+import { PlayerDeVideo } from '../../aluno/componentes/PlayerDeVideo';
 import { invalidarProfessor } from '../hooks/invalidar';
 import { formatarDuracao } from '../modelo/formatos';
 
@@ -83,16 +84,7 @@ export function AulaDoProfessor() {
         }
       />
       <div className="grid2" style={{ gridTemplateColumns: '1fr 340px', alignItems: 'start' }}>
-        <div className="video">
-          <div className="play" />
-          <div className="ctrl">
-            <span>00:00</span>
-            <div className="ce-progress">
-              <i style={{ width: '0%' }} />
-            </div>
-            <span>{String(atual.duracaoMinutos).padStart(2, '0')}:00</span>
-          </div>
-        </div>
+        <PlayerDeVideo endereco={atual.conteudo} titulo={atual.titulo} />
         <div className="ce-card">
           <h2>Detalhes da aula</h2>
           <div className="ce-col" style={{ gap: 10 }}>

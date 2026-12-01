@@ -195,3 +195,34 @@ Sessão de 29/11/2026. A pedido do usuário, a IA criou a branch `funcionalidade
 
 - Conferir cada tela no navegador contra o protótipo (a IA não viu o visual).
 - Rodar `mvn clean install` e `npm test` no terminal normal.
+
+# Contas de demonstração e vídeo da aula
+
+Sessão de 01/12/2026, na pasta renomeada (`5* periodo` passou a `5 periodo`).
+
+## Interação 25 — Recuperação do contexto da conversa
+
+- Objetivo: retomar a conversa feita no caminho antigo da pasta, cujo histórico do Claude Code ficou preso ao nome com `*`.
+- Decisão da IA: copiar (não mover) a sessão antiga para o diretório do projeto no caminho novo, para continuar com `claude --resume`.
+- Aprovação humana: o usuário pediu a recuperação e depois que a sessão fosse carregada.
+
+## Interação 26 — Contas de demonstração por trilha
+
+- Objetivo: criar contas já vinculadas a trilhas, listadas em um documento na raiz do repositório.
+- Decisões do usuário: o login e a senha seguem o nome da trilha (o campo de login é o e-mail de contato, sem validação de formato); um gestor, um professor e um servidor por trilha, sem gestor compartilhado entre trilhas. Padrão final: `gestor-atendimento`, `professor-atendimento` e `servidor-atendimento`, com senha igual ao login, nas 6 trilhas (atendimento, processos, licitacoes, redacao, pessoas, tecnologia).
+- Artefatos: `ServidoresDemonstracaoInicializador` (cria trilhas, contas, vínculo do professor e matrícula do servidor pelos repositórios de domínio, atrás da chave `cesaredu.demonstracao.servidores.ativa`, sem duplicar ao reiniciar) e `CONTAS-DE-SERVIDORES.md`.
+- Correção do usuário: a IA criou um teste do inicializador sem que fosse pedido; o usuário questionou e o teste foi apagado.
+- Limite: a IA não compilou nem subiu o backend, porque o usuário interrompeu as execuções do Maven. Um erro 401 ao entrar com `gestor-atendimento` apareceu depois; a IA apontou como causa provável o backend iniciado antes das contas novas ou por `spring-boot:test-run`, mas não confirmou.
+
+## Interação 27 — Vídeo na tela da aula
+
+- Objetivo: trocar a imagem do player das telas da aula por um vídeo real, com mensagem de erro quando não houver vídeo ou ele não carregar.
+- Decisões da IA: componente `PlayerDeVideo` único, usado pela tela do professor e pela do servidor; links do YouTube e do Vimeo tocam embutidos, e os demais viram um `<video>`; erro para endereço vazio, inválido (inclusive `javascript:`) ou arquivo que o navegador não carrega. O erro de vídeo embutido não é detectável pelo navegador, e isso foi dito ao usuário.
+- Artefatos: `PlayerDeVideo.tsx`, `AulaDoProfessor.tsx` e `Aula.tsx` ajustados, e dois testes do aluno atualizados para o novo comportamento.
+- Validações: `tsc`, 145 testes e `npm run build` passando nas execuções da IA. O visual não foi conferido no navegador.
+- Aprovação humana: o usuário pediu a tela do professor e, depois, a do servidor.
+
+## Pendências
+
+- Reiniciar o backend com `mvn -pl ui-backend spring-boot:run` e confirmar o login `gestor-atendimento`.
+- Conferir o vídeo e as mensagens de erro no navegador, com um link do YouTube e com um `.mp4`.

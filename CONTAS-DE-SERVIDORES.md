@@ -1,0 +1,27 @@
+# Contas de demonstração por trilha
+
+Seis trilhas de aprendizagem, cada uma com o seu gestor, o seu professor e o seu servidor. São criadas automaticamente na subida do backend (`ServidoresDemonstracaoInicializador`) e servem só para ambiente local.
+
+**A senha de cada conta é igual ao login.** O login é o perfil, um hífen e o nome da trilha, em minúsculas e sem acento. Nenhuma conta exige troca de senha no primeiro acesso.
+
+| Trilha | Gestor | Professor | Servidor |
+|---|---|---|---|
+| atendimento | `gestor-atendimento` | `professor-atendimento` | `servidor-atendimento` |
+| processos | `gestor-processos` | `professor-processos` | `servidor-processos` |
+| licitacoes | `gestor-licitacoes` | `professor-licitacoes` | `servidor-licitacoes` |
+| redacao | `gestor-redacao` | `professor-redacao` | `servidor-redacao` |
+| pessoas | `gestor-pessoas` | `professor-pessoas` | `servidor-pessoas` |
+| tecnologia | `gestor-tecnologia` | `professor-tecnologia` | `servidor-tecnologia` |
+
+Exemplo: login `servidor-atendimento`, senha `servidor-atendimento`.
+
+## Como funciona
+
+- Cada gestor é dono de uma única trilha. O professor tem vínculo com a trilha e o servidor tem matrícula ativa nela.
+- O campo de login da aplicação é o e-mail de contato, que não tem validação de formato. Por isso o login pode ser só texto.
+- As contas são criadas só quando `gestor-atendimento` ainda não existe, então reiniciar o backend não duplica nada.
+- A chave `cesaredu.demonstracao.servidores.ativa=false` em `cesaredu/ui-backend/src/main/resources/application.properties` desliga a criação.
+- Se o banco for perdido ao reiniciar o backend, as contas são recriadas na subida seguinte.
+- Os CPFs são fictícios.
+
+Os usuários locais `a`, `professor`, `servidor` e `u` do README continuam existindo.

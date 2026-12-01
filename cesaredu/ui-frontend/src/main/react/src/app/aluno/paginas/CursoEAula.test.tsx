@@ -108,16 +108,13 @@ describe('Curso e aula do servidor', () => {
     expect(screen.getByRole('link', { name: 'Voltar para trilhas' })).toBeInTheDocument();
   });
 
-  it('abre a aula com a lista de aulas e o link do conteúdo', async () => {
+  it('abre a aula com a lista de aulas e o vídeo do conteúdo', async () => {
     backend(['1']);
 
     renderizarAplicacao('/aluno/cursos/12/aulas/2');
 
     expect(await screen.findByRole('heading', { name: '1.2 Prática' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Abrir o conteúdo da aula' })).toHaveAttribute(
-      'href',
-      'https://exemplo.com/aula',
-    );
+    expect(screen.getByLabelText('Prática')).toHaveAttribute('src', 'https://exemplo.com/aula');
     expect(screen.getByText('Descrição da aula')).toBeInTheDocument();
     const etapa = screen.getByRole('link', { name: /1\.2 Prática/ });
     expect(etapa).toHaveAttribute('aria-current', 'step');
@@ -125,7 +122,7 @@ describe('Curso e aula do servidor', () => {
     expect(screen.getByRole('button', { name: 'Marcar como concluída' })).toBeEnabled();
   });
 
-  it('não vira link o conteúdo que não é http nem https', async () => {
+  it('mostra erro no lugar do vídeo quando o conteúdo não é http nem https', async () => {
     simularBackend({
       '/backend/autenticacao': () => json(SERVIDOR),
       '/backend/cesaredu/matricula-curso/pesquisa': () => json(pesquisa([matriculaDeExemplo()])),
@@ -135,12 +132,9 @@ describe('Curso e aula do servidor', () => {
 
     renderizarAplicacao('/aluno/cursos/12/aulas/1');
 
-    expect(
-      await screen.findByText('Esta aula não tem um endereço de conteúdo válido.'),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('link', { name: 'Abrir o conteúdo da aula' }),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByText('Não foi possível exibir o vídeo.')).toBeInTheDocument();
+    expect(screen.getByText('O endereço do vídeo desta aula não é válido.')).toBeInTheDocument();
+    expect(document.querySelector('video, iframe')).toBeNull();
   });
 
   it('conclui a aula, atualiza o progresso e oferece a próxima aula', async () => {
