@@ -10,7 +10,7 @@ export interface HandleDaRota {
 
 export function App() {
   const { autenticado, autorizacoes, alteracaoCredencialPendente } = useAutenticacao();
-  const podeGerenciarContas = autorizacoes.includes('GESTOR') && !alteracaoCredencialPendente;
+  const podeVerConteudos = !autorizacoes.includes('GESTOR');
   const navegar = useNavigate();
   const semBarra = useMatches().some((rota) => (rota.handle as HandleDaRota | undefined)?.semBarra);
 
@@ -32,22 +32,10 @@ export function App() {
                 <div className="navbar-collapse show">
                   {!alteracaoCredencialPendente && (
                     <ul className="navbar-nav">
-                      <li className="nav-item">
-                        <Link className="nav-link" to="/conteudo">
-                          Cursos e conteúdos
-                        </Link>
-                      </li>
-                      {podeGerenciarContas && (
+                      {podeVerConteudos && (
                         <li className="nav-item">
-                          <Link className="nav-link" to="/gestor/dashboard">
-                            Dashboard
-                          </Link>
-                        </li>
-                      )}
-                      {podeGerenciarContas && (
-                        <li className="nav-item">
-                          <Link className="nav-link" to="/gestor/contas">
-                            Contas da trilha
+                          <Link className="nav-link" to="/conteudo">
+                            Cursos e conteúdos
                           </Link>
                         </li>
                       )}

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Navigate, NavLink, useNavigate } from 'react-router';
-import { mensagemErro, sair, useAutenticacao } from '../../d5';
-import { Logo } from '../aluno/componentes/Logo';
+import { Navigate } from 'react-router';
+import { mensagemErro, useAutenticacao } from '../../d5';
 import '../aluno/aluno.css';
 import {
   consultarDashboard,
@@ -130,7 +129,6 @@ export function Dashboard() {
     enabled: modal === 'audit',
   });
   const cliente = useQueryClient();
-  const navegar = useNavigate();
   const salvar = useMutation({
     mutationFn: (dados: { nome: string; filtros: FiltrosDashboard; metaHoras: number }) =>
       salvarVisualizacao(dados.nome, dados.filtros, dados.metaHoras),
@@ -259,11 +257,6 @@ export function Dashboard() {
     }
   }
 
-  async function sairDaConta() {
-    await sair();
-    navegar('/');
-  }
-
   function exportarRelatorio() {
     const cabecalho = ['id_servidor', 'nome', 'secretaria', 'status', 'avanco_pct', 'nota_final', 'ultimo_acesso'];
     const escapar = (valor: string | number | null) => `"${String(valor ?? '').replace(/"/g, '""')}"`;
@@ -300,37 +293,7 @@ export function Dashboard() {
   const visualizacaoGeralAtiva = mesmosFiltros(filtros, FILTROS_INICIAIS);
 
   return (
-    <div className="ce">
-      <div className="app">
-        <aside className="side">
-          <Logo />
-          <div className="sec">GESTOR</div>
-          <nav aria-label="Navegação do gestor">
-            <NavLink to="/gestor/dashboard" end className={({ isActive }) => isActive ? 'on' : ''}>
-              <i aria-hidden="true" />Dashboard
-            </NavLink>
-            <NavLink to="/gestor/homologacao" className={({ isActive }) => isActive ? 'on' : ''}>
-              <i aria-hidden="true" />Homologação
-              <span className="cnt">{dados?.solicitacoesPendentes.length ?? '—'}</span>
-            </NavLink>
-            <span className="nav-disabled" aria-disabled="true" title="Módulo ainda não disponível">
-              <i aria-hidden="true" />Avisos
-            </span>
-            <NavLink to="/gestor/contas" className={({ isActive }) => isActive ? 'on' : ''}>
-              <i aria-hidden="true" />Cadastro de professor
-            </NavLink>
-            <NavLink to="/gestor/contas" className={({ isActive }) => isActive ? 'on' : ''}>
-              <i aria-hidden="true" />Cadastro de aluno
-            </NavLink>
-          </nav>
-          <div className="me">
-            <span className="avatar navy">GE</span>
-            <div><b className="strong">Gestor</b><small>Área de gestão</small></div>
-          </div>
-          <button className="exit" type="button" onClick={() => void sairDaConta()}>Sair</button>
-        </aside>
-
-        <main className="main">
+    <div className="gestor-page dashboard-page">
           <header className="page-head dashboard-page-head">
             <div>
               <h1>Dashboard</h1>
@@ -700,8 +663,6 @@ export function Dashboard() {
               </section>
             </>
           )}
-        </main>
-
         {modal && (
           <div
             className="ce-modal dashboard-modal aberto"
@@ -775,7 +736,6 @@ export function Dashboard() {
         )}
 
         {toast && <div className="dashboard-toast" role="status">{toast}</div>}
-      </div>
     </div>
   );
 }

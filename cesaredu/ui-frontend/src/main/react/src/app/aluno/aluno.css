@@ -289,6 +289,17 @@
 
 .ce .kpi {
   padding: 20px;
+  }
+
+  .ce .gestor-filtros,
+  .ce .gestor-lista-head,
+  .ce .gestor-lista-foot {
+  flex-direction: column;
+  align-items: stretch;
+  }
+
+  .ce .gestor-lista-head .field {
+  width: 100%;
   gap: 6px;
 }
 
@@ -607,6 +618,50 @@
   flex-direction: column;
   gap: 24px;
   min-width: 0;
+}
+
+.ce .gestor-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.ce .gestor-form-narrow {
+  width: 100%;
+  max-width: 720px;
+}
+
+.ce .gestor-aluno-grid {
+  align-items: start;
+}
+
+.ce .gestor-alunos-lista {
+  min-width: 0;
+}
+
+.ce .gestor-lista-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 24px 12px;
+}
+
+.ce .gestor-lista-head .field {
+  width: 200px;
+  flex: none;
+}
+
+.ce .gestor-lista-foot {
+  padding: 14px 20px;
+  border-top: 1px solid var(--borda);
+}
+
+.ce .gestor-filtros {
+  flex-direction: row;
+  align-items: flex-end;
+  padding: 16px 20px;
 }
 
 .ce .page-head {

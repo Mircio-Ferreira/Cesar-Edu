@@ -3,6 +3,9 @@ import { clienteConsultas, consultaAutenticacao } from '../../d5';
 
 /** Destino de quem acabou de entrar: o servidor e o professor vão para a área deles, os demais para o início. */
 export function destinoPadrao(autorizacoes: readonly string[]): string {
+  if (autorizacoes.includes('GESTOR')) {
+    return '/gestor/dashboard';
+  }
   if (autorizacoes.includes('SERVIDOR')) {
     return '/aluno/trilhas';
   }

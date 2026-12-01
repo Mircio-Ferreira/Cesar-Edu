@@ -172,20 +172,36 @@ export const rotas = [
             lazy: async () => ({ Component: (await import('./conteudo/Conteudo')).Conteudo }),
           },
           {
-            path: 'gestor/dashboard',
+            path: 'gestor',
             handle: { semBarra: true },
             loader: exigirGestor,
-            lazy: async () => ({ Component: (await import('./gestor/Dashboard')).Dashboard }),
-          },
-          {
-            path: 'gestor/homologacao',
-            loader: exigirGestor,
-            lazy: async () => ({ Component: (await import('./gestor/Homologacao')).Homologacao }),
-          },
-          {
-            path: 'gestor/contas',
-            loader: exigirGestor,
-            lazy: async () => ({ Component: (await import('./gestor/Contas')).Contas }),
+            lazy: async () => ({
+              Component: (await import('./gestor/LayoutGestor')).LayoutGestor,
+            }),
+            children: [
+              { index: true, element: <Navigate to="dashboard" replace /> },
+              {
+                path: 'dashboard',
+                lazy: async () => ({ Component: (await import('./gestor/Dashboard')).Dashboard }),
+              },
+              {
+                path: 'homologacao',
+                lazy: async () => ({ Component: (await import('./gestor/Homologacao')).Homologacao }),
+              },
+              {
+                path: 'professores',
+                lazy: async () => ({
+                  Component: (await import('./gestor/CadastroProfessor')).CadastroProfessor,
+                }),
+              },
+              {
+                path: 'alunos',
+                lazy: async () => ({
+                  Component: (await import('./gestor/CadastroAluno')).CadastroAluno,
+                }),
+              },
+              { path: 'contas', element: <Navigate to="/gestor/professores" replace /> },
+            ],
           },
           {
             path: 'trocar-credencial',

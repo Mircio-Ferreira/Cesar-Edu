@@ -156,7 +156,7 @@ describe('Área do professor', () => {
   it('manda o professor para os cursos dele depois do login', () => {
     expect(destinoPadrao(['PROFESSOR'])).toBe('/professor/cursos');
     expect(destinoPadrao(['SERVIDOR'])).toBe('/aluno/trilhas');
-    expect(destinoPadrao(['GESTOR'])).toBe('/inicio');
+    expect(destinoPadrao(['GESTOR'])).toBe('/gestor/dashboard');
   });
 
   it('não deixa quem não é professor entrar na área do professor', async () => {
