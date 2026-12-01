@@ -11,9 +11,11 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import cesar.edu.cesaredu.dominio.cesaredu.aula.AulaIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.avaliacaocurso.AvaliacaoCurso;
@@ -40,6 +42,10 @@ import cesar.edu.cesaredu.dominio.cesaredu.progressoaula.ProgressoAulaIdentifica
 import cesar.edu.cesaredu.dominio.cesaredu.progressoaula.ProgressoAulaServico;
 import cesar.edu.cesaredu.dominio.cesaredu.progressoaula.RecalculadorDeProgresso;
 import cesar.edu.cesaredu.dominio.cesaredu.progressoaula.spi.IProgressoAulaRepositorio;
+import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.spi.IMatriculaTrilhaRepositorio;
+import cesar.edu.cesaredu.dominio.cesaredu.professor.Professor;
+import cesar.edu.cesaredu.dominio.cesaredu.professor.spi.IProfessorRepositorio;
+import cesar.edu.cesaredu.dominio.cesaredu.trilha.TrilhaDeAprendizagemIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.usuario.UsuarioIdentificador;
 import dev.sauloaraujo.d5.framework.dominio.AgregadoInexistenteExcecao;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
@@ -52,6 +58,8 @@ import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
  */
 public class ContextoAluno {
 	public static final LocalDate DATA_PADRAO = LocalDate.of(2026, 3, 10);
+	public static final String PROFESSOR_PADRAO = "professor1";
+	public static final String TRILHA_PADRAO = "Trilha padrão";
 
 	/** Relógio cuja data os cenários escolhem. */
 	public static final class RelogioDeTeste extends Clock {
@@ -85,6 +93,10 @@ public class ContextoAluno {
 	public final List<LogEstudo> logs = new ArrayList<>();
 	public final Map<String, AvaliacaoCurso> avaliacoes = new HashMap<>();
 	public final Map<String, ResumoAvaliacaoCurso> resumos = new HashMap<>();
+	/** Trilha de cada professor. O professor padrão dos cursos pertence à trilha padrão. */
+	public final Map<String, String> trilhaDoProfessor = new HashMap<>(Map.of(PROFESSOR_PADRAO, TRILHA_PADRAO));
+	/** Matrículas ativas em trilhas, no formato `servidor|trilha`. Na trilha padrão todo servidor tem matrícula ativa. */
+	public final Set<String> trilhasAtivas = new HashSet<>();
 
 	public final RelogioDeTeste relogio = new RelogioDeTeste();
 	public final MatriculaCursoServico matriculaServico;
@@ -98,6 +110,8 @@ public class ContextoAluno {
 
 	private final ISegurancaServico segurancaServico = mock(ISegurancaServico.class);
 	private final ICursoRepositorio cursoRepositorio = mock(ICursoRepositorio.class);
+	private final IProfessorRepositorio professorRepositorio = mock(IProfessorRepositorio.class);
+	private final IMatriculaTrilhaRepositorio matriculaTrilhaRepositorio = mock(IMatriculaTrilhaRepositorio.class);
 	private int proximoCurso = 1;
 	private int proximaMatricula = 1;
 	private int proximoProgresso = 1;
@@ -113,6 +127,7 @@ public class ContextoAluno {
 		when(segurancaServico.getUsuario()).thenAnswer(chamada -> usuario);
 		when(segurancaServico.possuiAutorizacao(any())).thenAnswer(chamada -> "SERVIDOR".equals(chamada.getArgument(0)));
 		simularCursos();
+		simularTrilhas();
 		simularMatriculas();
 		simularProgressos();
 		simularLogs();
@@ -122,7 +137,8 @@ public class ContextoAluno {
 				new RecalculadorDeProgresso(matriculaRepositorio, progressoRepositorio),
 				new RegistradorDeLogDeEstudo(matriculaRepositorio, logRepositorio),
 				new RecalculadorDeMediaDoCurso(avaliacaoRepositorio, resumoRepositorio)));
-		matriculaServico = new MatriculaCursoServico(segurancaServico, matriculaRepositorio, cursoRepositorio);
+		matriculaServico = new MatriculaCursoServico(segurancaServico, matriculaRepositorio, cursoRepositorio,
+				professorRepositorio, matriculaTrilhaRepositorio);
 		progressoServico = new ProgressoAulaServico(segurancaServico, progressoRepositorio, matriculaRepositorio,
 				publicador, relogio);
 		avaliacaoServico = new AvaliacaoCursoServico(segurancaServico, avaliacaoRepositorio, matriculaRepositorio,
@@ -134,6 +150,21 @@ public class ContextoAluno {
 				.thenAnswer(chamada -> cursos.containsKey(chamada.getArgument(0).toString()));
 		when(cursoRepositorio.buscarPorIdentificador(any()))
 				.thenAnswer(chamada -> cursos.get(chamada.getArgument(0).toString()));
+	}
+
+	private void simularTrilhas() {
+		when(professorRepositorio.existePorUsuario(any(), any()))
+				.thenAnswer(chamada -> trilhaDoProfessor.containsKey(chamada.getArgument(0).toString()));
+		when(professorRepositorio.buscarPorUsuario(any())).thenAnswer(chamada -> {
+			UsuarioIdentificador professor = chamada.getArgument(0);
+			return new Professor(Optional.of(new ProfessorIdentificador(professor.toString())), professor,
+					new TrilhaDeAprendizagemIdentificador(trilhaDoProfessor.get(professor.toString())));
+		});
+		when(matriculaTrilhaRepositorio.existeAtivaPorServidorETrilha(any(), any())).thenAnswer(chamada -> {
+			var servidor = chamada.getArgument(0).toString();
+			var trilha = chamada.getArgument(1).toString();
+			return TRILHA_PADRAO.equals(trilha) || trilhasAtivas.contains(servidor + "|" + trilha);
+		});
 	}
 
 	private void simularMatriculas() {
@@ -299,9 +330,14 @@ public class ContextoAluno {
 	}
 
 	public CursoIdentificador cadastrarCurso(String titulo, SituacaoCurso situacao, int totalAulas) {
+		return cadastrarCurso(titulo, situacao, totalAulas, PROFESSOR_PADRAO);
+	}
+
+	public CursoIdentificador cadastrarCurso(String titulo, SituacaoCurso situacao, int totalAulas,
+			String professor) {
 		var identificador = new CursoIdentificador(String.valueOf(proximoCurso++));
 		cursos.put(identificador.toString(), new Curso(Optional.of(identificador), titulo, "Descrição de " + titulo,
-				situacao, new ProfessorIdentificador("professor1")));
+				situacao, new ProfessorIdentificador(professor)));
 		cursoPorTitulo.put(titulo, identificador);
 		var aulas = new ArrayList<AulaIdentificador>();
 		for (var numero = 1; numero <= totalAulas; numero++) {

@@ -34,12 +34,12 @@ Funcionalidade: Realizar a prova do curso
   Cenário: RN7 - Não é possível realizar a prova sem matrícula no curso
     Dado que sou o servidor "servidor3" sem matrícula no curso "10"
     Quando eu tento enviar a prova do curso "10" marcando as alternativas "1,1,1,1,1"
-    Então a operação é rejeitada porque é necessária matrícula ativa no curso
+    Então a operação é rejeitada porque a prova exige matrícula do servidor no curso
 
   Cenário: RN7 - Não é possível realizar a prova com matrícula inativa
     Dado que minha matrícula no curso "10" está inativa
     Quando eu tento enviar a prova do curso "10" marcando as alternativas "1,1,1,1,1"
-    Então a operação é rejeitada porque é necessária matrícula ativa no curso
+    Então a operação é rejeitada porque a prova exige matrícula do servidor no curso
 
   Cenário: RN7 - Não é possível realizar a prova de um curso sem prova
     Dado que o curso "20" não tem prova e eu tenho matrícula ativa nele
@@ -64,7 +64,7 @@ Funcionalidade: Realizar a prova do curso
   Cenário: RN7 - Servidor sem matrícula não lê a prova
     Dado que sou o servidor "servidor3" sem matrícula no curso "10"
     Quando eu tento abrir a prova do curso "10" para responder
-    Então a operação é rejeitada porque é necessária matrícula ativa no curso
+    Então a operação é rejeitada porque a prova exige matrícula do servidor no curso
 
   # RN8 - tentativa completa e correção pelo sistema
 

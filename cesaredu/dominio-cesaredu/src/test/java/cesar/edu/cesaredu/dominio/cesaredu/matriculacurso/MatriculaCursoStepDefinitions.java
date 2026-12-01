@@ -41,6 +41,33 @@ public class MatriculaCursoStepDefinitions {
 		contexto.cadastrarCurso(titulo, SituacaoCurso.RASCUNHO, totalAulas);
 	}
 
+	@Dado("que o curso {string} é publicado e seu professor pertence à trilha {string}")
+	public void cursoPublicadoDeProfessorDaTrilha(String titulo, String trilha) {
+		var professor = "professor-" + trilha;
+		contexto.trilhaDoProfessor.put(professor, trilha);
+		contexto.cadastrarCurso(titulo, SituacaoCurso.PUBLICADO, 2, professor);
+	}
+
+	@Dado("que o curso {string} é publicado e seu professor não pertence a nenhuma trilha")
+	public void cursoPublicadoDeProfessorSemTrilha(String titulo) {
+		contexto.cadastrarCurso(titulo, SituacaoCurso.PUBLICADO, 2, "professor-sem-trilha");
+	}
+
+	@Dado("que tenho matrícula ativa na trilha {string}")
+	public void tenhoMatriculaNaTrilha(String trilha) {
+		contexto.trilhasAtivas.add(contexto.usuario + "|" + trilha);
+	}
+
+	@Dado("que tenho matrícula ativa na trilha {string} além da trilha do curso {string}")
+	public void tenhoMatriculaNaTrilhaAlemDaDoCurso(String trilha, String titulo) {
+		contexto.trilhasAtivas.add(contexto.usuario + "|" + trilha);
+	}
+
+	@Dado("que minha matrícula na trilha {string} está desativada")
+	public void minhaMatriculaNaTrilhaDesativada(String trilha) {
+		contexto.trilhasAtivas.remove(contexto.usuario + "|" + trilha);
+	}
+
 	@Dado("que sou o aluno {string}")
 	public void souOAluno(String login) {
 		contexto.usuario = login;
@@ -104,6 +131,13 @@ public class MatriculaCursoStepDefinitions {
 	@Entao("o percentual de conclusão do curso é {int}")
 	public void percentualDeConclusao(int percentual) {
 		assertEquals(percentual, contexto.matriculaDe(contexto.usuario, contexto.cursoAtual).getPercentualConclusao());
+	}
+
+	@Entao("a operação é rejeitada porque o curso não pertence a uma das minhas trilhas")
+	public void rejeitadaCursoForaDasTrilhas() {
+		assertInstanceOf(IllegalStateException.class, contexto.excecao);
+		assertEquals(String.format(MatriculaCursoServico.CURSO_FORA_DAS_TRILHAS_MODELO, contexto.cursoAtual),
+				contexto.excecao.getMessage());
 	}
 
 	@Entao("a operação é rejeitada porque o curso não está publicado")
