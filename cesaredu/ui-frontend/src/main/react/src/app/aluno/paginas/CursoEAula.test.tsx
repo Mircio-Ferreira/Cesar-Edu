@@ -52,6 +52,8 @@ describe('Curso e aula do servidor', () => {
       '/backend/autenticacao': () => json(SERVIDOR),
       '/backend/cesaredu/matricula-curso/pesquisa': () => json(pesquisa([matriculaDeExemplo()])),
       '/backend/cesaredu/progresso-aula/pesquisa': () => json(pesquisa(aulas(concluidas))),
+      '/backend/materiais/pesquisa': () => json(pesquisa([])),
+      '/backend/cesaredu/comentario/pesquisa': () => json(pesquisa([])),
       ...extra,
     });
   }
@@ -161,6 +163,84 @@ describe('Curso e aula do servidor', () => {
     expect(screen.getByRole('button', { name: 'Marcar como concluída' })).toBeDisabled();
     const chamada = fetchSimulado.mock.calls.find(([c]) => c.endsWith('/aulas/2/concluir'));
     expect(chamada?.[1]?.method).toBe('POST');
+  });
+
+  it('mostra os materiais e os comentários da aula, com o atalho para todos os comentários', async () => {
+    backend(['1'], {
+      '/backend/materiais/pesquisa': () =>
+        json(
+          pesquisa([
+            {
+              identificador: 7,
+              aula: 2,
+              titulo: 'Guia da aula',
+              descricao: 'Leitura complementar',
+              tipo: 'ARQUIVO',
+              referencia: 'ref',
+              nomeArquivo: 'guia.pdf',
+              tamanhoBytes: 2048,
+            },
+            {
+              identificador: 8,
+              aula: 2,
+              titulo: 'Portal da Transparência',
+              descricao: 'Dados abertos',
+              tipo: 'LINK_EXTERNO',
+              referencia: 'https://transparencia.recife.pe.gov.br',
+              nomeArquivo: null,
+              tamanhoBytes: null,
+            },
+          ]),
+        ),
+      '/backend/cesaredu/comentario/pesquisa': () =>
+        json(
+          pesquisa([
+            {
+              identificador: '91',
+              aula: '2',
+              autor: 'professor',
+              autorNome: 'Roberto Lacerda',
+              comentarioPai: null,
+              conteudo: 'Bem-vindos à aula',
+              editado: false,
+              instante: '2026-03-10T10:00:00Z',
+              professor: true,
+              quantidadeRespostas: 0,
+            },
+          ]),
+        ),
+    });
+
+    renderizarAplicacao('/aluno/cursos/12/aulas/2');
+
+    expect(await screen.findByRole('heading', { name: 'Materiais da aula' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Baixar Guia da aula' })).toHaveAttribute(
+      'href',
+      '/backend/materiais/7/arquivo',
+    );
+    expect(screen.getByRole('link', { name: 'Abrir Portal da Transparência' })).toHaveAttribute(
+      'href',
+      'https://transparencia.recife.pe.gov.br',
+    );
+    expect(await screen.findByText('Bem-vindos à aula')).toBeInTheDocument();
+    expect(screen.getByText('Professor')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver todos os comentários' })).toHaveAttribute(
+      'href',
+      '/aluno/cursos/12/aulas/2/comentarios',
+    );
+  });
+
+  it('abre a tela de comentários da aula', async () => {
+    backend(['1']);
+
+    renderizarAplicacao('/aluno/cursos/12/aulas/2/comentarios');
+
+    expect(await screen.findByRole('heading', { name: 'Comentários da aula' })).toBeInTheDocument();
+    expect(screen.getByText('Ainda não há comentários nesta aula.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← Voltar para a aula' })).toHaveAttribute(
+      'href',
+      '/aluno/cursos/12/aulas/2',
+    );
   });
 
   it('mostra o motivo da recusa ao concluir a aula', async () => {

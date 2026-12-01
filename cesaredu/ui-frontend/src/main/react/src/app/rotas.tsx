@@ -82,6 +82,30 @@ export const rotas = [
                   Component: (await import('./aluno/paginas/Aula')).Aula,
                 }),
               },
+              {
+                path: 'cursos/:curso/aulas/:aula/comentarios',
+                lazy: async () => ({
+                  Component: (await import('./aluno/paginas/ComentariosDaAula')).ComentariosDaAula,
+                }),
+              },
+              {
+                path: 'cursos/:curso/prova',
+                lazy: async () => ({
+                  Component: (await import('./aluno/paginas/Prova')).Prova,
+                }),
+              },
+              {
+                path: 'cursos/:curso/prova/tentativa',
+                lazy: async () => ({
+                  Component: (await import('./aluno/paginas/FazerProva')).FazerProva,
+                }),
+              },
+              {
+                path: 'cursos/:curso/prova/tentativas/:tentativa',
+                lazy: async () => ({
+                  Component: (await import('./aluno/paginas/ResultadoDaProva')).ResultadoDaProva,
+                }),
+              },
             ],
           },
           {

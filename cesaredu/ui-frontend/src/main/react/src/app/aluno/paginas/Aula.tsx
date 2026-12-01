@@ -1,8 +1,13 @@
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { consultaAutenticacao } from '../../../d5';
+import { consultaComentarios, consultaMateriais } from '../../professor/api/professor-api';
+import { DiscussaoDaAula } from '../../professor/componentes/DiscussaoDaAula';
 import { BarraDeProgresso } from '../componentes/BarraDeProgresso';
 import { Carregando, ErroDaConsulta } from '../componentes/Estados';
 import { ListaDeEtapas } from '../componentes/ListaDeEtapas';
+import { MateriaisDaAulaDoAluno } from '../componentes/MateriaisDaAulaDoAluno';
 import { Migalhas } from '../componentes/Migalhas';
 import { EstrelasDeAtalho } from '../componentes/Estrelas';
 import { ModalAulaConcluida } from '../componentes/ModalAulaConcluida';
@@ -22,6 +27,9 @@ export function Aula() {
   const aulas = useAulasDoCurso(curso);
   const concluir = useConcluirAula(curso);
   const minha = useMinhaAvaliacao(curso);
+  const materiais = useQuery(consultaMateriais(identificador));
+  const comentarios = useQuery(consultaComentarios(identificador));
+  const autenticacao = useQuery(consultaAutenticacao);
   const [modalAberto, setModalAberto] = useState(false);
   const [notaEscolhida, setNotaEscolhida] = useState<number | null>(null);
 
@@ -122,6 +130,32 @@ export function Aula() {
             <p className="muted">{aula.aulaDescricao}</p>
             <span className="small muted">Duração: {formatarDuracao(aula.duracaoMinutos)}</span>
           </div>
+
+          {materiais.isError && <ErroDaConsulta erro={materiais.error} />}
+          {materiais.isSuccess && <MateriaisDaAulaDoAluno materiais={materiais.data} />}
+
+          {comentarios.isError && <ErroDaConsulta erro={comentarios.error} />}
+          {comentarios.isSuccess && (
+            <>
+              <div className="ce-row between">
+                <span className="small muted">Comentários desta aula</span>
+                <Link
+                  className="small"
+                  to={`/aluno/cursos/${curso}/aulas/${aula.aula}/comentarios`}
+                >
+                  Ver todos os comentários
+                </Link>
+              </div>
+              <DiscussaoDaAula
+                aula={aula.aula}
+                titulo={`${aula.numero} ${aula.aulaTitulo}`}
+                usuario={autenticacao.data?.usuario ?? ''}
+                nomeDoUsuario={autenticacao.data?.nome ?? autenticacao.data?.usuario ?? ''}
+                comentarios={comentarios.data}
+                perfil="servidor"
+              />
+            </>
+          )}
         </div>
 
         <div className="ce-col">

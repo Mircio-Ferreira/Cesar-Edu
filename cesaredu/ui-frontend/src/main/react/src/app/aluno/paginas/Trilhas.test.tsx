@@ -50,6 +50,47 @@ describe('Trilhas do servidor', () => {
     });
   }
 
+  it('mostra o mural com o último aviso do gestor de cada trilha', async () => {
+    backendComCursos({
+      '/backend/cesaredu/minha-trilha': () =>
+        json([{ trilha: '4', nome: 'atendimento', gestorNome: 'Marina Souza' }]),
+      '/backend/cesaredu/aviso/feed': () =>
+        json({
+          avisos: [
+            {
+              identificador: '2',
+              trilha: '4',
+              gestor: '1',
+              conteudo: 'Prazo do Módulo 2 estendido.',
+              instante: '2026-10-14T13:30:00Z',
+              atualizadoEm: null,
+              editado: false,
+              gestorNome: 'Marina Souza',
+            },
+          ],
+        }),
+    });
+
+    renderizarAplicacao('/aluno/trilhas');
+
+    expect(await screen.findByRole('heading', { name: 'Mural de avisos' })).toBeInTheDocument();
+    expect(screen.getByText('Prazo do Módulo 2 estendido.')).toBeInTheDocument();
+    expect(screen.getByText('Marina Souza')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver todos os avisos' })).toHaveAttribute(
+      'href',
+      '/aluno/avisos',
+    );
+  });
+
+  it('não mostra o mural quando o servidor não tem avisos de trilha', async () => {
+    backendComCursos({ '/backend/cesaredu/minha-trilha': () => json([]) });
+
+    renderizarAplicacao('/aluno/trilhas');
+
+    expect(await screen.findByRole('heading', { name: 'Licitações' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Mural de avisos' })).not.toBeInTheDocument();
+  });
+
   it('mostra os cursos com progresso, a sequência de estudo e a nota média', async () => {
     backendComCursos();
 

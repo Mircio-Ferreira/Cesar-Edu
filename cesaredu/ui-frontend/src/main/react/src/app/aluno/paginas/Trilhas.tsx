@@ -6,6 +6,7 @@ import { CartaoDeCurso } from '../componentes/CartaoDeCurso';
 import { CartaoDeCursoDisponivel } from '../componentes/CartaoDeCursoDisponivel';
 import { Carregando, ErroDaConsulta } from '../componentes/Estados';
 import { ModalIniciarCurso } from '../componentes/ModalIniciarCurso';
+import { MuralDeAvisos } from '../componentes/MuralDeAvisos';
 import { OutrasTrilhas } from '../componentes/OutrasTrilhas';
 import { useCursosDisponiveis } from '../hooks/useCursosDisponiveis';
 import { useMatricular } from '../hooks/useMatricular';
@@ -59,6 +60,8 @@ export function Trilhas() {
           <p>Acompanhe seus cursos e comece novos.</p>
         </div>
       </div>
+
+      <MuralDeAvisos />
 
       {meusCursos.isSuccess && matriculas.length > 0 && (
         <div className="grid3" style={{ gridTemplateColumns: '2fr 1fr', alignItems: 'stretch' }}>

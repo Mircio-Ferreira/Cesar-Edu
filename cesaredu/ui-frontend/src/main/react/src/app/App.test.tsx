@@ -49,6 +49,24 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
   });
 
+  it('leva para a página inicial ao sair', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (caminho: string) =>
+        caminho.startsWith('/backend/sair')
+          ? new Response(null, { status: 204 })
+          : Response.json({ usuario: 'maria' }),
+      ),
+    );
+    const usuario = userEvent.setup();
+
+    const roteador = renderizar('/inicio');
+    await usuario.click(await screen.findByRole('button', { name: 'Sair' }));
+
+    await vi.waitFor(() => expect(roteador.state.location.pathname).toBe('/'));
+    expect(roteador.state.location.search).toBe('');
+  });
+
   it('exige a troca da credencial provisória antes de liberar a navegação', async () => {
     const fetchSimulado = vi.fn(async (_caminho: string, _opcoes?: RequestInit) =>
       Response.json({

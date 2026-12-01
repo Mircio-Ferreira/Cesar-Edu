@@ -56,6 +56,9 @@ export function Curso() {
           </p>
         </div>
         <div className="ce-row">
+          <Link className="ce-btn sec" to={`/aluno/cursos/${curso}/prova`}>
+            Prova do curso
+          </Link>
           <Link className="ce-btn sec" to={`/aluno/cursos/${curso}/avaliar`}>
             Avaliar curso
           </Link>

@@ -66,6 +66,7 @@ export function autenticar(usuario: string, senha: string): Promise<Usuario> {
 
 export async function entrar(usuario: string, senha: string): Promise<Usuario> {
   const autenticado = await autenticar(usuario, senha);
+  saidaPedida = false;
   clienteConsultas.setQueryData(chaveAutenticacao, autenticado);
   return autenticado;
 }
@@ -75,7 +76,18 @@ export async function encerrarSessao(): Promise<void> {
   await chamarApi('/backend/sair', { method: 'POST' }).catch(() => undefined);
 }
 
+/**
+ * Verdadeiro desde que o usuário pede para sair até a próxima entrada. Sem isto, a rota protegida redirecionaria para
+ * o login assim que a sessão some, antes de a tela de quem pediu para sair levá-lo à página inicial.
+ */
+let saidaPedida = false;
+
+export function saidaFoiPedida(): boolean {
+  return saidaPedida;
+}
+
 export async function sair(): Promise<void> {
+  saidaPedida = true;
   await encerrarSessao();
   clienteConsultas.setQueryData(chaveAutenticacao, null);
 }

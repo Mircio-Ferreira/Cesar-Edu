@@ -16,7 +16,7 @@ export function App() {
 
   async function aoSair() {
     await sair();
-    navegar('/login');
+    navegar('/');
   }
 
   return (

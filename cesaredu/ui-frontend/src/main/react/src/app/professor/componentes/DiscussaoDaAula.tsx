@@ -173,13 +173,17 @@ export function DiscussaoDaAula({
   usuario,
   nomeDoUsuario,
   comentarios,
+  perfil = 'professor',
 }: {
   aula: string;
   titulo: string;
   usuario: string;
   nomeDoUsuario: string;
   comentarios: ComentarioDaAula[];
+  /** Muda só os textos de apoio: o selo "Professor" é do professor responsável, quem quer que esteja lendo. */
+  perfil?: 'professor' | 'servidor';
 }) {
+  const professor = perfil === 'professor';
   const { publicar } = useNotificacoes();
   const [aberto, setAberto] = useState<ModalAberto | null>(null);
   const { register, handleSubmit, watch, reset } = useForm<{ conteudo: string }>({
@@ -223,7 +227,9 @@ export function DiscussaoDaAula({
     <section id="comentarios" className="ce-col">
       <h2>Comentários e dúvidas</h2>
       <p className="small muted" style={{ marginTop: -8 }}>
-        Suas respostas aparecem com o selo “Professor” e fundo destacado.
+        {professor
+          ? 'Suas respostas aparecem com o selo “Professor” e fundo destacado.'
+          : 'Tire dúvidas com o professor e com os colegas matriculados no curso.'}
       </p>
       <div className="ce-card">
         <div className="ce-row between">
@@ -294,7 +300,7 @@ export function DiscussaoDaAula({
         <ModalDeTexto
           titulo="Responder comentário"
           rotuloDoCampo="Sua resposta"
-          ajuda="Não pode ficar em branco · até 1.000 caracteres. Sua resposta será publicada com o selo “Professor”."
+          ajuda={`Não pode ficar em branco · até 1.000 caracteres.${professor ? ' Sua resposta será publicada com o selo “Professor”.' : ''}`}
           inicial=""
           rotulo="Publicar resposta"
           citacao={aberto.comentario}
