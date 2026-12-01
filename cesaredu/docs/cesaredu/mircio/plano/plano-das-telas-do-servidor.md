@@ -22,7 +22,7 @@ Integrar a área do servidor com o que o professor cria: o servidor vê só os c
 | Revisão da prova | O backend corrige, grava a nota e também o que o servidor marcou em cada questão. Qualquer tentativa antiga pode ser revista com o gabarito. |
 | Tela de avisos | Feed do gestor da trilha no topo (como no protótipo) e, abaixo, as notificações dos pedidos de acesso (AMANDA-F1). A tela Trilhas ganha o "Mural de avisos" com o último aviso. |
 | Dados de demonstração | Apagar os 4 cursos do usuário `professor`. O banco começa só com as 6 trilhas e as 18 contas delas (`CONTAS-DE-SERVIDORES.md`). |
-| Contas fixas | Remover `a`, `professor`, `servidor` e `u` da aplicação. Sem administrador na aplicação. |
+| Contas fixas | Remover `gestor`, `professor`, `servidor` e `u` da aplicação de produção. |
 | Processo | As 9 etapas do `AGENTS.md`, um commit por etapa na `main`, sem `push`. |
 | Logout | Ao sair, qualquer perfil vai para a página inicial do projeto (`/`). |
 
@@ -128,7 +128,7 @@ Cada etapa termina com os testes da camada verdes e um commit `tipo: descrição
 ## 8. Riscos e pontos a confirmar
 
 - A regra de trilha na matrícula muda código e cenários da Amanda. Combinar com ela.
-- Sem o administrador `a`, nenhuma tela de administração fica acessível na aplicação.
+- Sem contas fixas de demonstração, nenhuma tela fica acessível por credenciais artificiais na aplicação de produção.
 - O ambiente da IA não abre porta: o visual será conferido pelo usuário no navegador.
 - O feed só funciona para quem tem matrícula ativa na trilha (RN3 da F3), então um servidor sem trilha vê a tela vazia com uma mensagem.
 

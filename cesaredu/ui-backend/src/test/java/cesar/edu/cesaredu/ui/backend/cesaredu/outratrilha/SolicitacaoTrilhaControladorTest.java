@@ -112,7 +112,7 @@ class SolicitacaoTrilhaControladorTest {
 	@Test
 	void soServidorConsultaAsOutrasTrilhas() throws Exception {
 		assertEquals(403, chamar("GET", OUTRAS_TRILHAS, "gestor@cesaredu.local", "gestor", null).getStatus());
-		assertEquals(403, chamar("GET", OUTRAS_TRILHAS, "a", "a", null).getStatus());
+		assertEquals(403, chamar("GET", OUTRAS_TRILHAS, "gestor", "gestor", null).getStatus());
 		assertEquals(401, mvc.perform(MockMvcRequestBuilders.get(OUTRAS_TRILHAS)).andReturn().getResponse().getStatus());
 	}
 

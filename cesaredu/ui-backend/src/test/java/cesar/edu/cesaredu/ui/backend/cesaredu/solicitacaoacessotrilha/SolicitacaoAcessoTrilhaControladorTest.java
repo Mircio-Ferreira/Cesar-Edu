@@ -98,7 +98,7 @@ class SolicitacaoAcessoTrilhaControladorTest {
 		assertFalse(fila.getContentAsString().contains("\"identificador\":\"" + alheia + "\""),
 				fila.getContentAsString());
 		assertEquals(403, chamar("GET", BASE + "/pendentes", servidorEmail, SENHA, null).getStatus());
-		assertEquals(403, chamar("GET", BASE + "/pendentes", "a", "a", null).getStatus());
+		assertEquals(403, chamar("GET", BASE + "/pendentes", "u", "u", null).getStatus());
 		assertEquals(401, chamarSemAutenticacao("GET", BASE + "/pendentes", null).getStatus());
 	}
 

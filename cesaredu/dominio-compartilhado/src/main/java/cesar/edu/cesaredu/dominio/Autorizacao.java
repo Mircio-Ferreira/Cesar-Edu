@@ -1,5 +1,5 @@
 package cesar.edu.cesaredu.dominio;
 
 public enum Autorizacao {
-	ADMINISTRADOR, GESTOR, PROFESSOR, SERVIDOR, USUARIO
+	GESTOR, PROFESSOR, SERVIDOR, USUARIO
 }

@@ -15,7 +15,7 @@
 - Decisões: manter o contexto único coerente com os módulos; modelar os agregados dos demais membros sem implementar seus casos de uso; usar matrícula/progresso como contratos de permissão e histórico.
 - Artefatos: CML completo do grupo, DBML, quatro agregados em Java, aplicação, JPA, REST, React, Gherkin, matriz e documentação de padrões.
 - Correções: ajuste de nulabilidade do Java 25; filtragem por responsável/matrícula; integridade referencial; preservação por arquivamento/desativação; upload persistente de arquivos.
-- Validações: Context Mapper CLI 6.12.0 sem erros; 16 cenários Cucumber aprovados; contexto Spring/JPA aprovado; build React e 11 testes Vitest aprovados.
+- Validações finais: os três arquivos CML foram aprovados pelo Context Mapper CLI 6.12.0; a suíte Maven com Cucumber e contexto Spring/JPA foi aprovada; os 17 cenários de Gabriel passaram, incluindo o gestor; o build React foi aprovado; 161 testes Vitest em 18 arquivos passaram.
 
 ## Interação 3 — Organização da entrega e autoria do modelo
 
@@ -54,11 +54,11 @@ Este documento materializa somente as Fases 0 e 1 de `implementação.md`. Nenhu
 
 ### 2.2. Implementação existente
 
-- `dominio-compartilhado` contém somente `Autorizacao` com os papéis `ADMINISTRADOR` e `USUARIO`.
+- `dominio-compartilhado` contém `Autorizacao` com os papéis `GESTOR`, `PROFESSOR`, `SERVIDOR` e `USUARIO`.
 - `dominio-cesaredu` ainda não possui classes de produção nem arquivos `.feature`; possui somente a suíte `CucumberTests`, configurada com `failIfNoTests = false`.
 - `aplicacao` está vazio.
 - `infraestrutura` não possui adaptadores ou entidades JPA; contém apenas `InfraestruturaTesteAplicacao` para futuros testes.
-- `ui-backend` possui o bootstrap Spring Boot e autenticação em memória com os usuários de desenvolvimento `a/a` e `u/u`.
+- `ui-backend` possui o bootstrap Spring Boot e autenticação em memória com os usuários de desenvolvimento `gestor/gestor` e `u/u`.
 - `ui-frontend` possui autenticação, CSRF, reautenticação, notificações, tratamento de erro, rota protegida, login e página inicial. Não há telas de curso, módulo, aula ou material.
 - Não foram encontrados migrations, scripts SQL, entidades JPA, propriedades de datasource ou esquema relacional da aplicação. O D5 traz H2 e JPA transitivamente, mas ainda não existe modelo persistente do CESAR Edu.
 - Não foi encontrada implementação consciente de Iterator, Decorator, Observer, Proxy, Strategy ou Template Method no código do projeto. Os pontos de extensão do framework D5 não devem ser contabilizados automaticamente como padrão implementado pelo grupo.
@@ -263,7 +263,7 @@ Essas dependências ainda não possuem classes, tabelas ou contratos no reposit�
 - visualizar curso próprio;
 - pesquisar cursos publicados acessíveis ao servidor autenticado;
 - visualizar estrutura de curso acessível;
-- alterar dados/situação por responsável ou administrador;
+- alterar dados/situação por responsável ou gestor;
 - remover curso, excluindo sem histórico ou arquivando com histórico.
 
 ### 10.2. Módulo
@@ -292,10 +292,10 @@ Essas dependências ainda não possuem classes, tabelas ou contratos no reposit�
 ## 11. Autenticação e autorização
 
 - Reutilizar `ISegurancaServico`, sessão, CSRF e `SegurancaConfiguracao` existentes.
-- Acrescentar, sem remover `ADMINISTRADOR` e `USUARIO` antes de avaliar impacto, os papéis explícitos `PROFESSOR` e `SERVIDOR` em CML e Java.
+- Manter `GESTOR` e `USUARIO` e acrescentar os papéis explícitos `PROFESSOR` e `SERVIDOR` em CML e Java.
 - Substituir/expandir apenas os usuários de desenvolvimento para permitir testes dos dois perfis; autenticação em memória não será apresentada como solução de produção.
 - Na criação, o professor responsável será obtido do usuário autenticado.
-- Em alteração/exclusão, o domínio comparará o responsável persistido com o usuário autenticado; administrador será exceção explícita.
+- Em alteração/exclusão, o domínio comparará o responsável persistido com o usuário autenticado; gestor será exceção explícita.
 - Para Módulo, Aula e Material, a propriedade será validada percorrendo os identificadores até Curso por repositórios, nunca por professor enviado pelo cliente.
 - Consultas de servidor exigirão curso publicado e uma porta real de permissão/matrícula.
 - `AutenticacaoRecurso` exporá autorizações dos quatro agregados para o frontend condicionar menu e ações.
@@ -406,7 +406,7 @@ Cada RN terá ao menos um cenário e as regras críticas terão sucesso e falha.
 ### 15.2. Domínio
 
 - validações de obrigatoriedade, duração, posição, situação e referência;
-- propriedade do professor e bypass do administrador;
+- propriedade do professor e bypass do gestor;
 - relacionamento pai inexistente;
 - reordenação consistente;
 - exclusão bloqueada ou conversão em arquivamento/desativação;
@@ -421,7 +421,7 @@ Cada RN terá ao menos um cenário e as regras críticas terão sucesso e falha.
 
 ### 15.4. Backend e segurança
 
-- endpoints de professor responsável, outro professor, administrador, servidor permitido e servidor negado;
+- endpoints de professor responsável, outro professor, gestor, servidor permitido e servidor negado;
 - CSRF/sessão e códigos 400/401/403/404/409 conforme o manipulador D5;
 - payloads de projeção e operações adicionais.
 
@@ -488,7 +488,7 @@ Os `pom.xml` só serão alterados se uma necessidade técnica for demonstrada e 
 | JDK 25 ausente                                         | backend não compila nem testa          | instalar/configurar JDK 25 antes da Fase 2                       |
 | Node abaixo do engine de pacotes                       | resultado não reproduzível            | usar Node >= 22.22.2 compatível                                 |
 | permissão e histórico sem contratos                  | RN de acesso e preservação bloqueadas | coordenar portas mínimas com os responsáveis                   |
-| autenticação atual só conhece ADMINISTRADOR/USUARIO | propriedade não representável         | acrescentar papéis sem remover os atuais                        |
+| autenticação atual só conhece GESTOR/USUARIO | propriedade não representável         | acrescentar papéis sem remover os atuais                        |
 | divergência de ordem                                  | comportamento contraditório            | decisão D01 abaixo e testes explícitos                         |
 | divergência de exclusão de aula                      | perda de progresso                      | decisão D02, priorizando RN explícita                          |
 | upload sem limite definido                             | memória/BD e segurança                | aprovar limite e tipos MIME permitidos                           |
@@ -526,7 +526,7 @@ Os `pom.xml` só serão alterados se uma necessidade técnica for demonstrada e 
 
 ### D06 — Papéis
 
-- Recomendação: adicionar `PROFESSOR` e `SERVIDOR`; manter `ADMINISTRADOR` e temporariamente `USUARIO` até confirmar que nenhum integrante depende dele.
+- Recomendação: adicionar `PROFESSOR` e `SERVIDOR`; manter `GESTOR` e temporariamente `USUARIO` até confirmar que nenhum integrante depende dele.
 
 ### D07 — Context Map
 
@@ -540,7 +540,7 @@ Todos os itens permanecem `PENDENTE`, porque a Fase 2 ainda não foi autorizada.
 | -------- | -------------------------------------------- | -------- | -------------------------------------- | ------------------------- | ------------------ | -------- |
 | F01-RN01 | criar curso com professor                    | Curso    | `POST curso/incluir`                 | Meus cursos/Novo          | criar curso        | PENDENTE |
 | F01-RN02 | consultar curso próprio/publicado permitido | Curso    | `GET curso/pesquisa`, visualização | Meus cursos/Trilhas/Curso | consultar curso    | PENDENTE |
-| F01-RN03 | alterar por responsável/admin               | Curso    | `POST curso/{id}/alterar`            | Editar curso              | alterar curso      | PENDENTE |
+| F01-RN03 | alterar por responsável/gestor              | Curso    | `POST curso/{id}/alterar`            | Editar curso              | alterar curso      | PENDENTE |
 | F01-RN04 | excluir ou arquivar por histórico           | Curso    | `POST curso/{id}/remover`            | Remover/Arquivar          | remover curso      | PENDENTE |
 | F02-RN01 | criar módulo em curso próprio              | Modulo   | `POST modulo/incluir`                | Novo módulo              | criar módulo      | PENDENTE |
 | F02-RN02 | listar ordenado e autorizado                 | Modulo   | `GET modulo/pesquisa`                | Curso/Módulos            | consultar módulos | PENDENTE |

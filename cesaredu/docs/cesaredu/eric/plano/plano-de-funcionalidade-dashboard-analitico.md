@@ -13,7 +13,7 @@ Dashboard com filtros interativos e visualizações salvas, auditoria das consul
 
 ## Decisões de projeto
 
-- O papel de negócio é `GESTOR`; `ADMINISTRADOR` não autoriza as regras.
+- O papel de negócio é `GESTOR`.
 - O proxy garante o escopo de trilhas e servidores do gestor responsável antes de delegar as consultas.
 - As regras de cálculo, persistência de filtros, auditoria e agregação serão projetadas a partir das entidades já descritas na especificação e do contexto map.
 

@@ -18,7 +18,7 @@ Usuários locais:
 
 | Perfil | Usuário | Senha |
 |---|---|---|
-| Administrador | `a` | `a` |
+| Gestor | `gestor` | `gestor` |
 | Professor | `professor` | `professor` |
 | Servidor | `servidor` | `servidor` |
 
@@ -33,7 +33,7 @@ npm install
 npm run start
 ```
 
-Acesse `/conteudo` após autenticar. O professor administra os quatro níveis. O servidor visualiza apenas curso publicado com matrícula ativa; esse vínculo pertence à funcionalidade de outro integrante e deve ser criado pela integração correspondente.
+Acesse `/conteudo` após autenticar. O gestor administra todos os conteúdos, o professor administra os quatro níveis dos próprios cursos e o servidor visualiza apenas curso publicado com matrícula ativa; esse vínculo pertence à funcionalidade de outro integrante e deve ser criado pela integração correspondente.
 
 ## Validações
 

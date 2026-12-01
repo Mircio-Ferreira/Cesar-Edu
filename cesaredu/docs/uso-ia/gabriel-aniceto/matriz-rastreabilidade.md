@@ -6,7 +6,7 @@ Implementação comum: serviços em `dominio-cesaredu`, projeções/casos de uso
 |---|---|---|---|---|---|---|---|
 | F01-RN01 | Criar curso com responsável | Curso/incluir | CursoRepositorio | POST `/backend/cursos/incluir` | Formulário Curso | curso.feature RN01 | VALIDADO |
 | F01-RN02 | Consultar conforme perfil e acesso | Curso/pesquisar-buscar | CursoAplicacaoRepositorio | GET `/backend/cursos/pesquisa` | Painel Cursos | curso.feature RN02 | VALIDADO |
-| F01-RN03 | Alterar somente como responsável/admin | Curso/alterar | CursoRepositorio | POST `/backend/cursos/{id}/alterar` | Editar Curso | curso.feature RN03 | VALIDADO |
+| F01-RN03 | Alterar como responsável ou gestor | Curso/alterar | CursoRepositorio | POST `/backend/cursos/{id}/alterar` | Editar Curso | curso.feature RN03 + cenário do gestor | VALIDADO |
 | F01-RN04 | Excluir ou arquivar | Curso/remover | CursoRepositorio + MatriculaCursoJpa | POST `/backend/cursos/{id}/remover` | Excluir Curso | curso.feature RN04 | VALIDADO |
 | F02-RN01 | Criar em curso próprio | Modulo/incluir | ModuloRepositorio | POST `/backend/modulos/incluir` | Formulário Módulo | modulo.feature RN01 | VALIDADO |
 | F02-RN02 | Consultar por curso e posição | Modulo/pesquisar-buscar | ModuloAplicacaoRepositorio | GET `/backend/modulos/pesquisa` | Painel Módulos | modulo.feature RN02 | VALIDADO |

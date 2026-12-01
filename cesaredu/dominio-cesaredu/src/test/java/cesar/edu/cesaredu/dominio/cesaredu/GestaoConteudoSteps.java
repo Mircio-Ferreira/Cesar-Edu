@@ -84,6 +84,7 @@ public class GestaoConteudoSteps {
 		switch (regra) {
 			case "curso-consultar-servidor" -> configurarServidorComAcesso();
 			case "curso-atualizar-outro-professor" -> { configurarProfessor("outro"); configurarCursoProprio(); }
+			case "curso-atualizar-gestor" -> { configurarGestor(); configurarCursoProprio(); }
 			case "curso-remover-com-historico" -> { configurarCursoProprio(); when(cursoRepositorio.possuiHistorico(CURSO_ID)).thenReturn(true); }
 			case "modulo-criar", "modulo-atualizar", "modulo-excluir-com-aulas", "aula-criar", "aula-atualizar", "aula-remover-com-progresso", "material-criar", "material-atualizar", "material-excluir" -> configurarCursoProprio();
 			case "modulo-consultar-servidor", "aula-consultar-servidor", "material-consultar-servidor" -> configurarServidorComAcesso();
@@ -104,6 +105,7 @@ public class GestaoConteudoSteps {
 				case "curso-criar" -> cursoServico.incluir(curso(Optional.empty(), PROFESSOR, SituacaoCurso.RASCUNHO));
 				case "curso-consultar-servidor" -> cursoServico.buscar(CURSO_ID);
 				case "curso-atualizar-outro-professor" -> cursoServico.alterar(curso(Optional.of(CURSO_ID), PROFESSOR, SituacaoCurso.PUBLICADO));
+				case "curso-atualizar-gestor" -> cursoServico.alterar(curso(Optional.of(CURSO_ID), PROFESSOR, SituacaoCurso.PUBLICADO));
 				case "curso-remover-com-historico" -> cursoServico.remover(CURSO_ID);
 				case "modulo-criar" -> moduloServico.incluir(modulo(Optional.empty(), 1));
 				case "modulo-consultar-servidor" -> moduloServico.buscar(MODULO_ID);
@@ -141,6 +143,7 @@ public class GestaoConteudoSteps {
 		switch (regra) {
 			case "curso-criar" -> verify(cursoRepositorio).incluir(any(Curso.class));
 			case "curso-consultar-servidor" -> verify(cursoRepositorio, atLeastOnce()).buscarPorIdentificador(CURSO_ID);
+			case "curso-atualizar-gestor" -> verify(cursoRepositorio).alterar(any(Curso.class));
 			case "modulo-criar" -> verify(moduloRepositorio).incluir(any(Modulo.class));
 			case "modulo-consultar-servidor" -> verify(moduloRepositorio, atLeastOnce()).buscarPorIdentificador(MODULO_ID);
 			case "modulo-atualizar" -> verify(moduloRepositorio).alterar(any(Modulo.class));
@@ -168,6 +171,14 @@ public class GestaoConteudoSteps {
 		when(seguranca.possuiAutorizacao(Autorizacao.SERVIDOR.name())).thenReturn(true);
 		configurarCurso(SituacaoCurso.PUBLICADO);
 		when(cursoRepositorio.servidorPossuiAcesso(CURSO_ID, "servidor")).thenReturn(true);
+	}
+
+	private void configurarGestor() {
+		when(seguranca.getUsuario()).thenReturn("gestor");
+		when(seguranca.getAutorizacoes()).thenReturn(List.of(Autorizacao.GESTOR.name()));
+		when(seguranca.possuiAutorizacao(Autorizacao.GESTOR.name())).thenReturn(true);
+		when(seguranca.possuiAutorizacao(Autorizacao.PROFESSOR.name())).thenReturn(false);
+		when(seguranca.possuiAutorizacao(Autorizacao.SERVIDOR.name())).thenReturn(false);
 	}
 
 	private void configurarCursoProprio() { configurarCurso(SituacaoCurso.PUBLICADO); }

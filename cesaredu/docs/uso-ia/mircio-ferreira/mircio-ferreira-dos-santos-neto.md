@@ -29,7 +29,7 @@
 ## Interação 4 — Etapa 4: camada de domínio
 
 - Objetivo: desenvolver o domínio da prova com o framework D5 e programação defensiva.
-- Decisões: só o professor responsável pelo curso gerencia a prova (gestor e administrador não mexem, por correção do usuário); `notaCorte` como `int`; agregado `TentativaProva` para a RN4, em pacote próprio; `MatriculaCursoIdentificador` criado só como identificador.
+- Decisões: só o professor responsável pelo curso gerencia a prova (gestor não mexe, por correção do usuário); `notaCorte` como `int`; agregado `TentativaProva` para a RN4, em pacote próprio; `MatriculaCursoIdentificador` criado só como identificador.
 - Artefatos: `Prova`, `Questao`, `Alternativa`, `IteradorDeQuestoes`, `ProvaServico`, `IProvaRepositorio`, `TentativaProva` e identificadores.
 - Validações: `mvn compile` executado pelo usuário, sem erros.
 - Aprovação humana: o usuário confirmou a regra de autorização e pediu a criação do `TentativaProva`.

@@ -49,7 +49,7 @@ A RN6 não existe na especificação original. Ela entra no `funcionalidades.md`
 | Quem pode ver | O mesmo conjunto de quem pode publicar (professor responsável e alunos com acesso ao curso). |
 | Autor | O usuário autenticado, e não o informado no corpo (o serviço recusa se for diferente, como o `CursoServico`). |
 | Data | `Instant` obtido de um `Clock` injetado, para os cenários controlarem o tempo. |
-| Papéis | `PROFESSOR` e `SERVIDOR`. `GESTOR` e `ADMINISTRADOR` não publicam (não têm vínculo). |
+| Papéis | `PROFESSOR` e `SERVIDOR`. `GESTOR` não publica (não tem vínculo). |
 | Moderação | O professor não exclui comentário de aluno (a RN5 diz "apenas os próprios"). Moderação fica fora do escopo. |
 
 ## 4. Etapas de implementação

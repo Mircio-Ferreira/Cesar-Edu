@@ -21,13 +21,13 @@ public final class AulaServico extends AgregadoServicoAbstrato<AulaIdentificador
 		super(seguranca, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio); this.moduloRepositorio = Objects.requireNonNull(moduloRepositorio); this.moduloServico = Objects.requireNonNull(moduloServico);
 	}
-	private boolean administrador() { return getSegurancaServico().possuiAutorizacao(Autorizacao.ADMINISTRADOR.name()); }
+	private boolean gestor() { return getSegurancaServico().possuiAutorizacao(Autorizacao.GESTOR.name()); }
 	private boolean professor() { return getSegurancaServico().possuiAutorizacao(Autorizacao.PROFESSOR.name()); }
 	private boolean gerencia(AulaIdentificador id) { if (!repositorio.existePorIdentificador(id)) return false; var modulo = moduloRepositorio.buscarPorIdentificador(repositorio.buscarPorIdentificador(id).getModulo()); return moduloServico.criarAutorizacoes(Optional.of(modulo.getIdentificador().orElseThrow())).getAlterar(); }
 	@Override public AulaAutorizacoes criarAutorizacoes(Optional<AulaIdentificador> id) {
-		Objects.requireNonNull(id); var gerir = id.map(this::gerencia).orElse(administrador() || professor());
+		Objects.requireNonNull(id); var gerir = id.map(this::gerencia).orElse(gestor() || professor());
 		var buscar = id.map(i -> moduloServico.criarAutorizacoes(Optional.of(repositorio.buscarPorIdentificador(i).getModulo())).getBuscar()).orElse(true);
-		return new AulaAutorizacoes(administrador() || professor(), buscar, gerir, false, gerir);
+		return new AulaAutorizacoes(gestor() || professor(), buscar, gerir, false, gerir);
 	}
 	@Override protected void validarInclusao(Aula aula) { Validate.isTrue(aula.getIdentificador().isEmpty(), "O identificador da aula é gerado na inclusão"); Validate.isTrue(aula.getSituacao() == SituacaoAula.ATIVA, "Aula deve ser criada ativa"); }
 	@Override protected void validarInclusaoAlteracao(Aula aula) {
