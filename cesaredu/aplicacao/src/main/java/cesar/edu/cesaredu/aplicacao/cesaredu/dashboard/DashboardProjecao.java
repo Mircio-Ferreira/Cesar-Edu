@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 public record DashboardProjecao(List<OpcaoTrilha> trilhas, List<OpcaoCurso> cursos, Indicadores indicadores,
 		int horasConcluidasMes, int metaHorasMensais, List<SerieMensal> evolucao, List<ResumoCurso> resumoCursos,
-		List<ResumoServidor> servidores, List<SolicitacaoPendente> solicitacoesPendentes,
+		List<Integer> notasFinais, List<ResumoServidor> servidores, List<SolicitacaoPendente> solicitacoesPendentes,
 		List<ComparativoTrilha> comparativoTrilhas, List<DashboardVisualizacao> visualizacoes) {
 	public record OpcaoTrilha(String identificador, String nome) {
 	}
@@ -19,11 +19,12 @@ public record DashboardProjecao(List<OpcaoTrilha> trilhas, List<OpcaoCurso> curs
 			double evasao) {
 	}
 
-	public record SerieMensal(String mes, int aulasConcluidas, int horasConcluidas) {
+	public record SerieMensal(String mes, int matriculasNovas, int aulasConcluidas, int horasConcluidas) {
 	}
 
 	public record ResumoCurso(String identificador, String titulo, int matriculas, double mediaFinal,
-			double indiceReprovacao, double aprovacaoPrimeiraTentativa) {
+			double indiceReprovacao, double aprovacaoPrimeiraTentativa, int naoIniciadas, int emAndamento,
+			int concluidas) {
 	}
 
 	public record ResumoServidor(String identificador, String nome, String secretaria, String status,
@@ -41,6 +42,7 @@ public record DashboardProjecao(List<OpcaoTrilha> trilhas, List<OpcaoCurso> curs
 		cursos = List.copyOf(cursos);
 		evolucao = List.copyOf(evolucao);
 		resumoCursos = List.copyOf(resumoCursos);
+		notasFinais = List.copyOf(notasFinais);
 		servidores = List.copyOf(servidores);
 		solicitacoesPendentes = List.copyOf(solicitacoesPendentes);
 		comparativoTrilhas = List.copyOf(comparativoTrilhas);

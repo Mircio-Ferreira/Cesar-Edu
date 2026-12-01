@@ -173,6 +173,7 @@ export const rotas = [
           },
           {
             path: 'gestor/dashboard',
+            handle: { semBarra: true },
             loader: exigirGestor,
             lazy: async () => ({ Component: (await import('./gestor/Dashboard')).Dashboard }),
           },

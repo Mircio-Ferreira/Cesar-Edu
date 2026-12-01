@@ -3,7 +3,7 @@ import { NotificacoesProvider, sair, useAutenticacao } from '../d5';
 import { Notificacoes } from '../d5/bootstrap/Notificacoes';
 import { ReautenticacaoProvider } from '../d5/bootstrap/ReautenticacaoProvider';
 
-/** Rotas que trazem o próprio layout (tela inicial, login e área do aluno) marcam `handle: { semBarra: true }`. */
+/** Rotas com layout próprio (início, login, área do aluno e dashboard do gestor) marcam `semBarra`. */
 export interface HandleDaRota {
   semBarra?: boolean;
 }

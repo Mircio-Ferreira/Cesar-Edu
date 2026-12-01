@@ -78,6 +78,14 @@ public class DashboardRepositorio implements IDashboardAplicacaoRepositorio {
 						.toLocalDate().isBefore(dataInicio))
 				.filter(matricula -> correspondeStatus(matricula, consulta.status()))
 				.toList();
+		var matriculasHistoricas = matriculas.stream()
+				.filter(matricula -> correspondeTrilha(matricula.trilhaId(), trilhaSelecionada))
+				.filter(matricula -> correspondeCurso(matricula.cursoId(), consulta.curso()))
+				.toList();
+		var conclusoesHistoricas = conclusoes.stream()
+				.filter(conclusao -> correspondeTrilha(conclusao.trilhaId(), trilhaSelecionada))
+				.filter(conclusao -> correspondeCurso(conclusao.cursoId(), consulta.curso()))
+				.toList();
 		var conclusoesSelecionadas = conclusoes.stream()
 				.filter(conclusao -> correspondeTrilha(conclusao.trilhaId(), trilhaSelecionada))
 				.filter(conclusao -> correspondeCurso(conclusao.cursoId(), consulta.curso()))
@@ -109,6 +117,7 @@ public class DashboardRepositorio implements IDashboardAplicacaoRepositorio {
 		var servidores = construirServidores(membros, matriculasPorServidor, tentativasFinais,
 				ultimoAcessoPorServidor, trilhaSelecionada, consulta.status());
 		var resumoCursos = construirResumoCursos(matriculasSelecionadas, tentativasSelecionadas);
+		var notasFinais = tentativasFinais(tentativasPorServidorECurso).stream().map(Tentativa::nota).toList();
 		var matriculasComparativas = matriculas.stream()
 				.filter(matricula -> correspondeCurso(matricula.cursoId(), consulta.curso()))
 				.filter(matricula -> dataInicio == null || !matricula.dataMatricula().atZone(FUSO_HORARIO)
@@ -155,14 +164,14 @@ public class DashboardRepositorio implements IDashboardAplicacaoRepositorio {
 					var ultimoAcesso = ultimoAcessoPorServidor.get(matricula.servidorId());
 					return ultimoAcesso == null || ultimoAcesso.isBefore(hoje.minusDays(DIAS_PARA_ESTAGNACAO));
 				}).count();
-		var serie = construirSerie(conclusoesSelecionadas, hoje);
+		var serie = construirSerie(matriculasHistoricas, conclusoesHistoricas, hoje);
 		var resposta = new DashboardProjecao(
 				trilhas,
 				cursos.stream().filter(curso -> correspondeTrilha(trilhaId(curso), trilhaSelecionada)).toList(),
 				new Indicadores(servidores.size(), percentual(matriculasConcluidas, matriculasSelecionadas.size()),
 						percentual(aprovadasNaPrimeira, primeirasTentativas),
 						percentual(evasoes, matriculasSelecionadas.size())),
-				horasMes, metaHoras, serie, resumoCursos, servidores, solicitacoes, comparativos,
+				horasMes, metaHoras, serie, resumoCursos, notasFinais, servidores, solicitacoes, comparativos,
 				visualizacoes(gestor));
 		gravarAuditoria(gestor, serializar(consulta), milissegundos(inicio));
 		return resposta;
@@ -383,9 +392,16 @@ public class DashboardRepositorio implements IDashboardAplicacaoRepositorio {
 			var primeiras = tentativasDoCurso.stream().filter(tentativa -> tentativa.numero() == 1).toList();
 			var aprovadasPrimeira = primeiras.stream()
 					.filter(tentativa -> tentativa.nota() >= tentativa.notaCorte()).count();
+			var naoIniciadas = registros.stream().filter(matricula -> correspondeStatus(matricula, "nao_iniciado"))
+					.count();
+			var emAndamento = registros.stream().filter(matricula -> correspondeStatus(matricula, "andamento"))
+					.count();
+			var concluidas = registros.stream().filter(matricula -> correspondeStatus(matricula, "concluido"))
+					.count();
 			resultado.add(new ResumoCurso(cursoId, nome, registros.size(), arredondar(mediaFinal),
 					percentual(reprovadas, tentativasDoCurso.size()),
-					percentual(aprovadasPrimeira, primeiras.size())));
+					percentual(aprovadasPrimeira, primeiras.size()), (int) naoIniciadas, (int) emAndamento,
+					(int) concluidas));
 		});
 		return resultado.stream().sorted(Comparator.comparing(ResumoCurso::titulo, String.CASE_INSENSITIVE_ORDER))
 				.toList();
@@ -408,14 +424,18 @@ public class DashboardRepositorio implements IDashboardAplicacaoRepositorio {
 		return List.copyOf(resultado);
 	}
 
-	private List<SerieMensal> construirSerie(List<Conclusao> conclusoes, LocalDate hoje) {
+	private List<SerieMensal> construirSerie(List<Matricula> matriculas, List<Conclusao> conclusoes, LocalDate hoje) {
 		var mesAtual = YearMonth.from(hoje);
 		var resultado = new ArrayList<SerieMensal>();
-		for (int deslocamento = 5; deslocamento >= 0; deslocamento--) {
+		for (int deslocamento = 11; deslocamento >= 0; deslocamento--) {
 			var mes = mesAtual.minusMonths(deslocamento);
+			var novasMatriculas = (int) matriculas.stream()
+					.filter(matricula -> YearMonth.from(matricula.dataMatricula().atZone(FUSO_HORARIO))
+							.equals(mes))
+					.count();
 			var doMes = conclusoes.stream().filter(conclusao -> YearMonth.from(conclusao.data()).equals(mes)).toList();
 			var minutos = doMes.stream().mapToInt(Conclusao::duracaoMinutos).sum();
-			resultado.add(new SerieMensal(mes.toString(), doMes.size(), minutos / 60));
+			resultado.add(new SerieMensal(mes.toString(), novasMatriculas, doMes.size(), minutos / 60));
 		}
 		return List.copyOf(resultado);
 	}

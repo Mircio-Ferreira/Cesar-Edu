@@ -99,6 +99,9 @@ class DashboardControladorTest {
 		assertTrue(corpo.contains("\"taxaConclusao\":100.0"), corpo);
 		assertTrue(corpo.contains("\"aprovacaoPrimeiraTentativa\":100.0"), corpo);
 		assertTrue(corpo.contains("\"horasConcluidasMes\":1"), corpo);
+		assertTrue(corpo.contains("\"matriculasNovas\":1"), corpo);
+		assertTrue(corpo.contains("\"concluidas\":1"), corpo);
+		assertTrue(corpo.contains("\"notasFinais\":[80]"), corpo);
 		assertTrue(corpo.contains("Trilha comparativa"), corpo);
 		assertFalse(corpo.contains("Trilha alheia"), corpo);
 		assertEquals(403, get(BASE + "?trilha=" + outraTrilha, "gestor@cesaredu.local", "gestor").getStatus());

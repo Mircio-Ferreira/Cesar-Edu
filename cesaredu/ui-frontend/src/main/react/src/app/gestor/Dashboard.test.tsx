@@ -15,7 +15,12 @@ function dashboard() {
     },
     horasConcluidasMes: 6,
     metaHorasMensais: 20,
-    evolucao: [{ mes: '2026-12', aulasConcluidas: 4, horasConcluidas: 6 }],
+    evolucao: [{
+      mes: '2026-12',
+      matriculasNovas: 2,
+      aulasConcluidas: 4,
+      horasConcluidas: 6,
+    }],
     resumoCursos: [{
       identificador: '12',
       titulo: 'Serviço público',
@@ -23,7 +28,11 @@ function dashboard() {
       mediaFinal: 82,
       indiceReprovacao: 25,
       aprovacaoPrimeiraTentativa: 75,
+      naoIniciadas: 1,
+      emAndamento: 1,
+      concluidas: 1,
     }],
+    notasFinais: [82],
     servidores: [{
       identificador: '42',
       nome: 'Ana Servidora',
@@ -71,17 +80,20 @@ describe('Dashboard do gestor', () => {
 
     renderizarAplicacao('/gestor/dashboard');
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard analítico' })).toBeInTheDocument();
-    expect(screen.getByText('Ana Servidora')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(await screen.findByText('Ana Servidora')).toBeInTheDocument();
     expect(screen.getByText('50%')).toBeInTheDocument();
-    await usuario.selectOptions(screen.getByLabelText('Trilha / secretaria'), '7');
+    expect(screen.getByRole('img', { name: 'Matrículas novas e aulas concluídas nos últimos doze meses' }))
+      .toBeInTheDocument();
+    await usuario.selectOptions(screen.getByLabelText('Trilha'), '7');
     await usuario.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
 
     await waitFor(() => {
       expect(fetchSimulado.mock.calls.some(([url]) => url.includes('trilha=7'))).toBe(true);
     });
 
-    await usuario.type(screen.getByLabelText('Salvar visualização atual'), 'Trimestre');
+    await usuario.click(screen.getByRole('button', { name: 'Salvar visualização' }));
+    await usuario.type(screen.getByLabelText('Nome da visualização'), 'Trimestre');
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() => {
       const envio = fetchSimulado.mock.calls.find(([url, request]) =>
@@ -106,5 +118,37 @@ describe('Dashboard do gestor', () => {
 
     expect(await screen.findByRole('heading', { name: 'Bem-vindo ao Cesaredu' })).toBeInTheDocument();
     expect(roteador.state.location.pathname).toBe('/inicio');
+  });
+
+  it('pagina a lista de servidores', async () => {
+    const dados = dashboard();
+    dados.servidores = Array.from({ length: 11 }, (_, indice) => ({
+      identificador: String(indice + 1),
+      nome: `Servidor ${String(indice + 1).padStart(2, '0')}`,
+      secretaria: 'Atendimento',
+      status: 'Em Andamento',
+      avancoTrilha: indice,
+      notaFinal: 80,
+      ultimoAcesso: '2026-12-01',
+      estagnado: false,
+    }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (caminho: string) => caminho === '/backend/autenticacao'
+        ? Response.json({ usuario: '1', autorizacoes: ['GESTOR'] })
+        : Response.json(dados)),
+    );
+    const usuario = userEvent.setup();
+
+    renderizarAplicacao('/gestor/dashboard');
+
+    expect(await screen.findByText('Servidor 11')).toBeInTheDocument();
+    expect(screen.queryByText('Servidor 01')).not.toBeInTheDocument();
+    expect(screen.getByText('Mostrando 1–10 de 11 servidores')).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('button', { name: 'Próxima' }));
+
+    expect(await screen.findByText('Servidor 01')).toBeInTheDocument();
+    expect(screen.getByText('Mostrando 11–11 de 11 servidores')).toBeInTheDocument();
   });
 });

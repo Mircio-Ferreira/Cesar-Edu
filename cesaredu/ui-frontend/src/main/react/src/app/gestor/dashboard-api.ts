@@ -18,7 +18,12 @@ export interface DashboardDados {
   };
   horasConcluidasMes: number;
   metaHorasMensais: number;
-  evolucao: { mes: string; aulasConcluidas: number; horasConcluidas: number }[];
+  evolucao: {
+    mes: string;
+    matriculasNovas: number;
+    aulasConcluidas: number;
+    horasConcluidas: number;
+  }[];
   resumoCursos: {
     identificador: string;
     titulo: string;
@@ -26,7 +31,11 @@ export interface DashboardDados {
     mediaFinal: number;
     indiceReprovacao: number;
     aprovacaoPrimeiraTentativa: number;
+    naoIniciadas: number;
+    emAndamento: number;
+    concluidas: number;
   }[];
+  notasFinais: number[];
   servidores: {
     identificador: string;
     nome: string;
