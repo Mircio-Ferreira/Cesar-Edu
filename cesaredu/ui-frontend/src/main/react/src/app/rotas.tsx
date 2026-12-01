@@ -189,6 +189,12 @@ export const rotas = [
                 lazy: async () => ({ Component: (await import('./gestor/Homologacao')).Homologacao }),
               },
               {
+                path: 'avisos',
+                lazy: async () => ({
+                  Component: (await import('./gestor/AvisosDoGestor')).AvisosDoGestor,
+                }),
+              },
+              {
                 path: 'professores',
                 lazy: async () => ({
                   Component: (await import('./gestor/CadastroProfessor')).CadastroProfessor,

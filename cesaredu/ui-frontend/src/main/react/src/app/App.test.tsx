@@ -154,7 +154,7 @@ describe('App', () => {
     });
   });
 
-  it('abre a área do gestor com dashboard e navegação sem Avisos ou cursos/conteúdos', async () => {
+  it('abre a área do gestor com dashboard, avisos e cadastros, sem cursos/conteúdos', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (caminho: string) => {
@@ -179,7 +179,7 @@ describe('App', () => {
       'href',
       '/gestor/alunos',
     );
-    expect(screen.queryByText('Avisos')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Avisos' })).toHaveAttribute('href', '/gestor/avisos');
     expect(screen.queryByText('Cursos e conteúdos')).not.toBeInTheDocument();
   });
 

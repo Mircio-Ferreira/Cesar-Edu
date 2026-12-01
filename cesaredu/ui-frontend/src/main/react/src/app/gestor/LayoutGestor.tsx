@@ -43,6 +43,10 @@ export function LayoutGestor() {
                 {dashboard.isError ? '!' : (dashboard.data?.solicitacoesPendentes.length ?? '—')}
               </span>
             </NavLink>
+            <NavLink to="avisos" className={({ isActive }) => (isActive ? 'on' : '')}>
+              <i aria-hidden="true" />
+              Avisos
+            </NavLink>
             <NavLink to="professores" className={({ isActive }) => (isActive ? 'on' : '')}>
               <i aria-hidden="true" />
               Cadastro de professor
