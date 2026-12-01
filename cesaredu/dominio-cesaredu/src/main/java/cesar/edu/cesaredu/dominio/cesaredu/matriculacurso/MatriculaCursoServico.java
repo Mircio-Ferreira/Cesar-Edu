@@ -6,11 +6,14 @@ import java.util.Optional;
 import org.apache.commons.lang3.Validate;
 
 import cesar.edu.cesaredu.dominio.Autorizacao;
+import cesar.edu.cesaredu.dominio.cesaredu.curso.Curso;
 import cesar.edu.cesaredu.dominio.cesaredu.curso.CursoIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.curso.CursoServico;
 import cesar.edu.cesaredu.dominio.cesaredu.curso.SituacaoCurso;
 import cesar.edu.cesaredu.dominio.cesaredu.curso.spi.ICursoRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculacurso.spi.IMatriculaCursoRepositorio;
+import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.spi.IMatriculaTrilhaRepositorio;
+import cesar.edu.cesaredu.dominio.cesaredu.professor.spi.IProfessorRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.usuario.UsuarioIdentificador;
 import dev.sauloaraujo.d5.framework.dominio.IAgregadoAutorizacoes;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoAutorizacoes;
@@ -27,15 +30,31 @@ public final class MatriculaCursoServico
 	public static final String MATRICULA_NAO_NOVA = "A matrícula começa ativa e com 0% de conclusão";
 	public static final String CURSO_NAO_PUBLICADO_MODELO = "O curso %s não está publicado";
 	public static final String MATRICULA_EXISTENTE_MODELO = "Já existe matrícula no curso %s";
+	public static final String CURSO_FORA_DAS_TRILHAS_MODELO = "O curso %s não pertence a uma das trilhas do servidor";
 
 	private final IMatriculaCursoRepositorio repositorio;
 	private final ICursoRepositorio cursoRepositorio;
+	private final IProfessorRepositorio professorRepositorio;
+	private final IMatriculaTrilhaRepositorio matriculaTrilhaRepositorio;
 
 	public MatriculaCursoServico(ISegurancaServico segurancaServico, IMatriculaCursoRepositorio repositorio,
-			ICursoRepositorio cursoRepositorio) {
+			ICursoRepositorio cursoRepositorio, IProfessorRepositorio professorRepositorio,
+			IMatriculaTrilhaRepositorio matriculaTrilhaRepositorio) {
 		super(segurancaServico, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
 		this.repositorio = Objects.requireNonNull(repositorio);
 		this.cursoRepositorio = Objects.requireNonNull(cursoRepositorio);
+		this.professorRepositorio = Objects.requireNonNull(professorRepositorio);
+		this.matriculaTrilhaRepositorio = Objects.requireNonNull(matriculaTrilhaRepositorio);
+	}
+
+	/**
+	 * RN5: o curso pertence à trilha do professor responsável, e o servidor precisa ter matrícula ativa nela. Professor
+	 * sem vínculo com trilha não tem curso para servidores.
+	 */
+	private boolean cursoDeUmaTrilhaDoServidor(UsuarioIdentificador servidor, Curso curso) {
+		var professor = new UsuarioIdentificador(curso.getProfessorResponsavel().toString());
+		return professorRepositorio.existePorUsuario(professor, Optional.empty()) && matriculaTrilhaRepositorio
+				.existeAtivaPorServidorETrilha(servidor, professorRepositorio.buscarPorUsuario(professor).getTrilha());
 	}
 
 	private boolean servidor() {
@@ -68,8 +87,11 @@ public final class MatriculaCursoServico
 		Validate.isTrue(matricula.isNova(), MATRICULA_NAO_NOVA);
 		var curso = matricula.getCurso();
 		validarExistencia(cursoRepositorio::existePorIdentificador, curso, CursoServico.IDENTIFICADOR_INEXISTENTE_MODELO);
-		Validate.validState(cursoRepositorio.buscarPorIdentificador(curso).getSituacao() == SituacaoCurso.PUBLICADO,
-				CURSO_NAO_PUBLICADO_MODELO, curso);
+		var cursoMatriculado = cursoRepositorio.buscarPorIdentificador(curso);
+		Validate.validState(cursoMatriculado.getSituacao() == SituacaoCurso.PUBLICADO, CURSO_NAO_PUBLICADO_MODELO,
+				curso);
+		Validate.validState(cursoDeUmaTrilhaDoServidor(matricula.getServidor(), cursoMatriculado),
+				CURSO_FORA_DAS_TRILHAS_MODELO, curso);
 	}
 
 	@Override
