@@ -1,5 +1,6 @@
 package cesar.edu.cesaredu.infraestrutura.cesaredu.integracao;
 
+import java.time.Instant;
 import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
@@ -28,17 +29,25 @@ public class MatriculaCursoJpa implements IAgregadoJpa<MatriculaCurso> {
 	@Column(name = "MTC_SITUACAO", nullable = false, length = 20) private String situacao = "ATIVA";
 	// O valor padrão no banco mantém válidos os INSERTs que não conhecem a coluna (AMANDA-F2 RN2).
 	@Column(name = "MTC_PERCENTUAL_CONCLUSAO", nullable = false, columnDefinition = "integer default 0") private int percentualConclusao;
+	@Column(name = "MTC_DATA_MATRICULA", nullable = false, columnDefinition = "timestamp default current_timestamp")
+	private Instant dataMatricula = Instant.now();
 	protected MatriculaCursoJpa() { }
 	public MatriculaCursoJpa(@Nullable Long identificador, Long curso, String servidor, String situacao, int percentualConclusao) {
+		this(identificador, curso, servidor, situacao, percentualConclusao, Instant.now());
+	}
+	public MatriculaCursoJpa(@Nullable Long identificador, Long curso, String servidor, String situacao,
+			int percentualConclusao, Instant dataMatricula) {
 		this.identificador = identificador;
 		this.curso = Objects.requireNonNull(curso);
 		this.servidor = Objects.requireNonNull(servidor);
 		this.situacao = Objects.requireNonNull(situacao);
 		this.percentualConclusao = percentualConclusao;
+		this.dataMatricula = Objects.requireNonNull(dataMatricula);
 	}
 	public Long getIdentificador() { return Objects.requireNonNull(identificador); }
 	public Long getCurso() { return curso; }
 	public String getServidor() { return servidor; }
 	public String getSituacao() { return situacao; }
 	public int getPercentualConclusao() { return percentualConclusao; }
+	public Instant getDataMatricula() { return dataMatricula; }
 }

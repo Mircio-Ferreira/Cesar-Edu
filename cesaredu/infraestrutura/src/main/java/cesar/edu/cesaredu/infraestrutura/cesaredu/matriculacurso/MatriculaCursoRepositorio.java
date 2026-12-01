@@ -1,5 +1,6 @@
 package cesar.edu.cesaredu.infraestrutura.cesaredu.matriculacurso;
 
+import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -30,8 +31,12 @@ public final class MatriculaCursoRepositorio
 	protected MatriculaCursoJpa paraJpa(MatriculaCurso agregado) {
 		Objects.requireNonNull(agregado);
 		var identificador = agregado.getIdentificador().map(this::paraIdentificadorJpa).orElse(null);
+		var dataMatricula = identificador == null ? Instant.now()
+				: repositorioJpa.findById(identificador).map(MatriculaCursoJpa::getDataMatricula)
+						.orElseGet(Instant::now);
 		return new MatriculaCursoJpa(identificador, Long.valueOf(agregado.getCurso().toString()),
-				agregado.getServidor().toString(), agregado.getSituacao().name(), agregado.getPercentualConclusao());
+				agregado.getServidor().toString(), agregado.getSituacao().name(), agregado.getPercentualConclusao(),
+				dataMatricula);
 	}
 
 	@Override

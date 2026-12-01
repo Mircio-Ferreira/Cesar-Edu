@@ -98,6 +98,7 @@ Table MTC_MATRICULA_CURSO {
   MTC_SERVIDOR varchar(100) [not null]
   MTC_SITUACAO varchar(20) [not null]
   MTC_PERCENTUAL_CONCLUSAO int [not null, default: 0] // AMANDA-F2 RN2
+  MTC_DATA_MATRICULA timestamp [not null, default: `CURRENT_TIMESTAMP`]
 
   indexes { (CUR_ID, MTC_SERVIDOR) [unique] } // AMANDA-F2 RN4: uma matrícula por servidor e curso
 }
@@ -190,6 +191,34 @@ Table AVC_AVALIACAO_CURSO {
   MTC_ID bigint [not null, unique, ref: > MTC_MATRICULA_CURSO.MTC_ID]
   AVC_NOTA int [not null]
   AVC_COMENTARIO varchar(1000)
+  AVC_ATUALIZADO_EM timestamp
+}
+
+// Configurações e filtros salvos do dashboard analítico (ERIC-F1).
+Table DGC_DASHBOARD_CONFIGURACAO {
+  DGC_ID bigint [pk, increment]
+  DGC_GESTOR bigint [not null, ref: > USU_USUARIO.USU_ID]
+  DGC_NOME varchar(60) [not null]
+  DGC_TRILHA varchar(100) [not null]
+  DGC_CURSO varchar(100) [not null]
+  DGC_PERIODO varchar(10) [not null]
+  DGC_STATUS varchar(20) [not null]
+  DGC_LAYOUT text [not null]
+  DGC_META_HORAS_MENSAIS int [not null]
+  DGC_ATUALIZADO_EM timestamp [not null]
+
+  indexes { (DGC_GESTOR, DGC_NOME) [unique] }
+}
+
+// Auditoria dos filtros/consultas e seu tempo de resposta (ERIC-F1 RN3).
+Table DGL_DASHBOARD_LOG_CONSULTA {
+  DGL_ID bigint [pk, increment]
+  DGL_GESTOR bigint [not null, ref: > USU_USUARIO.USU_ID]
+  DGL_PARAMETROS text [not null]
+  DGL_INSTANTE timestamp [not null]
+  DGL_TEMPO_RESPOSTA_MS bigint [not null]
+
+  indexes { (DGL_GESTOR, DGL_INSTANTE) }
 }
 
 // Média e total das avaliações de cada curso, recalculados a cada avaliação enviada (AMANDA-F3 RN3).

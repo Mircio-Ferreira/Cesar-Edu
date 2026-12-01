@@ -285,6 +285,7 @@ BoundedContext cesaredu implements cesaredu {
 				-CursoIdentificador curso
 				String situacao
 				int percentualConclusao
+				DateTime dataMatricula
 
 				Repository MatriculaCursoRepository {
 					@MatriculaCurso incluir(@MatriculaCurso agregado);
@@ -611,8 +612,20 @@ BoundedContext cesaredu implements cesaredu {
 				aggregateRoot
 				-DashboardConfiguracaoIdentificador identificador key
 				-UsuarioIdentificador gestor
-				String filtros
+				String nome
+				String filtroTrilha
+				String filtroCurso
+				String filtroPeriodo
+				String filtroStatus
 				String layout
+				int metaHorasMensais
+				DateTime atualizadoEm
+
+				Repository DashboardConfiguracaoRepository {
+					List<DashboardConfiguracao> buscarPorGestor(@UsuarioIdentificador gestor);
+					DashboardConfiguracao buscarPorGestorENome(@UsuarioIdentificador gestor, String nome);
+					@DashboardConfiguracao salvar(@DashboardConfiguracao configuracao);
+				}
 			}
 			ValueObject DashboardConfiguracaoIdentificador { String valor }
 		}
@@ -627,8 +640,21 @@ BoundedContext cesaredu implements cesaredu {
 				String parametros
 				DateTime instante
 				long tempoRespostaMilissegundos
+
+				Repository DashboardLogConsultaRepository {
+					List<DashboardLogConsulta> buscarRecentesPorGestor(@UsuarioIdentificador gestor, int limite);
+					@DashboardLogConsulta registrar(@DashboardLogConsulta consulta);
+				}
 			}
 			ValueObject DashboardLogConsultaIdentificador { String valor }
+		}
+
+		// Responsável: Eric Gonçalves Albuquerque — projeções analíticas limitadas às trilhas do gestor.
+		Service DashboardServico {
+			String consultar(String filtros);
+			List<DashboardConfiguracao> visualizarConfiguracoes();
+			DashboardConfiguracao salvarConfiguracao(String nome, String filtros, int metaHorasMensais);
+			List<DashboardLogConsulta> consultarAuditoria();
 		}
 	}
 }

@@ -1,5 +1,6 @@
 package cesar.edu.cesaredu.infraestrutura.cesaredu.integracao;
 
+import java.time.Instant;
 import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
@@ -26,15 +27,18 @@ public class AvaliacaoCursoJpa implements IAgregadoJpa<AvaliacaoCurso> {
 	private @Nullable MatriculaCursoJpa matriculaRelacionamento;
 	@Column(name = "AVC_NOTA", nullable = false) private int nota;
 	@Column(name = "AVC_COMENTARIO", length = 1000) private @Nullable String comentario;
+	@Column(name = "AVC_ATUALIZADO_EM") private @Nullable Instant atualizadoEm = Instant.now();
 	protected AvaliacaoCursoJpa() { }
 	public AvaliacaoCursoJpa(@Nullable Long identificador, Long matricula, int nota, @Nullable String comentario) {
 		this.identificador = identificador;
 		this.matricula = Objects.requireNonNull(matricula);
 		this.nota = nota;
 		this.comentario = comentario;
+		this.atualizadoEm = Instant.now();
 	}
 	public Long getIdentificador() { return Objects.requireNonNull(identificador); }
 	public Long getMatricula() { return matricula; }
 	public int getNota() { return nota; }
 	public @Nullable String getComentario() { return comentario; }
+	public @Nullable Instant getAtualizadoEm() { return atualizadoEm; }
 }

@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { exigirAutenticacao, RotaProtegida } from '../d5';
 import { exigirServidor } from './aluno/exigir-servidor';
 import { exigirProfessor } from './professor/exigir-professor';
+import { exigirGestor } from './gestor/exigir-gestor';
 import { ErroRota } from '../d5/bootstrap/ErroRota';
 import { App } from './App';
 
@@ -171,7 +172,18 @@ export const rotas = [
             lazy: async () => ({ Component: (await import('./conteudo/Conteudo')).Conteudo }),
           },
           {
+            path: 'gestor/dashboard',
+            loader: exigirGestor,
+            lazy: async () => ({ Component: (await import('./gestor/Dashboard')).Dashboard }),
+          },
+          {
+            path: 'gestor/homologacao',
+            loader: exigirGestor,
+            lazy: async () => ({ Component: (await import('./gestor/Homologacao')).Homologacao }),
+          },
+          {
             path: 'gestor/contas',
+            loader: exigirGestor,
             lazy: async () => ({ Component: (await import('./gestor/Contas')).Contas }),
           },
           {
