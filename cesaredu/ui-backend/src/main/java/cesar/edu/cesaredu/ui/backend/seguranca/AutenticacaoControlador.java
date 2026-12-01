@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import cesar.edu.cesaredu.aplicacao.cesaredu.perfil.PerfilAplicacaoServico;
 import cesar.edu.cesaredu.dominio.cesaredu.aviso.AvisoServico;
 import cesar.edu.cesaredu.dominio.cesaredu.comentario.ComentarioServico;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.MatriculaTrilhaServico;
@@ -32,12 +33,14 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 	private final ProgressoAulaServico progressoAulaServico;
 	private final ComentarioServico comentarioServico;
 	private final AvisoServico avisoServico;
+	private final PerfilAplicacaoServico perfilServico;
 
 	public AutenticacaoControlador(ISegurancaServico segurancaServico, ProvaServico provaServico,
 			ProfessorServico professorServico, MatriculaTrilhaServico matriculaTrilhaServico,
 			SolicitacaoAcessoTrilhaServico solicitacaoAcessoTrilhaServico,
 			IUsuarioRepositorio usuarioRepositorio, MatriculaCursoServico matriculaCursoServico,
-			ProgressoAulaServico progressoAulaServico, ComentarioServico comentarioServico, AvisoServico avisoServico) {
+			ProgressoAulaServico progressoAulaServico, ComentarioServico comentarioServico, AvisoServico avisoServico,
+			PerfilAplicacaoServico perfilServico) {
 		super(segurancaServico);
 		this.provaServico = Objects.requireNonNull(provaServico);
 		this.professorServico = Objects.requireNonNull(professorServico);
@@ -48,6 +51,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		this.progressoAulaServico = Objects.requireNonNull(progressoAulaServico);
 		this.comentarioServico = Objects.requireNonNull(comentarioServico);
 		this.avisoServico = Objects.requireNonNull(avisoServico);
+		this.perfilServico = Objects.requireNonNull(perfilServico);
 	}
 
 	@Override
@@ -64,6 +68,7 @@ public class AutenticacaoControlador extends AutenticacaoControladorAbstrato {
 		var alteracaoPendente = usuarioRepositorio.existePorIdentificador(usuario)
 				&& usuarioRepositorio.buscarPorIdentificador(usuario).isAlteracaoCredencialPendente();
 		return new AutenticacaoRecurso(segurancaServico.getUsuario(), segurancaServico.getAutorizacoes(), prova,
-				professor, matricula, solicitacao, matriculaCurso, progressoAula, comentario, aviso, alteracaoPendente);
+				professor, matricula, solicitacao, matriculaCurso, progressoAula, comentario, aviso, alteracaoPendente,
+				perfilServico.meuPerfil());
 	}
 }

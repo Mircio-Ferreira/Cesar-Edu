@@ -28,7 +28,8 @@ public interface ComentarioJpaRepositorio extends JpaRepository<ComentarioJpa, L
 			select new cesar.edu.cesaredu.aplicacao.cesaredu.comentario.ComentarioProjecao(
 			       c.identificador, a.identificador, c.autor, p.identificador, c.conteudo, c.editado, c.instante,
 			       case when c.autor = cu.professorResponsavel then true else false end,
-			       (select count(r) from ComentarioJpa r where r.pai = c))
+			       (select count(r) from ComentarioJpa r where r.pai = c),
+			       (select u.nome from UsuarioJpa u where cast(u.identificador as string) = c.autor))
 			  from ComentarioJpa c
 			  join c.aula a
 			  join a.moduloRelacionamento m

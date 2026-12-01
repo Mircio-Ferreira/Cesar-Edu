@@ -122,6 +122,24 @@ class ComentarioAplicacaoRepositorioTest {
 	}
 
 	@Test
+	void comentarioTrazONomeDoAutorQuandoAContaTemCadastro() {
+		entityManager.createNativeQuery(
+				"insert into USU_USUARIO (USU_NOME, USU_CPF, USU_EMAIL_CONTATO, USU_PERFIL, USU_ATIVO, USU_CREDENCIAL_CODIFICADA, USU_ALTERACAO_CREDENCIAL_PENDENTE) "
+						+ "values ('Carlos Eduardo Menezes', '00011122233', 'carlos@recife.pe.gov.br', 'SERVIDOR', true, 'x', false)")
+				.executeUpdate();
+		var idCarlos = entityManager.createNativeQuery("select max(USU_ID) from USU_USUARIO").getSingleResult().toString();
+		matricular(idCarlos, "ATIVA");
+		publicar(idCarlos, Optional.empty(), "Com cadastro", 0);
+		publicar("professor1", Optional.empty(), "Conta de demonstração", 1);
+
+		var projecoes = repositorioAplicacao.pesquisar(consultar(Optional.of(aula.toString()), Optional.empty()))
+				.getProjecoes();
+
+		assertEquals(Optional.of("Carlos Eduardo Menezes"), projecoes.get(0).getAutorNome());
+		assertTrue(projecoes.get(1).getAutorNome().isEmpty());
+	}
+
+	@Test
 	void pesquisaComOPaiListaSomenteAsRespostasDeleEmOrdemDeData() {
 		var pai = publicar("professor1", Optional.empty(), "Comentário", 0);
 		var outroPai = publicar("professor1", Optional.empty(), "Outro comentário", 1);

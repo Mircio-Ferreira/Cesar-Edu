@@ -10,6 +10,8 @@ import cesar.edu.cesaredu.aplicacao.cesaredu.avaliacaocurso.AvaliacaoCursoAplica
 import cesar.edu.cesaredu.aplicacao.cesaredu.logestudo.SequenciaDeEstudoAplicacaoServico;
 import cesar.edu.cesaredu.aplicacao.cesaredu.notificacao.NotificacaoAplicacaoServico;
 import cesar.edu.cesaredu.aplicacao.cesaredu.outratrilha.OutraTrilhaAplicacaoServico;
+import cesar.edu.cesaredu.aplicacao.cesaredu.perfil.PerfilAplicacaoServico;
+import cesar.edu.cesaredu.aplicacao.cesaredu.perfil.spi.IPerfilAplicacaoRepositorio;
 import cesar.edu.cesaredu.aplicacao.cesaredu.outratrilha.spi.IOutraTrilhaAplicacaoRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.avaliacaocurso.spi.IAvaliacaoCursoRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.evento.IObservador;
@@ -74,6 +76,13 @@ public class AprendizagemConfiguracao {
 	NotificacaoAplicacaoServico notificacaoAplicacaoServico(ISegurancaServico segurancaServico,
 			INotificacaoRepositorio notificacaoRepositorio) {
 		return new NotificacaoAplicacaoServico(segurancaServico, notificacaoRepositorio);
+	}
+
+	/** Perfil do usuário autenticado (nome e trilha), mostrado na barra lateral do professor. */
+	@Bean
+	PerfilAplicacaoServico perfilAplicacaoServico(ISegurancaServico segurancaServico,
+			IPerfilAplicacaoRepositorio repositorio) {
+		return new PerfilAplicacaoServico(segurancaServico, repositorio);
 	}
 
 	@Bean

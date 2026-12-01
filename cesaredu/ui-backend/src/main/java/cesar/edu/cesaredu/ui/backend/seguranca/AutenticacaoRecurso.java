@@ -2,7 +2,9 @@ package cesar.edu.cesaredu.ui.backend.seguranca;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
+import cesar.edu.cesaredu.aplicacao.cesaredu.perfil.PerfilProjecao;
 import cesar.edu.cesaredu.dominio.cesaredu.aviso.Aviso;
 import cesar.edu.cesaredu.dominio.cesaredu.comentario.Comentario;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.MatriculaTrilha;
@@ -25,13 +27,14 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	private final ProgressoAulaAutorizacoes progressoAula;
 	private final AgregadoAutorizacoes<Comentario> comentario;
 	private final AgregadoAutorizacoes<Aviso> aviso;
+	private final PerfilProjecao perfil;
 
 	public AutenticacaoRecurso(String usuario, List<String> autorizacoes, AgregadoAutorizacoes<Prova> prova,
 			AgregadoAutorizacoes<Professor> professor, AgregadoAutorizacoes<MatriculaTrilha> matriculaTrilha,
 			AgregadoAutorizacoes<SolicitacaoAcessoTrilha> solicitacaoAcessoTrilha,
 			AgregadoAutorizacoes<MatriculaCurso> matriculaCurso, ProgressoAulaAutorizacoes progressoAula,
 			AgregadoAutorizacoes<Comentario> comentario, AgregadoAutorizacoes<Aviso> aviso,
-			boolean alteracaoCredencialPendente) {
+			boolean alteracaoCredencialPendente, PerfilProjecao perfil) {
 		super(usuario);
 		this.autorizacoes = List.copyOf(Objects.requireNonNull(autorizacoes));
 		this.prova = Objects.requireNonNull(prova);
@@ -43,6 +46,7 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 		this.progressoAula = Objects.requireNonNull(progressoAula);
 		this.comentario = Objects.requireNonNull(comentario);
 		this.aviso = Objects.requireNonNull(aviso);
+		this.perfil = Objects.requireNonNull(perfil);
 	}
 
 	public List<String> getAutorizacoes() { return autorizacoes; }
@@ -62,4 +66,9 @@ public class AutenticacaoRecurso extends AutenticacaoRecursoAbstrato {
 	public ProgressoAulaAutorizacoes getProgressoAula() { return progressoAula; }
 	public AgregadoAutorizacoes<Comentario> getComentario() { return comentario; }
 	public AgregadoAutorizacoes<Aviso> getAviso() { return aviso; }
+
+	/** Nome da conta; ausente para as contas de demonstração, que não têm cadastro. */
+	public Optional<String> getNome() { return perfil.nome(); }
+	/** Trilha do vínculo de professor; ausente para quem não é professor vinculado. */
+	public Optional<String> getTrilha() { return perfil.trilha(); }
 }

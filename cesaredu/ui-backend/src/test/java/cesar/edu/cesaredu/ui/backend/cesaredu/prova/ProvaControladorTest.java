@@ -184,6 +184,15 @@ class ProvaControladorTest {
 	}
 
 	@Test
+	void autenticacaoNaoInformaNomeNemTrilhaDasContasDeDemonstracao() throws Exception {
+		var professor = chamar("GET", "/backend/autenticacao", "professor", null);
+
+		assertEquals(200, professor.status(), professor.corpo());
+		assertTrue(professor.corpo().contains("\"usuario\":\"professor\""), professor.corpo());
+		assertTrue(!professor.corpo().contains("\"trilha\":\"") && !professor.corpo().contains("\"nome\":\""), professor.corpo());
+	}
+
+	@Test
 	void documentacaoOpenApiDescreveOsEndpointsDaProva() throws Exception {
 		var documentacao = mvc.perform(MockMvcRequestBuilders.get("/v3/api-docs")).andReturn().getResponse();
 		var json = documentacao.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);

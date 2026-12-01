@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 import cesar.edu.cesaredu.dominio.cesaredu.aula.AulaIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.comentario.Comentario;
 import cesar.edu.cesaredu.dominio.cesaredu.comentario.ComentarioIdentificador;
@@ -21,10 +23,12 @@ public final class ComentarioProjecao implements IProjecao<Comentario> {
 	private final Instant instante;
 	private final boolean professor;
 	private final long quantidadeRespostas;
+	private final Optional<String> autorNome;
 
 	public ComentarioProjecao(ComentarioIdentificador identificador, AulaIdentificador aula,
 			UsuarioIdentificador autor, Optional<ComentarioIdentificador> comentarioPai, String conteudo,
-			boolean editado, Instant instante, boolean professor, long quantidadeRespostas) {
+			boolean editado, Instant instante, boolean professor, long quantidadeRespostas,
+			Optional<String> autorNome) {
 		this.identificador = Objects.requireNonNull(identificador);
 		this.aula = Objects.requireNonNull(aula);
 		this.autor = Objects.requireNonNull(autor);
@@ -34,14 +38,16 @@ public final class ComentarioProjecao implements IProjecao<Comentario> {
 		this.instante = Objects.requireNonNull(instante);
 		this.professor = professor;
 		this.quantidadeRespostas = quantidadeRespostas;
+		this.autorNome = Objects.requireNonNull(autorNome);
 	}
 
 	public ComentarioProjecao(Long identificador, Long aula, String autor, Long comentarioPai, String conteudo,
-			boolean editado, Instant instante, boolean professor, long quantidadeRespostas) {
+			boolean editado, Instant instante, boolean professor, long quantidadeRespostas,
+			@Nullable String autorNome) {
 		this(new ComentarioIdentificador(identificador.toString()), new AulaIdentificador(aula.toString()),
 				new UsuarioIdentificador(autor),
 				Optional.ofNullable(comentarioPai).map(pai -> new ComentarioIdentificador(pai.toString())), conteudo,
-				editado, instante, professor, quantidadeRespostas);
+				editado, instante, professor, quantidadeRespostas, Optional.ofNullable(autorNome));
 	}
 
 	public ComentarioIdentificador getIdentificador() {
@@ -78,5 +84,10 @@ public final class ComentarioProjecao implements IProjecao<Comentario> {
 
 	public long getQuantidadeRespostas() {
 		return quantidadeRespostas;
+	}
+
+	/** Nome da conta do autor; ausente para as contas de demonstração, que não têm cadastro. */
+	public Optional<String> getAutorNome() {
+		return autorNome;
 	}
 }
