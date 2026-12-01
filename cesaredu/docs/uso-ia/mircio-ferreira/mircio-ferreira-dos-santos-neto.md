@@ -168,3 +168,30 @@ Sessão de 29/11/2026. A pedido do usuário, a IA criou a branch `funcionalidade
 - Frontend em React da F1, da F2 e da F3: ficou para depois, por decisão do usuário.
 - A branch `funcionalidade_avisos_mircio` está só local: falta o `push`, depois de rodar `mvn clean test -pl '!ui-frontend'` no terminal e de ver o Swagger no navegador.
 - Confirmar os pontos em aberto da F3 com o grupo (quem lê o feed e o nome `Aviso`).
+
+
+# Telas do professor — curso, módulo, aula, material, prova e comentário
+
+## Interação 22 — Pedido, decisões e plano
+
+- Pedido: construir as telas do professor "exatamente iguais" ao protótipo de alta fidelidade do submódulo (`docs/prototipo-telas/prof-*.html`), cobrindo curso, módulo, aula, material, prova e comentário, perguntando os pontos de decisão.
+- A IA achou três branches locais que já tinham telas do professor (`frontend_telas_demais` e `frontend_telas_mircio`, nunca mescladas) e perguntou como partir delas. Decisões do usuário: refazer do zero no padrão das telas do aluno (as branches antigas servem só para consulta do formato das chamadas); ampliar o backend para dar às telas os dados que o protótipo mostra, seguindo os padrões de projeto de cada integrante e as skills do `AGENTS.md`; login único com redirecionamento; commits direto na `main`; dados de demonstração; média das notas da prova de 0 a 10.
+- Artefato: `docs/cesaredu/mircio/plano/plano-das-telas-do-professor.md`.
+
+## Interação 23 — Backend: leitura ampliada (CQRS)
+
+- `CursoProjecao` (módulos, aulas ativas, carga horária e alunos) e `CursoConsulta` (filtro por identificador); `ModuloProjecao` (aulas ativas e carga horária); `MaterialProjecao` (nome e tamanho do arquivo); `ProvaConsulta` (filtro por curso) e a operação `desempenho` da prova; `ComentarioProjecao` (nome do autor); `PerfilAplicacaoServico` (nome e trilha na autenticação). Nenhum agregado ou serviço de domínio mudou, então não houve cenário Gherkin novo.
+- Problemas e soluções: o Hibernate recusou `length` e `octet_length` sobre `BLOB`; a solução foi `cast(sql('octet_length(?)', ...) as long)`. O Cucumber do domínio e um teste de infraestrutura falharam de forma intermitente porque o Mockito não conseguia se anexar à JVM no ambiente da IA; passaram ao rodar de novo, sem mudança de código.
+- Dados de demonstração criados pelos construtores e repositórios de domínio, atrás de uma chave de configuração, para não afetar os testes do `ui-backend`.
+
+## Interação 24 — Frontend em React
+
+- 7 telas e 12 componentes em `src/app/professor`, no visual do protótipo (o `aluno.css` já era o `style.css` dele, isolado em `.ce`), a camada de API `professor-api.ts` e as funções puras de `modelo/` (duração, tamanho, extensão, iniciais, tempo relativo, regras da prova).
+- Um incidente de ambiente: o `*` no nome da pasta quebra o Vite, inclusive nos testes do aluno. A IA clonou o projeto React em `/tmp` para rodar os testes. 145 testes passam e o build também.
+- O sandbox da IA não abre porta, então o backend não subiu. Para não deixar o contrato sem conferência, a IA escreveu o `TelasDoProfessorApiTest`, que chama os endpoints com os dados de demonstração e confere os campos do JSON.
+- Acréscimo ao protótipo, a confirmar com o grupo: o botão "Remover" nas alternativas da prova acima de duas.
+
+## Pendências das telas do professor
+
+- Conferir cada tela no navegador contra o protótipo (a IA não viu o visual).
+- Rodar `mvn clean install` e `npm test` no terminal normal.

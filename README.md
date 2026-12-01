@@ -104,15 +104,16 @@ npm run build
 ### Executar
 
 ```bash
-# Backend (na pasta cesaredu)
-mvn -pl ui-backend -am spring-boot:run
+# Backend (na pasta cesaredu): instala os módulos uma vez e sobe só o ui-backend
+mvn clean install -DskipTests
+mvn -pl ui-backend spring-boot:run
 
 # Frontend (em cesaredu/ui-frontend/src/main/react)
 npm install
 npm run start
 ```
 
-O banco H2 é criado automaticamente pelo Spring/JPA. Usuários locais para login:
+O banco H2 é criado automaticamente pelo Spring/JPA. Ao subir com `spring-boot:run`, o backend cria para o usuário `professor` quatro cursos de demonstração (com módulos, aulas, materiais, prova e comentários), só quando ele ainda não tem cursos; a chave `cesaredu.demonstracao.professor.ativa=false` desliga isso. Usuários locais para login:
 
 | Perfil | Usuário | Senha |
 |---|---|---|

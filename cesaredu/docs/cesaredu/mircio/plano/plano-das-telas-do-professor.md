@@ -5,7 +5,7 @@
 **Funcionalidades cobertas:** GABRIEL-F1 a F4 (cursos, módulos, aulas e materiais), MIRCIO-F1 (prova) e MIRCIO-F2 (comentários)
 **Subdomínio:** cesaredu
 **Fonte visual:** submódulo `docs/prototipo-telas` (protótipo de alta fidelidade), arquivos `prof-*.html`
-**Situação:** planejado, ainda não implementado.
+**Situação:** implementado (backend e as 7 telas em React) na `main`, em 7 commits. O que foi diferente do plano está na seção 10. O visual não foi conferido em um navegador pela IA: o ambiente dela não abre porta, então o backend não subiu e as telas não foram vistas lado a lado com o protótipo.
 
 ## 1. Objetivo
 
@@ -176,3 +176,26 @@ Cada etapa termina com os testes verdes e um commit `tipo: descrição (MIRCIO)`
 - **Comentários de demonstração:** dependem de usuários servidores com matrícula no curso de demonstração.
 - **Ações do protótipo sem efeito real:** o protótipo mostra "Editar" em cada material, mas não tem modal de edição. A edição reaproveita o formulário "Adicionar material", preenchido, com o título "Editar material".
 - **Trabalho direto na `main`:** como não há branch, cada etapa só é commitada com os testes verdes, para a `main` nunca ficar quebrada.
+
+## 10. O que mudou em relação ao plano
+
+- **Dados de demonstração:** em vez dos serviços de domínio, o `ProfessorDemonstracaoInicializador` usa os construtores dos agregados (que validam os invariantes) e os repositórios de domínio, porque os serviços conferem o usuário autenticado e, na partida da aplicação, não há ninguém autenticado. Ele só roda com a chave `cesaredu.demonstracao.professor.ativa=true`, que está em `ui-backend/src/main/resources/application.properties`. Os testes do `ui-backend` a desligam em `src/test/resources/application.properties`; por isso, quem sobe o backend por `mvn spring-boot:test-run` (classpath de teste) precisa passar `-Dspring-boot.run.arguments=--cesaredu.demonstracao.professor.ativa=true` para ver os cursos de demonstração.
+- **Contas de demonstração sem nome:** `professor` e `servidor` são contas em memória, sem cadastro. Elas aparecem pelo login (`professor`) na barra lateral e nos comentários, sem trilha. Contas reais, criadas pelo gestor, mostram o nome e, no caso do professor com vínculo, a trilha.
+- **Matrícula de demonstração:** para a discussão da aula ter um participante válido (MIRCIO-F2 RN1), o inicializador matricula o `servidor` em "Atendimento ao Cidadão". O curso "Redação Oficial (2024)" ganha uma matrícula de um servidor fictício e é arquivado, como o domínio faz quando há histórico (GABRIEL-F1 RN4).
+- **Consultas das telas:** as telas usam `useQuery` com estados de carregando e erro na própria tela, o mesmo padrão das telas do aluno, em vez de loaders com `ensureQueryData` e `useSuspenseQuery`. As ações usam `useMutation` e invalidam as consultas com o prefixo `['professor']`.
+- **Alternativas da prova:** além do que o protótipo mostra, cada alternativa acima do mínimo de duas ganhou o botão "Remover". Sem ele, o professor que clicasse em "+ Adicionar alternativa" sem querer não conseguiria voltar atrás, porque a regra exige texto em todas.
+- **Editar material:** o protótipo tem o botão, mas não tem o modal. A edição reaproveita o formulário "Adicionar material" preenchido, com o título "Editar material".
+- **Teste de contrato:** `TelasDoProfessorApiTest` chama, com os dados de demonstração, todos os endpoints e parâmetros que `professor-api.ts` usa e confere os campos do JSON. Ele existe porque o servidor não pôde ser subido para essa conferência.
+- **Ambiente de testes do frontend:** o `*` no nome da pasta `5* periodo` quebra a resolução de módulos do Vite (`Cannot find module '.../5utils periodo/...'`), inclusive nos testes do aluno que já existiam. Os testes foram rodados em uma cópia do projeto React em `/tmp`, sem o caractere.
+
+## 11. Verificações feitas
+
+- Backend: `ConteudoAplicacaoRepositorioTest` (5), `ProvaAplicacaoRepositorioTest` (11), `PerfilAplicacaoRepositorioTest` (3), `ComentarioAplicacaoRepositorioTest` (10), `ProvaControladorTest` (10), `ProfessorDemonstracaoInicializadorTest` (2) e `TelasDoProfessorApiTest` (6) passando. `ui-backend` completo com 81 testes.
+- Frontend: 145 testes (os do professor mais os do aluno), `tsc -b` e `npm run build` sem erros.
+- O Cucumber do domínio (199 cenários) não foi tocado e passa quando o Mockito consegue se anexar à JVM; no ambiente da IA ele falhou de forma intermitente por isso, e passou ao rodar de novo.
+
+## 12. Pendências
+
+- Subir o backend e o frontend e comparar cada tela com o `prof-*.html` correspondente no navegador.
+- Rodar `mvn clean install` no terminal, fora do ambiente restrito da IA.
+- Conferir o botão "Remover" das alternativas da prova com o grupo, por ser um acréscimo ao protótipo.
