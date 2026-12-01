@@ -68,13 +68,18 @@ public final class AvisoServico extends AgregadoServicoAbstrato<AvisoIdentificad
 		return acessoGestorTrilha.responsavel(trilha) || vinculoAtivo(trilha);
 	}
 
-	/** RN3: o feed da trilha, do aviso mais recente ao mais antigo, só para quem pode ler. */
-	public FeedDeAvisos feed(TrilhaDeAprendizagemIdentificador trilha) {
+	/** RN3: só o gestor responsável pela trilha e os alunos com vínculo ativo nela leem os avisos dela. */
+	public void validarLeitura(TrilhaDeAprendizagemIdentificador trilha) {
 		Objects.requireNonNull(trilha);
 
 		if (!podeLer(trilha)) {
 			throw new NaoAutorizadoExcecao(SEM_VINCULO_ATIVO);
 		}
+	}
+
+	/** RN3: o feed da trilha, do aviso mais recente ao mais antigo, só para quem pode ler. */
+	public FeedDeAvisos feed(TrilhaDeAprendizagemIdentificador trilha) {
+		validarLeitura(trilha);
 		return new FeedDeAvisos(trilha, repositorio.listarPorTrilha(trilha));
 	}
 

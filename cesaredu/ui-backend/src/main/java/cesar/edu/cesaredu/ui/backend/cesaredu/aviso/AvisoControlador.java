@@ -1,7 +1,10 @@
 package cesar.edu.cesaredu.ui.backend.cesaredu.aviso;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -19,8 +22,6 @@ import cesar.edu.cesaredu.dominio.cesaredu.aviso.Aviso;
 import cesar.edu.cesaredu.dominio.cesaredu.aviso.AvisoIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.aviso.AvisoServico;
 import cesar.edu.cesaredu.dominio.cesaredu.trilha.TrilhaDeAprendizagemIdentificador;
-import cesar.edu.cesaredu.dominio.cesaredu.usuario.UsuarioIdentificador;
-import cesar.edu.cesaredu.dominio.cesaredu.usuario.spi.IUsuarioRepositorio;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoAutorizacoes;
 import dev.sauloaraujo.d5.framework.ui.AgregadoControladorAbstrato;
 import dev.sauloaraujo.d5.framework.ui.Backend;
@@ -42,15 +43,16 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 		@ApiResponse(responseCode = "403", description = "O usuário não tem permissão para a ação (não é o gestor responsável pela trilha ou não tem vínculo ativo com ela).") })
 public class AvisoControlador extends
 		AgregadoControladorAbstrato<AvisoIdentificador, Aviso, AgregadoAutorizacoes<Aviso>, AvisoProjecao, AvisoConsulta> {
-	private final AvisoServico servico;
-	private final IUsuarioRepositorio usuarioRepositorio;
+	private static final int TAMANHO_DO_FEED = 1000;
 
-	public AvisoControlador(AvisoServico servico, AvisoAplicacaoServico servicoAplicacao,
-			IUsuarioRepositorio usuarioRepositorio) {
+	private final AvisoServico servico;
+	private final AvisoAplicacaoServico aplicacao;
+
+	public AvisoControlador(AvisoServico servico, AvisoAplicacaoServico servicoAplicacao) {
 		super(servico, servicoAplicacao);
 
 		this.servico = Objects.requireNonNull(servico);
-		this.usuarioRepositorio = Objects.requireNonNull(usuarioRepositorio);
+		this.aplicacao = Objects.requireNonNull(servicoAplicacao);
 	}
 
 	@Override
@@ -132,17 +134,24 @@ public class AvisoControlador extends
 	@ApiResponse(responseCode = "200", description = "Feed encontrado.")
 	public FeedRecurso feed(
 			@Parameter(description = "Identificador da trilha.") @RequestParam TrilhaDeAprendizagemIdentificador trilha) {
+		// A RN3 e a ordem (do mais recente ao mais antigo) vêm do feed do domínio, percorrido pelo Iterator. Os nomes
+		// dos gestores vêm de uma única pesquisa, e não de uma consulta por aviso.
+		var feed = servico.feed(trilha);
+		var nomes = nomesDosGestores(trilha);
 		var avisos = new ArrayList<AvisoRecurso>();
-		for (var aviso : servico.feed(trilha)) {
-			avisos.add(AvisoRecurso.de(aviso, nomeDoGestor(aviso.getGestor())));
+		for (var aviso : feed) {
+			avisos.add(AvisoRecurso.de(aviso, nomes.getOrDefault(aviso.getGestor().toString(), aviso.getGestor().toString())));
 		}
 		return new FeedRecurso(avisos);
 	}
 
-	/** Nome do gestor que publicou, para o feed mostrar quem escreveu; a conta de demonstração sem cadastro usa o login. */
-	private String nomeDoGestor(UsuarioIdentificador gestor) {
-		return usuarioRepositorio.existePorIdentificador(gestor)
-				? usuarioRepositorio.buscarPorIdentificador(gestor).getNome()
-				: gestor.toString();
+	private Map<String, String> nomesDosGestores(TrilhaDeAprendizagemIdentificador trilha) {
+		var consulta = new AvisoConsulta(Optional.empty(), Optional.empty(), Optional.of(0),
+				Optional.of(TAMANHO_DO_FEED), Optional.of(trilha.toString()));
+		var nomes = new HashMap<String, String>();
+		for (var projecao : aplicacao.pesquisar(consulta).getProjecoes()) {
+			nomes.putIfAbsent(projecao.getGestor().toString(), projecao.getGestorNome());
+		}
+		return nomes;
 	}
 }

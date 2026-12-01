@@ -160,11 +160,11 @@ class AvisoControladorTest {
 		assertEquals(403, chamar("GET", caminho, "servidor", "servidor", null).status(), "aluno sem vínculo");
 		assertEquals(403, chamar("GET", caminho, "professor", "professor", null).status(), "professor");
 
-		var semVinculo = chamar("GET", BASE + "/pesquisa?trilha=" + trilha, "servidor", "servidor", null);
-		assertEquals(200, semVinculo.status());
-		assertTrue(semVinculo.corpo().contains("\"total\":0"), semVinculo.corpo());
-		var inativo = comoConta(alunoInativo, "GET", BASE + "/pesquisa?trilha=" + trilha, null);
-		assertTrue(inativo.corpo().contains("\"total\":0"), inativo.corpo());
+		// A pesquisa segue a mesma regra do feed (RN3): quem não pode ler recebe 403, e não uma lista vazia.
+		var pesquisa = BASE + "/pesquisa?trilha=" + trilha;
+		assertEquals(403, chamar("GET", pesquisa, "servidor", "servidor", null).status(), "aluno sem vínculo");
+		assertEquals(403, comoConta(alunoInativo, "GET", pesquisa, null).status(), "vínculo inativo");
+		assertEquals(403, comoConta(outroGestor, "GET", pesquisa, null).status(), "gestor de outra trilha");
 	}
 
 	@Test

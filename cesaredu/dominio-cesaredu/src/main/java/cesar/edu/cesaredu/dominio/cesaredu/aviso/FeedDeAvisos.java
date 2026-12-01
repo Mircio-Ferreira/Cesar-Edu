@@ -35,10 +35,6 @@ public final class FeedDeAvisos implements Iterable<Aviso> {
 		return trilha;
 	}
 
-	public List<Aviso> getAvisos() {
-		return avisos;
-	}
-
 	@Override
 	public Iterator<Aviso> iterator() {
 		return new IteradorDeAvisos(avisos);

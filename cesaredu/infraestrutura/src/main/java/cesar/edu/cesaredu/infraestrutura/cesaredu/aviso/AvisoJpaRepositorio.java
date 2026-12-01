@@ -25,7 +25,7 @@ public interface AvisoJpaRepositorio extends JpaRepository<AvisoJpa, Long> {
 	 */
 	@Query("""
 			select new cesar.edu.cesaredu.aplicacao.cesaredu.aviso.AvisoProjecao(
-			       a.identificador, t.identificador, g.identificador, a.conteudo, a.instante, a.atualizadoEm)
+			       a.identificador, t.identificador, g.identificador, a.conteudo, a.instante, a.atualizadoEm, g.nome)
 			  from AvisoJpa a
 			  join a.trilha t
 			  join a.gestor g
