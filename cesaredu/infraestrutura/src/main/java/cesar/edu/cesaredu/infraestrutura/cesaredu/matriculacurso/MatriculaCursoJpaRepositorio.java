@@ -32,7 +32,10 @@ public interface MatriculaCursoJpaRepositorio extends JpaRepository<MatriculaCur
 			@Param("cursoTitulo") @Nullable String cursoTitulo, @Param("situacaoAula") SituacaoAula situacaoAula,
 			Pageable pageable);
 
-	/** Cursos na situação informada em que o servidor não tem matrícula, em qualquer situação. */
+	/**
+	 * Cursos na situação informada em que o servidor não tem matrícula, em qualquer situação, e que pertencem a uma
+	 * trilha em que ele tem matrícula ativa (AMANDA-F2 RN5): o curso é da trilha do professor responsável.
+	 */
 	@Query("""
 			select new cesar.edu.cesaredu.aplicacao.cesaredu.matriculacurso.CursoDisponivelProjecao(c.identificador, c.titulo, c.descricao, c.professorResponsavel,
 			       (select count(a) from AulaJpa a join a.moduloRelacionamento mo where mo.curso = c.identificador and a.situacao = :situacaoAula))
@@ -40,6 +43,12 @@ public interface MatriculaCursoJpaRepositorio extends JpaRepository<MatriculaCur
 			 where c.situacao = :situacaoCurso
 			   and (:titulo is null or lower(c.titulo) like :titulo escape '\\')
 			   and not exists (select m.identificador from MatriculaCursoJpa m where m.curso = c.identificador and m.servidor = :servidor)
+			   and exists (select p.identificador
+			                 from ProfessorJpa p, MatriculaTrilhaJpa mt
+			                where cast(p.usuario.identificador as string) = c.professorResponsavel
+			                  and mt.trilha = p.trilha
+			                  and mt.ativa = true
+			                  and cast(mt.servidor.identificador as string) = :servidor)
 			""")
 	Page<CursoDisponivelProjecao> pesquisarDisponiveis(@Param("servidor") String servidor,
 			@Param("titulo") @Nullable String titulo, @Param("situacaoCurso") SituacaoCurso situacaoCurso,

@@ -127,6 +127,7 @@ class AvisoControladorTest {
 		assertEquals(200, feed.status(), feed.corpo());
 		assertTrue(feed.corpo().indexOf("Prazo prorrogado") < feed.corpo().indexOf("Inscrições abertas"), feed.corpo());
 		assertTrue(feed.corpo().contains("\"editado\":false"), feed.corpo());
+		assertTrue(feed.corpo().contains("\"gestorNome\":\""), feed.corpo());
 
 		var pesquisa = comoConta(alunoAtivo, "GET", BASE + "/pesquisa?trilha=" + trilha, null);
 		assertEquals(200, pesquisa.status(), pesquisa.corpo());

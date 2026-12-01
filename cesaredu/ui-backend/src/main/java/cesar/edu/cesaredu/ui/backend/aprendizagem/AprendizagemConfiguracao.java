@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Configuration;
 import cesar.edu.cesaredu.aplicacao.cesaredu.avaliacaocurso.AvaliacaoCursoAplicacaoServico;
 import cesar.edu.cesaredu.aplicacao.cesaredu.logestudo.SequenciaDeEstudoAplicacaoServico;
 import cesar.edu.cesaredu.aplicacao.cesaredu.notificacao.NotificacaoAplicacaoServico;
+import cesar.edu.cesaredu.aplicacao.cesaredu.minhatrilha.MinhaTrilhaAplicacaoServico;
+import cesar.edu.cesaredu.aplicacao.cesaredu.minhatrilha.spi.IMinhaTrilhaAplicacaoRepositorio;
 import cesar.edu.cesaredu.aplicacao.cesaredu.outratrilha.OutraTrilhaAplicacaoServico;
 import cesar.edu.cesaredu.aplicacao.cesaredu.perfil.PerfilAplicacaoServico;
 import cesar.edu.cesaredu.aplicacao.cesaredu.perfil.spi.IPerfilAplicacaoRepositorio;
@@ -83,6 +85,12 @@ public class AprendizagemConfiguracao {
 	PerfilAplicacaoServico perfilAplicacaoServico(ISegurancaServico segurancaServico,
 			IPerfilAplicacaoRepositorio repositorio) {
 		return new PerfilAplicacaoServico(segurancaServico, repositorio);
+	}
+
+	@Bean
+	MinhaTrilhaAplicacaoServico minhaTrilhaAplicacaoServico(ISegurancaServico segurancaServico,
+			IMinhaTrilhaAplicacaoRepositorio repositorio) {
+		return new MinhaTrilhaAplicacaoServico(segurancaServico, repositorio);
 	}
 
 	@Bean

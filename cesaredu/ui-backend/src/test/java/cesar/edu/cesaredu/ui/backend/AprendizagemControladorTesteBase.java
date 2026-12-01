@@ -7,7 +7,9 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +41,10 @@ public abstract class AprendizagemControladorTesteBase {
 	@Autowired
 	private JdbcTemplate jdbc;
 
+	private final Map<String, String> alunosDaTrilha = new HashMap<>();
+	private String trilhaDeTeste;
+	private String professorDeTeste;
+
 	protected MockMvc mvc;
 
 	protected record Resposta(int status, String corpo) {
@@ -53,14 +59,68 @@ public abstract class AprendizagemControladorTesteBase {
 		mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
 	}
 
-	/** Usuário em memória cuja senha é igual ao nome (servidor, professor, a). */
-	protected static RequestPostProcessor basico(String usuario) {
-		return httpBasic(usuario, usuario);
+	/**
+	 * Usuário em memória cuja senha é igual ao nome (professor, a). O `servidor` é um aluno da trilha de teste, porque
+	 * a matrícula no curso exige matrícula ativa na trilha do professor do curso (AMANDA-F2 RN5).
+	 */
+	protected RequestPostProcessor basico(String usuario) {
+		return "servidor".equals(usuario) ? aluno("servidor") : httpBasic(usuario, usuario);
 	}
 
-	/** Outro aluno, sem precisar de um usuário novo na configuração de segurança. */
-	protected static RequestPostProcessor aluno(String login) {
-		return user(login).authorities(new SimpleGrantedAuthority("SERVIDOR"));
+	/** Aluno com matrícula ativa na trilha de teste, sem precisar de um usuário novo na configuração de segurança. */
+	protected RequestPostProcessor aluno(String login) {
+		var identificador = alunosDaTrilha.computeIfAbsent(login, chave -> {
+			var aluno = inserirUsuario("SERVIDOR");
+			jdbc.update("insert into MTR_MATRICULA_TRILHA (USU_ID, TDA_ID, MTR_ATIVA) values (?, ?, true)",
+					Long.valueOf(aluno), Long.valueOf(trilhaDeTeste()));
+			return aluno;
+		});
+		return user(identificador).authorities(new SimpleGrantedAuthority("SERVIDOR"));
+	}
+
+	/** Aluno com matrícula ativa em outra trilha, de outro professor: não vê os cursos da trilha de teste. */
+	protected RequestPostProcessor alunoDeOutraTrilha() {
+		var gestor = inserirUsuario("GESTOR");
+		jdbc.update("insert into TDA_TRILHA_APRENDIZAGEM (TDA_NOME, USU_ID) values ('Outra trilha de teste', ?)",
+				Long.valueOf(gestor));
+		var trilha = jdbc.queryForObject("select max(TDA_ID) from TDA_TRILHA_APRENDIZAGEM", Long.class);
+		var aluno = inserirUsuario("SERVIDOR");
+		jdbc.update("insert into MTR_MATRICULA_TRILHA (USU_ID, TDA_ID, MTR_ATIVA) values (?, ?, true)",
+				Long.valueOf(aluno), trilha);
+		return user(aluno).authorities(new SimpleGrantedAuthority("SERVIDOR"));
+	}
+
+	/** Servidor sem matrícula em nenhuma trilha. */
+	protected RequestPostProcessor alunoSemTrilha() {
+		return user(inserirUsuario("SERVIDOR")).authorities(new SimpleGrantedAuthority("SERVIDOR"));
+	}
+
+	private String inserirUsuario(String perfil) {
+		var numero = SEQUENCIA.incrementAndGet();
+		jdbc.update("insert into USU_USUARIO (USU_NOME, USU_CPF, USU_EMAIL_CONTATO, USU_PERFIL, USU_ATIVO, "
+				+ "USU_CREDENCIAL_CODIFICADA, USU_ALTERACAO_CREDENCIAL_PENDENTE) values (?, ?, ?, ?, true, 'x', false)",
+				"Usuário de teste " + numero, String.format("8%010d", numero), "teste-" + numero + "@teste.org", perfil);
+		return jdbc.queryForObject("select max(USU_ID) from USU_USUARIO", String.class);
+	}
+
+	/** Trilha de teste, com o gestor e o professor dos cursos criados por `criarCurso`. */
+	private String trilhaDeTeste() {
+		if (trilhaDeTeste == null) {
+			var gestor = inserirUsuario("GESTOR");
+			jdbc.update("insert into TDA_TRILHA_APRENDIZAGEM (TDA_NOME, USU_ID) values ('Trilha de teste', ?)",
+					Long.valueOf(gestor));
+			trilhaDeTeste = jdbc.queryForObject("select max(TDA_ID) from TDA_TRILHA_APRENDIZAGEM", String.class);
+			professorDeTeste = inserirUsuario("PROFESSOR");
+			jdbc.update("insert into VPT_VINCULO_PROFESSOR_TRILHA (USU_ID, TDA_ID) values (?, ?)",
+					Long.valueOf(professorDeTeste), Long.valueOf(trilhaDeTeste));
+		}
+		return trilhaDeTeste;
+	}
+
+	/** Identificador do professor responsável pelos cursos de teste, que pertence à trilha de teste. */
+	protected String professorDeTeste() {
+		trilhaDeTeste();
+		return professorDeTeste;
 	}
 
 	protected Resposta chamar(String metodo, String caminho, RequestPostProcessor autenticacao) throws Exception {
@@ -89,8 +149,8 @@ public abstract class AprendizagemControladorTesteBase {
 
 	protected CursoDeTeste criarCurso(String situacao, int totalAulas) {
 		var titulo = "Curso-de-aprendizagem-" + SEQUENCIA.incrementAndGet();
-		jdbc.update("insert into CUR_CURSO (CUR_TITULO, CUR_DESCRICAO, CUR_SITUACAO, CUR_PROFESSOR) values (?, 'Descrição', ?, 'professor')",
-				titulo, situacao);
+		jdbc.update("insert into CUR_CURSO (CUR_TITULO, CUR_DESCRICAO, CUR_SITUACAO, CUR_PROFESSOR) values (?, 'Descrição', ?, ?)",
+				titulo, situacao, professorDeTeste());
 		var curso = jdbc.queryForObject("select max(CUR_ID) from CUR_CURSO", String.class);
 		jdbc.update("insert into MOD_MODULO (CUR_ID, MOD_TITULO, MOD_DESCRICAO, MOD_POSICAO) values (?, 'Módulo', 'Descrição', 1)",
 				Long.valueOf(curso));

@@ -25,8 +25,22 @@ class MatriculaCursoControladorTest extends AprendizagemControladorTesteBase {
 		assertTrue(pesquisa.corpo().contains(curso.titulo()), pesquisa.corpo());
 		assertTrue(pesquisa.corpo().contains("\"percentualConclusao\":0"), pesquisa.corpo());
 		assertTrue(pesquisa.corpo().contains("\"situacao\":\"ATIVA\""), pesquisa.corpo());
-		assertTrue(pesquisa.corpo().contains("\"professor\":\"professor\""), pesquisa.corpo());
+		assertTrue(pesquisa.corpo().contains("\"professor\":\"" + professorDeTeste() + "\""), pesquisa.corpo());
 		assertTrue(pesquisa.corpo().contains("\"totalAulas\":4"), pesquisa.corpo());
+	}
+
+	@Test
+	void alunoDeOutraTrilhaNaoVeNemSeMatriculaNoCurso() throws Exception {
+		var curso = criarCurso("PUBLICADO", 2);
+		var outroAluno = alunoDeOutraTrilha();
+
+		var disponiveis = get("/backend/cesaredu/matricula-curso/disponiveis?titulo=" + curso.titulo(), outroAluno);
+		assertEquals(200, disponiveis.status(), disponiveis.corpo());
+		assertTrue(disponiveis.corpo().contains("\"projecoes\":[]"), disponiveis.corpo());
+
+		var matricula = matricular(curso, outroAluno);
+		assertEquals(409, matricula.status(), matricula.corpo());
+		assertTrue(matricula.corpo().contains("não pertence a uma das trilhas do servidor"), matricula.corpo());
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 package cesar.edu.cesaredu.ui.backend.demonstracao;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -12,6 +13,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import cesar.edu.cesaredu.dominio.Autorizacao;
+import cesar.edu.cesaredu.dominio.cesaredu.aviso.Aviso;
+import cesar.edu.cesaredu.dominio.cesaredu.aviso.spi.IAvisoRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.MatriculaTrilha;
 import cesar.edu.cesaredu.dominio.cesaredu.matriculatrilha.spi.IMatriculaTrilhaRepositorio;
 import cesar.edu.cesaredu.dominio.cesaredu.professor.Professor;
@@ -45,11 +48,12 @@ public final class ServidoresDemonstracaoInicializador implements ApplicationRun
 	private final ITrilhaDeAprendizagemRepositorio trilhas;
 	private final IMatriculaTrilhaRepositorio matriculas;
 	private final IProfessorRepositorio professores;
+	private final IAvisoRepositorio avisos;
 
 	public ServidoresDemonstracaoInicializador(
 			@Value("${cesaredu.demonstracao.servidores.ativa:false}") boolean ativa, PasswordEncoder codificador,
 			TransactionTemplate transacao, IUsuarioRepositorio usuarios, ITrilhaDeAprendizagemRepositorio trilhas,
-			IMatriculaTrilhaRepositorio matriculas, IProfessorRepositorio professores) {
+			IMatriculaTrilhaRepositorio matriculas, IProfessorRepositorio professores, IAvisoRepositorio avisos) {
 		this.ativa = ativa;
 		this.codificador = Objects.requireNonNull(codificador);
 		this.transacao = Objects.requireNonNull(transacao);
@@ -57,6 +61,7 @@ public final class ServidoresDemonstracaoInicializador implements ApplicationRun
 		this.trilhas = Objects.requireNonNull(trilhas);
 		this.matriculas = Objects.requireNonNull(matriculas);
 		this.professores = Objects.requireNonNull(professores);
+		this.avisos = Objects.requireNonNull(avisos);
 	}
 
 	@Override
@@ -80,6 +85,13 @@ public final class ServidoresDemonstracaoInicializador implements ApplicationRun
 			var servidor = usuario("Servidor " + trilha, cpf(indice, 3), login("servidor", trilha),
 					Autorizacao.SERVIDOR);
 			matriculas.incluir(new MatriculaTrilha(Optional.empty(), servidor, identificadorTrilha, true));
+
+			avisos.incluir(new Aviso(Optional.empty(), identificadorTrilha, gestor,
+					"Boas-vindas à trilha " + trilha + "! Confira os cursos e tire dúvidas nos comentários das aulas.",
+					Optional.of(Instant.now().minusSeconds(86_400)), Optional.empty()));
+			avisos.incluir(new Aviso(Optional.empty(), identificadorTrilha, gestor,
+					"Lembrete: a prova de cada curso pode ser feita a qualquer momento, quantas vezes precisar.",
+					Optional.of(Instant.now().minusSeconds(3_600)), Optional.empty()));
 		}
 	}
 

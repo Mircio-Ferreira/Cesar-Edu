@@ -19,6 +19,8 @@ import cesar.edu.cesaredu.dominio.cesaredu.aviso.Aviso;
 import cesar.edu.cesaredu.dominio.cesaredu.aviso.AvisoIdentificador;
 import cesar.edu.cesaredu.dominio.cesaredu.aviso.AvisoServico;
 import cesar.edu.cesaredu.dominio.cesaredu.trilha.TrilhaDeAprendizagemIdentificador;
+import cesar.edu.cesaredu.dominio.cesaredu.usuario.UsuarioIdentificador;
+import cesar.edu.cesaredu.dominio.cesaredu.usuario.spi.IUsuarioRepositorio;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoAutorizacoes;
 import dev.sauloaraujo.d5.framework.ui.AgregadoControladorAbstrato;
 import dev.sauloaraujo.d5.framework.ui.Backend;
@@ -41,11 +43,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class AvisoControlador extends
 		AgregadoControladorAbstrato<AvisoIdentificador, Aviso, AgregadoAutorizacoes<Aviso>, AvisoProjecao, AvisoConsulta> {
 	private final AvisoServico servico;
+	private final IUsuarioRepositorio usuarioRepositorio;
 
-	public AvisoControlador(AvisoServico servico, AvisoAplicacaoServico servicoAplicacao) {
+	public AvisoControlador(AvisoServico servico, AvisoAplicacaoServico servicoAplicacao,
+			IUsuarioRepositorio usuarioRepositorio) {
 		super(servico, servicoAplicacao);
 
 		this.servico = Objects.requireNonNull(servico);
+		this.usuarioRepositorio = Objects.requireNonNull(usuarioRepositorio);
 	}
 
 	@Override
@@ -129,8 +134,15 @@ public class AvisoControlador extends
 			@Parameter(description = "Identificador da trilha.") @RequestParam TrilhaDeAprendizagemIdentificador trilha) {
 		var avisos = new ArrayList<AvisoRecurso>();
 		for (var aviso : servico.feed(trilha)) {
-			avisos.add(AvisoRecurso.de(aviso));
+			avisos.add(AvisoRecurso.de(aviso, nomeDoGestor(aviso.getGestor())));
 		}
 		return new FeedRecurso(avisos);
+	}
+
+	/** Nome do gestor que publicou, para o feed mostrar quem escreveu; a conta de demonstração sem cadastro usa o login. */
+	private String nomeDoGestor(UsuarioIdentificador gestor) {
+		return usuarioRepositorio.existePorIdentificador(gestor)
+				? usuarioRepositorio.buscarPorIdentificador(gestor).getNome()
+				: gestor.toString();
 	}
 }

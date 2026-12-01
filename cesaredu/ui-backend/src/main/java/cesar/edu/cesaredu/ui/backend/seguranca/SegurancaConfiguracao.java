@@ -1,5 +1,6 @@
 package cesar.edu.cesaredu.ui.backend.seguranca;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authorization.AuthorizationDecision;
@@ -45,7 +46,8 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 	}
 
 	@Bean
-	UserDetailsService usuarios(PasswordEncoder codificadorSenha, IUsuarioRepositorio usuarioRepositorio) {
+	UserDetailsService usuarios(PasswordEncoder codificadorSenha, IUsuarioRepositorio usuarioRepositorio,
+			@Value("${cesaredu.contas-fixas.ativa:false}") boolean contasFixasAtivas) {
 		var administrador = User.withUsername("a").password(codificadorSenha.encode("a"))
 				.authorities(Autorizacao.ADMINISTRADOR.name()).build();
 		var professor = User.withUsername("professor").password(codificadorSenha.encode("professor"))
@@ -56,7 +58,9 @@ public class SegurancaConfiguracao extends SegurancaConfiguracaoAbstrata {
 		var usuario = User.withUsername("u").password(codificadorSenha.encode("u"))
 				.authorities(Autorizacao.USUARIO.name()).build();
 
-		var demonstracao = new InMemoryUserDetailsManager(administrador, professor, servidor, usuario);
+		// As contas fixas sem trilha só existem nos testes; a aplicação entra com as contas das trilhas.
+		var demonstracao = contasFixasAtivas ? new InMemoryUserDetailsManager(administrador, professor, servidor, usuario)
+				: new InMemoryUserDetailsManager();
 		return identificador -> {
 			if (demonstracao.userExists(identificador)) {
 				return demonstracao.loadUserByUsername(identificador);
