@@ -164,6 +164,21 @@ describe('Trilhas do servidor', () => {
     ).toBeInTheDocument();
   });
 
+  it('mostra o nome do servidor e a trilha dele na barra lateral, e não o identificador', async () => {
+    backendComCursos({
+      '/backend/autenticacao': () => json({ usuario: '12', nome: 'Ana Beatriz Lima', autorizacoes: ['SERVIDOR'] }),
+      '/backend/cesaredu/minha-trilha': () =>
+        json([{ trilha: '4', nome: 'atendimento', gestorNome: 'Marina Souza' }]),
+    });
+
+    renderizarAplicacao('/aluno/trilhas');
+
+    expect(await screen.findByText('Ana Beatriz Lima')).toBeInTheDocument();
+    expect(await screen.findByText('Servidor · Trilha atendimento')).toBeInTheDocument();
+    expect(screen.getByText('AL')).toBeInTheDocument();
+    expect(screen.queryByText('12')).not.toBeInTheDocument();
+  });
+
   it('mostra o menu do servidor, sem a barra do restante da aplicação, e permite sair', async () => {
     backendComCursos({ '/backend/sair': () => new Response(null, { status: 204 }) });
     const usuario = userEvent.setup();

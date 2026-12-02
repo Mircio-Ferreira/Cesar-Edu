@@ -1,5 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate } from 'react-router';
-import { sair, useAutenticacao } from '../../../d5';
+import { consultaAutenticacao, sair } from '../../../d5';
+import { iniciais } from '../../professor/modelo/formatos';
+import { useMinhasTrilhas } from '../hooks/useMinhasTrilhas';
 import { Logo } from './Logo';
 import '../aluno.css';
 
@@ -9,15 +12,14 @@ const LINKS = [
   { para: '/aluno/solicitar', rotulo: 'Solicitar acesso' },
 ];
 
-/** Duas primeiras letras do usuário, para o avatar. */
-function iniciais(usuario: string | null): string {
-  return (usuario ?? '?').slice(0, 2).toUpperCase();
-}
-
 /** Layout da área do servidor: barra lateral do protótipo e o conteúdo da tela à direita. */
 export function LayoutAluno() {
-  const { usuario } = useAutenticacao();
+  const { data } = useQuery(consultaAutenticacao);
+  const trilhas = useMinhasTrilhas();
   const navegar = useNavigate();
+  // A conta tem nome cadastrado; só as contas fixas dos testes ficam sem, e então vale o login.
+  const nome = data?.nome ?? data?.usuario ?? '';
+  const nomesDasTrilhas = (trilhas.data ?? []).map((trilha) => trilha.nome).join(', ');
 
   async function aoSair() {
     await sair();
@@ -43,10 +45,10 @@ export function LayoutAluno() {
             ))}
           </nav>
           <div className="me">
-            <span className="avatar navy">{iniciais(usuario)}</span>
+            <span className="avatar navy">{iniciais(nome)}</span>
             <div>
-              <b className="strong">{usuario}</b>
-              <small>Servidor</small>
+              <b className="strong">{nome}</b>
+              <small>{nomesDasTrilhas ? `Servidor · Trilha ${nomesDasTrilhas}` : 'Servidor'}</small>
             </div>
           </div>
           <button type="button" className="exit" onClick={aoSair}>
