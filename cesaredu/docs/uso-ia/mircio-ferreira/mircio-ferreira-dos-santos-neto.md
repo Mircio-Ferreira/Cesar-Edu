@@ -284,6 +284,14 @@ Sessão de 01/12/2026. Plano em `docs/cesaredu/mircio/plano/plano-da-tela-de-avi
 - Erros da IA: o commit da tela saiu com um teste do Eric falhando (o menu "sem Avisos"), porque o comando encadeado não parou na falha; a IA corrigiu o teste e refez o commit. Um erro de compilação incremental ("Failed to find merged annotation") sumiu com um `clean`.
 - Limite: o visual não foi conferido no navegador, e o Mockito só funciona neste ambiente como agente (`-javaagent`).
 
+## Interação 36 — Tela do primeiro acesso
+
+- Pedido: a tela de troca da credencial provisória estava no visual antigo (Bootstrap) e, ao salvar, levava para `/inicio`, uma rota que não se usa mais.
+- Decisões da IA: a tela `TrocarCredencial.tsx` passou a ter o layout da tela de entrada (painel à esquerda e formulário à direita, sem a barra de navegação), com os rótulos de antes. Depois de salvar, a sessão termina e a pessoa volta ao `/login` com o aviso "Credencial alterada. Entre com a nova credencial.". A rota `/trocar-credencial`, aberta sem credencial provisória pendente, vai para a página inicial (`/`) em vez de `/inicio`. O backend não tem regra de tamanho mínimo da credencial, então o front só confere se as duas coincidem.
+- Interpretação: o pedido falava em "home page" e em "tela de login normal"; a IA escolheu o login, porque a página inicial redireciona quem está autenticado.
+- Validações: 181 testes do frontend, `tsc` e `npm run build`. Para os testes não falharem com a máquina carregada, o tempo de espera do Testing Library passou de 1 s para 4 s.
+- Limite: o visual não foi conferido no navegador.
+
 ## Pendências
 
 - Conferir as telas do servidor e a do gestor (`/gestor/avisos`) no navegador.
