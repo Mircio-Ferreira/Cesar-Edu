@@ -211,6 +211,7 @@ export const rotas = [
           },
           {
             path: 'trocar-credencial',
+            handle: { semBarra: true },
             lazy: async () => ({
               Component: (await import('./usuario/TrocarCredencial')).TrocarCredencial,
             }),

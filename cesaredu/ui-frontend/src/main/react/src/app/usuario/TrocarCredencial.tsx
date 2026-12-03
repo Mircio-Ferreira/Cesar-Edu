@@ -1,85 +1,110 @@
-import { useState } from 'react';
-import { Button, Card, Form } from 'react-bootstrap';
+import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
-import { chamarApi, mensagemErro, type Usuario } from '../../d5';
-import { chaveAutenticacao, clienteConsultas } from '../../d5/cliente-consultas';
+import { Link, useNavigate } from 'react-router';
+import { chamarApi, mensagemErro, sair, useNotificacoes } from '../../d5';
+import { Marca } from '../aluno/componentes/Logo';
+import '../aluno/aluno.css';
 
 interface CredenciaisNovas {
   novaCredencial: string;
   confirmacao: string;
 }
 
+/**
+ * Tela do primeiro acesso, no visual da tela de entrada (docs/prototipo-telas/login-aluno.html): quem entra com a
+ * credencial provisória escolhe a própria credencial antes de usar o sistema. Depois de salvar, a sessão termina e a
+ * pessoa volta à tela de entrada para entrar com a credencial nova.
+ */
 export function TrocarCredencial() {
   const navegar = useNavigate();
-  const [erro, setErro] = useState<string | null>(null);
+  const { publicar } = useNotificacoes();
   const {
     register,
     handleSubmit,
-    watch,
-    formState: { isSubmitting },
-  } = useForm<CredenciaisNovas>();
+    getValues,
+    formState: { errors, isValid },
+  } = useForm<CredenciaisNovas>({ mode: 'onChange' });
 
-  async function salvar({ novaCredencial }: CredenciaisNovas) {
-    setErro(null);
-    try {
-      await chamarApi('/backend/cesaredu/usuario/trocar-credencial', {
+  const { mutate, isPending, error } = useMutation({
+    mutationFn: ({ novaCredencial }: CredenciaisNovas) =>
+      chamarApi('/backend/cesaredu/usuario/trocar-credencial', {
         method: 'POST',
         corpo: { novaCredencial },
-      });
-      const usuario = clienteConsultas.getQueryData<Usuario>(chaveAutenticacao);
-      if (usuario) {
-        clienteConsultas.setQueryData(chaveAutenticacao, {
-          ...usuario,
-          alteracaoCredencialPendente: false,
-        });
-      }
-      navegar('/inicio', { replace: true });
-    } catch (e) {
-      setErro(mensagemErro(e));
-    }
-  }
+      }),
+    onSuccess: async () => {
+      await sair();
+      publicar('sucesso', 'Credencial alterada. Entre com a nova credencial.');
+      navegar('/login', { replace: true });
+    },
+  });
 
   return (
-    <main className="container py-5">
-      <Card className="mx-auto shadow-sm" style={{ maxWidth: '32rem' }}>
-        <Card.Body>
-          <h1 className="h4">Troque sua credencial provisória</h1>
-          <p>Antes de continuar, escolha e confirme uma nova credencial.</p>
-          {erro && (
-            <div className="alert alert-danger" role="alert">
-              {erro}
+    <div className="ce">
+      <div className="auth">
+        <div className="left">
+          <div className="big">
+            <Marca largura={160} />
+          </div>
+          <h1>CESAR EDU</h1>
+          <h2 className="muted">Este é o seu primeiro acesso à plataforma.</h2>
+          <ul className="bul">
+            <li>A credencial provisória foi gerada pelo gestor da sua trilha</li>
+            <li>Escolha uma credencial só sua e guarde-a com cuidado</li>
+            <li>Depois de salvar, você entra com a nova credencial</li>
+          </ul>
+        </div>
+        <div className="right">
+          <form onSubmit={handleSubmit((credenciais) => mutate(credenciais))} noValidate>
+            <div>
+              <h1>Troque sua credencial provisória</h1>
+              <p className="muted" style={{ marginTop: 6 }}>
+                Antes de continuar, escolha e confirme uma nova credencial.
+              </p>
             </div>
-          )}
-          <Form onSubmit={handleSubmit(salvar)}>
-            <Form.Group className="mb-3" controlId="nova-credencial">
-              <Form.Label>Nova credencial</Form.Label>
-              <Form.Control
+            {error && (
+              <div className="notice red" role="alert">
+                {mensagemErro(error)}
+              </div>
+            )}
+            <div className="field">
+              <label htmlFor="nova-credencial">Nova credencial</label>
+              <input
+                id="nova-credencial"
                 type="password"
+                autoFocus
                 autoComplete="new-password"
-                required
+                placeholder="Digite a nova credencial"
                 {...register('novaCredencial', { required: true })}
               />
-            </Form.Group>
-            <Form.Group className="mb-3" controlId="confirmacao-credencial">
-              <Form.Label>Confirme a nova credencial</Form.Label>
-              <Form.Control
+            </div>
+            <div className="field">
+              <label htmlFor="confirmacao-credencial">Confirme a nova credencial</label>
+              <input
+                id="confirmacao-credencial"
                 type="password"
                 autoComplete="new-password"
-                required
+                placeholder="Digite novamente"
                 {...register('confirmacao', {
                   required: true,
                   validate: (valor) =>
-                    valor === watch('novaCredencial') || 'As credenciais não coincidem.',
+                    valor === getValues('novaCredencial') || 'As credenciais não coincidem.',
                 })}
               />
-            </Form.Group>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Salvando…' : 'Salvar nova credencial'}
-            </Button>
-          </Form>
-        </Card.Body>
-      </Card>
-    </main>
+              {errors.confirmacao?.message && (
+                <span className="help" role="alert">
+                  {errors.confirmacao.message}
+                </span>
+              )}
+            </div>
+            <button className="ce-btn block" type="submit" disabled={!isValid || isPending}>
+              {isPending ? 'Salvando…' : 'Salvar nova credencial'}
+            </button>
+            <Link className="small strong" to="/">
+              ← Voltar para o início
+            </Link>
+          </form>
+        </div>
+      </div>
+    </div>
   );
 }

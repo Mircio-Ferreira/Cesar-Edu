@@ -143,15 +143,55 @@ describe('App', () => {
     await usuario.type(screen.getByLabelText('Confirme a nova credencial'), 'nova-credencial');
     await usuario.click(screen.getByRole('button', { name: 'Salvar nova credencial' }));
 
+    // Salvou a credencial: a sessão termina e a pessoa volta à tela de entrada para usar a credencial nova.
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
+    expect(roteador.state.location.pathname).toBe('/login');
+    expect(roteador.state.location.search).toBe('');
     expect(
-      await screen.findByRole('heading', { name: 'Bem-vindo ao Cesaredu' }),
+      await screen.findByText('Credencial alterada. Entre com a nova credencial.'),
     ).toBeInTheDocument();
-    expect(roteador.state.location.pathname).toBe('/inicio');
-    expect(fetchSimulado).toHaveBeenCalledTimes(2);
     expect(fetchSimulado.mock.calls[1]![0]).toBe('/backend/cesaredu/usuario/trocar-credencial');
     expect(JSON.parse(String(fetchSimulado.mock.calls[1]![1]?.body))).toEqual({
       novaCredencial: 'nova-credencial',
     });
+    expect(fetchSimulado.mock.calls[2]![0]).toBe('/backend/sair');
+  });
+
+  it('mostra o primeiro acesso no visual da tela de entrada e não deixa salvar credenciais diferentes', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({ usuario: '42', autorizacoes: ['SERVIDOR'], alteracaoCredencialPendente: true }),
+      ),
+    );
+    const usuario = userEvent.setup();
+
+    renderizar('/inicio');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Troque sua credencial provisória' }),
+    ).toBeInTheDocument();
+    // Layout próprio, como o do login: sem a barra de navegação do restante da aplicação.
+    expect(document.querySelector('.navbar-brand')).toBeNull();
+    expect(document.querySelector('.auth')).not.toBeNull();
+    const salvar = screen.getByRole('button', { name: 'Salvar nova credencial' });
+    expect(salvar).toBeDisabled();
+    await usuario.type(screen.getByLabelText('Nova credencial'), 'uma-credencial');
+    await usuario.type(screen.getByLabelText('Confirme a nova credencial'), 'outra-credencial');
+
+    expect(await screen.findByText('As credenciais não coincidem.')).toBeInTheDocument();
+    expect(salvar).toBeDisabled();
+  });
+
+  it('manda para a página inicial quem abre o primeiro acesso sem credencial provisória', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ usuario: 'maria', autorizacoes: ['SERVIDOR'] })),
+    );
+
+    const roteador = renderizar('/trocar-credencial');
+
+    await vi.waitFor(() => expect(roteador.state.location.pathname).toBe('/aluno/trilhas'));
   });
 
   it('abre a área do gestor com dashboard, avisos e cadastros, sem cursos/conteúdos', async () => {

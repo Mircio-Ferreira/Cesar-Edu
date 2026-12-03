@@ -20,7 +20,7 @@ export function RotaProtegida() {
     return <Navigate to="/trocar-credencial" replace />;
   }
   if (!alteracaoCredencialPendente && pathname === '/trocar-credencial') {
-    return <Navigate to="/inicio" replace />;
+    return <Navigate to="/" replace />;
   }
   return <Outlet />;
 }
