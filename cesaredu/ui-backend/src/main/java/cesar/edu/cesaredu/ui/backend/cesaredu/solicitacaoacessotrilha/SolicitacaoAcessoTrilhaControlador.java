@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import cesar.edu.cesaredu.aplicacao.cesaredu.solicitacaoacessotrilha.SolicitacaoAcessoTrilhaAplicacaoServico;
+import cesar.edu.cesaredu.aplicacao.cesaredu.solicitacaoacessotrilha.SolicitacaoAcessoTrilhaPendenteProjecao;
 import cesar.edu.cesaredu.aplicacao.cesaredu.solicitacaoacessotrilha.SolicitacaoAcessoTrilhaProjecao;
 import dev.sauloaraujo.d5.framework.ui.Backend;
 import io.swagger.v3.oas.annotations.Operation;
@@ -52,7 +53,7 @@ public class SolicitacaoAcessoTrilhaControlador {
 	@Operation(summary = "Lista solicitações pendentes do gestor", description = """
 			Retorna somente as solicitações pendentes destinadas às trilhas sob responsabilidade do gestor autenticado.""")
 	@ApiResponse(responseCode = "200", description = "Fila de solicitações pendentes.")
-	public List<SolicitacaoAcessoTrilhaProjecao> buscarPendentes() {
+	public List<SolicitacaoAcessoTrilhaPendenteProjecao> buscarPendentes() {
 		return servicoAplicacao.buscarPendentes();
 	}
 

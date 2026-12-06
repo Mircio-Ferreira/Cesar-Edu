@@ -11,7 +11,10 @@ export const FILTROS_GESTOR_INICIAIS: FiltrosDashboard = {
 export interface SolicitacaoPendente {
   identificador: string;
   servidorId: string;
+  servidorNome: string;
+  areasOrigem: string[];
   trilhaId: string;
+  trilhaNome: string;
   justificativa: string;
 }
 
@@ -30,8 +33,15 @@ function ehSolicitacaoPendente(valor: unknown): valor is SolicitacaoPendente {
     typeof valor.identificador === 'string' &&
     'servidorId' in valor &&
     typeof valor.servidorId === 'string' &&
+    'servidorNome' in valor &&
+    typeof valor.servidorNome === 'string' &&
+    'areasOrigem' in valor &&
+    Array.isArray(valor.areasOrigem) &&
+    valor.areasOrigem.every((area) => typeof area === 'string') &&
     'trilhaId' in valor &&
     typeof valor.trilhaId === 'string' &&
+    'trilhaNome' in valor &&
+    typeof valor.trilhaNome === 'string' &&
     'justificativa' in valor &&
     typeof valor.justificativa === 'string'
   );

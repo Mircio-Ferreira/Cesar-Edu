@@ -313,7 +313,10 @@ describe('App', () => {
           {
             identificador: '9',
             servidorId: '42',
+            servidorNome: 'João Servidor',
+            areasOrigem: ['Secretaria de Atendimento'],
             trilhaId: '7',
+            trilhaNome: 'Tecnologia',
             justificativa: 'Formação necessária',
           },
         ]);
@@ -329,6 +332,8 @@ describe('App', () => {
     renderizar('/gestor/homologacao');
 
     expect(await screen.findByText('João Servidor')).toBeInTheDocument();
+    expect(screen.getByText('Área atual: Secretaria de Atendimento')).toBeInTheDocument();
+    expect(screen.getByText(/Área solicitada: Tecnologia/)).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Aprovar' }));
     await usuario.click(screen.getByRole('button', { name: 'Confirmar aprovação' }));
 
@@ -355,7 +360,10 @@ describe('App', () => {
           {
             identificador: '9',
             servidorId: '42',
+            servidorNome: 'João Servidor',
+            areasOrigem: ['Secretaria de Atendimento'],
             trilhaId: '7',
+            trilhaNome: 'Tecnologia',
             justificativa: 'Formação necessária',
           },
         ]);

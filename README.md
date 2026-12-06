@@ -15,21 +15,21 @@ Projeto desenvolvido em conjunto para a disciplina de **Requisitos de Software e
 
 ## Funcionalidades
 
-| ID | Funcionalidade | Perfil | Complexidade |
-|----|----------------|--------|--------------|
-| ERIC-F1 | Dashboard analítico de métricas, indicadores e filtros interativos | Gestor | Alta |
-| ERIC-F2 | Cadastro de contas e vinculação fixo-irrevogável de professores da trilha | Gestor | Fácil |
-| ERIC-F3 | Gestão e homologação de solicitações de acesso interdisciplinar | Gestor | Fácil |
-| AMANDA-F1 | Solicitação de acesso a outras trilhas de aprendizagem | Aluno | Fácil |
-| AMANDA-F2 | Progresso e consumo de aulas do curso | Aluno | Média |
-| AMANDA-F3 | Avaliação e feedback do curso | Aluno | Fácil |
-| GABRIEL-F1 | Gerenciamento de Cursos | Professor / Servidor | Fácil |
-| GABRIEL-F2 | Gerenciamento de Módulos | Professor / Servidor | Fácil |
-| GABRIEL-F3 | Gerenciamento de Aulas | Professor / Servidor | Fácil |
-| GABRIEL-F4 | Gerenciamento de Materiais de Estudo | Professor / Servidor | Fácil |
-| MIRCIO-F1 | Gestão de provas de avaliação do curso | Professor | Média |
-| MIRCIO-F2 | Gestão de comentários, dúvidas e respostas na aula | Aluno / Professor | Fácil |
-| MIRCIO-F3 | Gestão de avisos e notificações do gestor para alunos da trilha | Gestor | Fácil |
+| ID         | Funcionalidade                                                               | Perfil               | Complexidade |
+| ---------- | ---------------------------------------------------------------------------- | -------------------- | ------------ |
+| ERIC-F1    | Dashboard analítico de métricas, indicadores e filtros interativos         | Gestor               | Alta         |
+| ERIC-F2    | Cadastro de contas e vinculação fixo-irrevogável de professores da trilha | Gestor               | Fácil       |
+| ERIC-F3    | Gestão e homologação de solicitações de acesso interdisciplinar         | Gestor               | Fácil       |
+| AMANDA-F1  | Solicitação de acesso a outras trilhas de aprendizagem                     | Aluno                | Fácil       |
+| AMANDA-F2  | Progresso e consumo de aulas do curso                                        | Aluno                | Média       |
+| AMANDA-F3  | Avaliação e feedback do curso                                              | Aluno                | Fácil       |
+| GABRIEL-F1 | Gerenciamento de Cursos                                                      | Professor / Servidor | Fácil       |
+| GABRIEL-F2 | Gerenciamento de Módulos                                                    | Professor / Servidor | Fácil       |
+| GABRIEL-F3 | Gerenciamento de Aulas                                                       | Professor / Servidor | Fácil       |
+| GABRIEL-F4 | Gerenciamento de Materiais de Estudo                                         | Professor / Servidor | Fácil       |
+| MIRCIO-F1  | Gestão de provas de avaliação do curso                                    | Professor            | Média       |
+| MIRCIO-F2  | Gestão de comentários, dúvidas e respostas na aula                        | Aluno / Professor    | Fácil       |
+| MIRCIO-F3  | Gestão de avisos e notificações do gestor para alunos da trilha           | Gestor               | Fácil       |
 
 O resumo geral está em [`cesaredu/docs/cesaredu/funcionalidades-gerais.md`](cesaredu/docs/cesaredu/funcionalidades-gerais.md).
 
@@ -117,11 +117,11 @@ O banco H2 é criado automaticamente pelo Spring/JPA. Ao subir com `spring-boot:
 
 A aplicação só tem as contas das trilhas; as contas fixas `a`, `professor`, `servidor` e `u` existem apenas nos testes do `ui-backend` (chave `cesaredu.contas-fixas.ativa`). O usuário é o perfil, um hífen e o nome da trilha, e a senha é igual ao usuário:
 
-| Perfil | Usuário | Senha |
-|---|---|---|
-| Gestor da trilha | `gestor-atendimento` | `gestor-atendimento` |
+| Perfil              | Usuário                  | Senha                     |
+| ------------------- | ------------------------- | ------------------------- |
+| Gestor da trilha    | `gestor-atendimento`    | `gestor-atendimento`    |
 | Professor da trilha | `professor-atendimento` | `professor-atendimento` |
-| Servidor da trilha | `servidor-atendimento` | `servidor-atendimento` |
+| Servidor da trilha  | `servidor-atendimento`  | `servidor-atendimento`  |
 
 Troque o final do usuário pelo nome da trilha para entrar nas outras cinco. A lista completa está em [CONTAS-DE-SERVIDORES.md](CONTAS-DE-SERVIDORES.md). O gestor publica, edita e exclui os avisos da trilha em `/gestor/avisos`, e os servidores da trilha leem o feed em Avisos. Um servidor só vê e só se matricula nos cursos dos professores da trilha em que tem matrícula ativa; para ver outra trilha, ele pede acesso e o gestor aprova.
 

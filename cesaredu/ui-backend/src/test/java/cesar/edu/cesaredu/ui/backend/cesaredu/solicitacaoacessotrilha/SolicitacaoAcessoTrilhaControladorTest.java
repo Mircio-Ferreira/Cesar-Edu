@@ -43,11 +43,13 @@ class SolicitacaoAcessoTrilhaControladorTest {
 	private MockMvc mvc;
 	private long gestorId;
 	private String trilha;
+	private String trilhaNome;
 	private String servidorId;
 	private String servidorEmail;
 	private String outroGestorEmail;
 	private String outroGestorId;
 	private String outraTrilha;
+	private String outraTrilhaNome;
 
 	@BeforeEach
 	void prepararDados() {
@@ -55,14 +57,16 @@ class SolicitacaoAcessoTrilhaControladorTest {
 		gestorId = jdbc.queryForObject("select USU_ID from USU_USUARIO where USU_EMAIL_CONTATO = ?", Long.class,
 				"gestor@cesaredu.local");
 		var sequencia = SEQUENCIA.incrementAndGet();
-		trilha = criarTrilha(gestorId, "Trilha F3 " + sequencia);
+		trilhaNome = "Trilha F3 " + sequencia;
+		trilha = criarTrilha(gestorId, trilhaNome);
 		var servidor = criarUsuario("Servidor F3", "SERVIDOR", "servidor-f3-" + sequencia + "@cesaredu.local");
 		servidorId = servidor.id();
 		servidorEmail = servidor.email();
 		var outroGestor = criarUsuario("Gestor F3", "GESTOR", "gestor-f3-" + sequencia + "@cesaredu.local");
 		outroGestorId = outroGestor.id();
 		outroGestorEmail = outroGestor.email();
-		outraTrilha = criarTrilha(Long.parseLong(outroGestorId), "Outra trilha F3 " + sequencia);
+		outraTrilhaNome = "Outra trilha F3 " + sequencia;
+		outraTrilha = criarTrilha(Long.parseLong(outroGestorId), outraTrilhaNome);
 	}
 
 	@Test
@@ -87,6 +91,8 @@ class SolicitacaoAcessoTrilhaControladorTest {
 
 	@Test
 	void filaMostraSomenteSolicitacoesDasTrilhasDoGestor() throws Exception {
+		jdbc.update("insert into MTR_MATRICULA_TRILHA (USU_ID, TDA_ID, MTR_ATIVA) values (?, ?, true)",
+				Long.valueOf(servidorId), Long.valueOf(outraTrilha));
 		var propria = criarSolicitacao(servidorId, trilha, "Pedido para a trilha do gestor");
 		var alheia = criarSolicitacao(servidorId, outraTrilha, "Pedido para outra trilha");
 
@@ -94,6 +100,12 @@ class SolicitacaoAcessoTrilhaControladorTest {
 
 		assertEquals(200, fila.getStatus(), fila.getContentAsString());
 		assertTrue(fila.getContentAsString().contains("\"identificador\":\"" + propria + "\""),
+				fila.getContentAsString());
+		assertTrue(fila.getContentAsString().contains("\"servidorNome\":\"Servidor F3\""),
+				fila.getContentAsString());
+		assertTrue(fila.getContentAsString().contains("\"areasOrigem\":[\"" + outraTrilhaNome + "\"]"),
+				fila.getContentAsString());
+		assertTrue(fila.getContentAsString().contains("\"trilhaNome\":\"" + trilhaNome + "\""),
 				fila.getContentAsString());
 		assertFalse(fila.getContentAsString().contains("\"identificador\":\"" + alheia + "\""),
 				fila.getContentAsString());

@@ -2,12 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { chamarApi, mensagemErro } from '../../d5';
 import '../aluno/aluno.css';
-import { consultarDashboard } from './dashboard-api';
-import {
-  buscarSolicitacoesPendentes,
-  FILTROS_GESTOR_INICIAIS,
-  FormatoRespostaApiInvalido,
-} from './gestor-api';
+import { buscarSolicitacoesPendentes, FormatoRespostaApiInvalido } from './gestor-api';
 
 const POR_PAGINA = 10;
 
@@ -49,10 +44,6 @@ export function Homologacao() {
     queryKey: ['solicitacoes-pendentes-gestor'],
     queryFn: buscarSolicitacoesPendentes,
   });
-  const dashboard = useQuery({
-    queryKey: ['dashboard-gestor', FILTROS_GESTOR_INICIAIS],
-    queryFn: () => consultarDashboard(FILTROS_GESTOR_INICIAIS),
-  });
   const decidir = useMutation({
     mutationFn: ({ identificador, parecer: justificativa }: Decisao) =>
       chamarApi(
@@ -84,31 +75,31 @@ export function Homologacao() {
       .toLocaleLowerCase('pt-BR');
     return (pedidos.data ?? [])
       .filter((pedido) => !trilha || pedido.trilhaId === trilha)
-      .map((pedido) => {
-        const resumo = dashboard.data?.solicitacoesPendentes.find(
-          (item) => item.identificador === pedido.identificador,
-        );
-        const servidor = dashboard.data?.servidores.find(
-          (item) => item.identificador === pedido.servidorId,
-        );
-        const nomeTrilha =
-          dashboard.data?.trilhas.find((item) => item.identificador === pedido.trilhaId)?.nome ??
-          resumo?.trilha ??
-          `Trilha ${pedido.trilhaId}`;
-        const nomeServidor = resumo?.servidor ?? servidor?.nome ?? `Servidor ${pedido.servidorId}`;
-        return { pedido, servidor, nomeServidor, nomeTrilha };
-      })
       .filter(
-        ({ pedido, nomeServidor, nomeTrilha }) =>
+        (pedido) =>
           !termo ||
-          [nomeServidor, pedido.servidorId, pedido.identificador, nomeTrilha, pedido.justificativa]
+          [
+            pedido.servidorNome,
+            pedido.servidorId,
+            pedido.identificador,
+            pedido.trilhaNome,
+            ...pedido.areasOrigem,
+            pedido.justificativa,
+          ]
             .join(' ')
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
             .toLocaleLowerCase('pt-BR')
             .includes(termo),
       );
-  }, [busca, dashboard.data, pedidos.data, trilha]);
+  }, [busca, pedidos.data, trilha]);
+  const trilhasDisponiveis = useMemo(
+    () =>
+      [...new Map((pedidos.data ?? []).map((pedido) => [pedido.trilhaId, pedido.trilhaNome])).entries()]
+        .map(([identificador, nome]) => ({ identificador, nome }))
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+    [pedidos.data],
+  );
   const totalPaginas = Math.max(1, Math.ceil(itens.length / POR_PAGINA));
   const paginaAtual = Math.min(pagina, totalPaginas);
   const itensDaPagina = itens.slice((paginaAtual - 1) * POR_PAGINA, paginaAtual * POR_PAGINA);
@@ -151,15 +142,6 @@ export function Homologacao() {
           {mensagemFalhaSolicitacoes(pedidos.error)}
         </div>
       )}
-      {dashboard.isError && (
-        <div className="notice red" role="alert">
-          <b>Não foi possível carregar os detalhes das solicitações.</b>
-          <p>{mensagemErro(dashboard.error)}</p>
-          <button className="ce-btn sm" type="button" onClick={() => void dashboard.refetch()}>
-            Tentar novamente
-          </button>
-        </div>
-      )}
       {decidir.isError && (
         <div className="notice red" role="alert">
           {mensagemErro(decidir.error)}
@@ -184,7 +166,7 @@ export function Homologacao() {
             onChange={(evento) => setTrilha(evento.target.value)}
           >
             <option value="">Todas as trilhas</option>
-            {(dashboard.data?.trilhas ?? []).map((item) => (
+            {trilhasDisponiveis.map((item) => (
               <option value={item.identificador} key={item.identificador}>
                 {item.nome}
               </option>
@@ -197,22 +179,27 @@ export function Homologacao() {
       {!pedidos.isLoading && !pedidos.isError && (
         <>
           <div className="ce-col">
-            {itensDaPagina.map(({ pedido, servidor, nomeServidor, nomeTrilha }) => (
+            {itensDaPagina.map((pedido) => (
               <article className="ce-card" key={pedido.identificador}>
                 <div className="card-head">
                   <div className="who">
-                    <span className="avatar">{iniciais(nomeServidor)}</span>
+                    <span className="avatar">{iniciais(pedido.servidorNome)}</span>
                     <div>
-                      <b className="strong">{nomeServidor}</b>
-                      <small>{servidor?.secretaria ?? `Identificador ${pedido.servidorId}`}</small>
+                      <b className="strong">{pedido.servidorNome}</b>
+                      <small>
+                        Área atual:{' '}
+                        {pedido.areasOrigem.length
+                          ? pedido.areasOrigem.join(', ')
+                          : 'sem área ativa'}
+                      </small>
                     </div>
                   </div>
-                  <span className="ce-badge orange">{nomeTrilha}</span>
+                  <span className="ce-badge orange">{pedido.trilhaNome}</span>
                 </div>
                 <div className="notice blue">
                   <b className="small">Solicitação de acesso</b>
                   <p>
-                    {nomeTrilha} · Identificador {pedido.identificador}
+                    Área solicitada: {pedido.trilhaNome} · Identificador {pedido.identificador}
                   </p>
                   <p>{pedido.justificativa}</p>
                 </div>
@@ -317,9 +304,7 @@ export function Homologacao() {
               <h2 id="aprovar-solicitacao">Aprovar solicitação?</h2>
               <p className="muted">
                 A solicitação será aprovada e uma matrícula ativa será criada na trilha{' '}
-                {dashboard.data?.trilhas.find(
-                  (item) => item.identificador === pedidoSelecionado.trilhaId,
-                )?.nome ?? pedidoSelecionado.trilhaId}
+                {pedidoSelecionado.trilhaNome}
                 .
               </p>
               {decidir.isError && (
@@ -369,7 +354,7 @@ export function Homologacao() {
             >
               <h2 id="indeferir-solicitacao">Indeferir solicitação</h2>
               <p className="muted">
-                {pedidoSelecionado.servidorId} · {pedidoSelecionado.trilhaId}
+                {pedidoSelecionado.servidorNome} · {pedidoSelecionado.trilhaNome}
               </p>
               <div
                 className={`field${parecer.trim().length > 0 && parecer.trim().length < 10 ? ' error' : ''}`}
