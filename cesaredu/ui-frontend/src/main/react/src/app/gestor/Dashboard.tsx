@@ -589,7 +589,7 @@ export function Dashboard() {
 
               <section className="dashboard-grid" aria-label="Evolução e horas">
                 <article className="ce-card dashboard-chart-card">
-                  <h2>Matrículas e aulas concluídas por mês</h2>
+                  <h2>Matrículas e conclusões por mês</h2>
                   <GraficoEvolucao dados={dados.evolucao} />
                 </article>
                 <article className="ce-card dashboard-chart-card">

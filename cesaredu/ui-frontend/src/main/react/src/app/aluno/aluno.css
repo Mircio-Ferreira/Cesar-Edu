@@ -170,7 +170,7 @@
 
 .ce .ce-btn.accent {
   background: var(--laranja);
-  color: var(--navy);
+  color: #fff;
 }
 
 .ce .ce-btn.ghost {
@@ -584,7 +584,7 @@
 .ce .side nav a .cnt {
   margin-left: auto;
   background: var(--laranja);
-  color: var(--navy);
+  color: #fff;
   font-size: 12px;
   border-radius: 999px;
   padding: 0 7px;
@@ -1864,13 +1864,13 @@
 .ce .dashboard-chart .line-enrollments {
   stroke: #ee7440;
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 
 .ce .dashboard-chart .line-completions {
   stroke: #13222f;
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 
 .ce .dashboard-chart .bar-current {
@@ -1898,9 +1898,36 @@
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  margin: 0 0 6px 40px;
+  margin: 0 0 6px;
   color: var(--texto2);
   font-size: 12px;
+}
+
+.ce .dashboard-chart .viz-subtitulo {
+  margin: 0 0 10px;
+  color: var(--texto2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ce .dashboard-chart .legend i.sq {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.ce .dashboard-chart .legend i.ln {
+  width: 18px;
+  height: 2px;
+  border-radius: 0;
+}
+
+.ce .dashboard-chart .legend .bar-below-cut {
+  background: #ee7440;
+}
+
+.ce .dashboard-chart .legend .bar-passed {
+  background: #d6d0c2;
 }
 
 .ce .dashboard-chart .legend span {
@@ -1947,9 +1974,19 @@
 }
 
 .ce .dashboard-status-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.ce .dashboard-status-eixo > div > span::after {
+  content: attr(data-rotulo);
+}
+
+.ce .dashboard-status-eixo > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--texto2);
+  font-size: 12px;
 }
 
 .ce .dashboard-status-bar {
@@ -1963,6 +2000,8 @@
 .ce .dashboard-status-bar i {
   display: block;
   height: 100%;
+  border-right: 2px solid #fff;
+  box-sizing: border-box;
 }
 
 .ce .dashboard-status-bar .complete {
@@ -1981,7 +2020,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  margin: 16px 0 0 162px;
+  margin: 0 0 6px;
   color: var(--texto2);
   font-size: 12px;
 }
@@ -1993,8 +2032,8 @@
 }
 
 .ce .dashboard-status-legend i {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 2px;
 }
 

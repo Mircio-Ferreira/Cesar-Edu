@@ -9,6 +9,8 @@ const EIXO_X = 42;
 const EIXO_Y = 12;
 const GRAFICO_LARGURA = LARGURA - EIXO_X - 12;
 const GRAFICO_ALTURA = ALTURA - EIXO_Y - 36;
+/** Nota de corte na escala de 0 a 100 do backend (7,0 no protótipo). */
+const NOTA_CORTE = 70;
 const formatadorInteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const formatadorDecimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 
@@ -50,6 +52,11 @@ function linhaPontos(valores: number[], maximo: number): string {
   return segmentos.join(' ');
 }
 
+function linhaBase() {
+  const y = EIXO_Y + GRAFICO_ALTURA;
+  return <line className="axis-grid" x1={EIXO_X} x2={LARGURA - 12} y1={y} y2={y} />;
+}
+
 function tabelaDados(cabecalhos: string[], linhas: (string | number)[][]) {
   return (
     <details className="viz-dados">
@@ -79,10 +86,10 @@ export function GraficoEvolucao({ dados }: { dados: Serie[] }) {
 
   return (
     <>
-      <div className="dashboard-chart" role="img" aria-label="Matrículas novas e aulas concluídas nos últimos doze meses">
+      <div className="dashboard-chart" role="img" aria-label="Matrículas e conclusões por mês">
         <div className="legend">
-          <span><i className="enrollments" />Novas matrículas</span>
-          <span><i className="completions" />Aulas concluídas</span>
+          <span><i className="ln enrollments" />Novas matrículas</span>
+          <span><i className="ln completions" />Conclusões</span>
         </div>
         <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} aria-hidden="true">
           {[0, 1, 2, 3, 4].map((passo) => {
@@ -109,7 +116,7 @@ export function GraficoEvolucao({ dados }: { dados: Serie[] }) {
         </svg>
       </div>
       {tabelaDados(
-        ['Mês', 'Novas matrículas', 'Aulas concluídas'],
+        ['Mês', 'Novas matrículas', 'Conclusões'],
         dados.map((mes) => [rotuloMes(mes.mes), mes.matriculasNovas, mes.aulasConcluidas]),
       )}
     </>
@@ -128,16 +135,13 @@ export function GraficoHoras({ dados, meta }: { dados: Serie[]; meta: number }) 
     <>
       <div className="dashboard-chart" role="img" aria-label="Horas concluídas por mês e meta mensal">
         <div className="legend">
-          <span><i className="bar-current" />Mês atual</span>
-          <span><i className="bar-previous" />Meses anteriores</span>
-          <span><i className="completions" />Meta mensal</span>
+          <span><i className="sq bar-current" />Mês atual</span>
+          <span><i className="sq bar-previous" />Meses anteriores</span>
+          <span><i className="ln completions" />Meta mensal atual</span>
         </div>
         {temDados ? (
           <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} aria-hidden="true">
-            {[0, 1, 2, 3, 4].map((passo) => {
-              const y = EIXO_Y + GRAFICO_ALTURA * (1 - passo / 4);
-              return <line key={passo} className="axis-grid" x1={EIXO_X} x2={LARGURA - 12} y1={y} y2={y} />;
-            })}
+            {linhaBase()}
             {dados.map((mes, indice) => {
               const altura = GRAFICO_ALTURA * (mes.horasConcluidas / teto);
               const x = EIXO_X + espaco * indice + (espaco - larguraBarra) / 2;
@@ -160,7 +164,7 @@ export function GraficoHoras({ dados, meta }: { dados: Serie[]; meta: number }) 
                 </g>
               );
             })}
-            {meta > 0 ? <line className="goal-line" x1={EIXO_X} x2={LARGURA - 12} y1={topo} y2={topo} /> : null}
+            {meta > 0 ? <line className="goal-line" x1={EIXO_X + espaco / 2} x2={EIXO_X + GRAFICO_LARGURA - espaco / 2} y1={topo} y2={topo} /> : null}
           </svg>
         ) : <div className="viz-vazio">Nenhuma hora concluída nos últimos doze meses.</div>}
       </div>
@@ -181,43 +185,52 @@ export function GraficoStatus({ dados }: { dados: ResumoCurso[] }) {
     .filter((curso) => curso.naoIniciadas + curso.emAndamento + curso.concluidas > 0)
     .sort((a, b) => b.matriculas - a.matriculas || a.titulo.localeCompare(b.titulo, 'pt-BR'))
     .slice(0, 8);
+  const total = (curso: ResumoCurso) => curso.naoIniciadas + curso.emAndamento + curso.concluidas;
+  const percentual = (curso: ResumoCurso, quantidade: number) => (100 * quantidade) / total(curso);
+  // Como no protótipo: pega os 8 maiores cursos e ordena pelo percentual de concluídos.
+  const ordenados = [...cursos].sort((a, b) => percentual(b, b.concluidas) - percentual(a, a.concluidas));
+  const soma = (campo: 'concluidas' | 'emAndamento' | 'naoIniciadas') =>
+    cursos.reduce((acumulado, curso) => acumulado + curso[campo], 0);
+  const celula = (curso: ResumoCurso, quantidade: number) =>
+    `${formatadorInteiro.format(quantidade)} (${formatadorInteiro.format(percentual(curso, quantidade))}%)`;
 
   return (
     <>
       <div className="dashboard-chart status" role="img" aria-label="Status das matrículas por curso">
         {cursos.length > 0 ? (
           <>
-            <div className="dashboard-status-list">
-              {cursos.map((curso) => {
-                const total = curso.naoIniciadas + curso.emAndamento + curso.concluidas;
-                return (
-                  <div className="dashboard-status-row" key={curso.identificador}>
-                    <span className="dashboard-status-name" title={curso.titulo}>{curso.titulo}</span>
-                    <div className="dashboard-status-bar" aria-label={`${curso.titulo}: ${total} matrículas`}>
-                      <i className="complete" style={{ width: `${100 * curso.concluidas / total}%` }} />
-                      <i className="in-progress" style={{ width: `${100 * curso.emAndamento / total}%` }} />
-                      <i className="not-started" style={{ width: `${100 * curso.naoIniciadas / total}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
             <div className="dashboard-status-legend">
-              <span><i className="complete" />Concluído</span>
-              <span><i className="in-progress" />Em andamento</span>
-              <span><i className="not-started" />Não iniciado</span>
+              <span><i className="complete" />Concluído · {formatadorInteiro.format(soma('concluidas'))}</span>
+              <span><i className="in-progress" />Em andamento · {formatadorInteiro.format(soma('emAndamento'))}</span>
+              <span><i className="not-started" />Não iniciado · {formatadorInteiro.format(soma('naoIniciadas'))}</span>
+            </div>
+            <div className="dashboard-status-list">
+              {ordenados.map((curso) => (
+                <div className="dashboard-status-row" key={curso.identificador}>
+                  <span className="dashboard-status-name" title={curso.titulo}>{curso.titulo}</span>
+                  <div className="dashboard-status-bar" aria-label={`${curso.titulo}: ${total(curso)} matrículas`}>
+                    <i className="complete" style={{ width: `${percentual(curso, curso.concluidas)}%` }} />
+                    <i className="in-progress" style={{ width: `${percentual(curso, curso.emAndamento)}%` }} />
+                    <i className="not-started" style={{ width: `${percentual(curso, curso.naoIniciadas)}%` }} />
+                  </div>
+                </div>
+              ))}
+              <div className="dashboard-status-row dashboard-status-eixo" aria-hidden="true">
+                <span />
+                <div>{[0, 25, 50, 75, 100].map((passo) => <span key={passo} data-rotulo={`${passo}%`} />)}</div>
+              </div>
             </div>
           </>
         ) : <div className="viz-vazio">Sem matrículas para os filtros atuais.</div>}
       </div>
       {tabelaDados(
-        ['Curso', 'Concluídas', 'Em andamento', 'Não iniciadas', 'Total'],
-        cursos.map((curso) => [
+        ['Curso', 'Concluído', 'Em andamento', 'Não iniciado', 'Total'],
+        ordenados.map((curso) => [
           curso.titulo,
-          curso.concluidas,
-          curso.emAndamento,
-          curso.naoIniciadas,
-          curso.concluidas + curso.emAndamento + curso.naoIniciadas,
+          celula(curso, curso.concluidas),
+          celula(curso, curso.emAndamento),
+          celula(curso, curso.naoIniciadas),
+          formatadorInteiro.format(total(curso)),
         ]),
       )}
     </>
@@ -236,7 +249,9 @@ export function GraficoNotas({ notas }: { notas: number[] }) {
   const maximo = Math.max(1, ...faixas.map((faixa) => faixa.quantidade));
   const teto = maximo * 1.15;
   const media = notas.length ? notas.reduce((soma, nota) => soma + nota, 0) / notas.length : null;
-  const aprovadas = notas.filter((nota) => nota >= 70).length;
+  const abaixoDoCorte = (faixa: { ate: number }) => faixa.ate <= NOTA_CORTE;
+  const totalAbaixo = faixas.filter(abaixoDoCorte).reduce((soma, faixa) => soma + faixa.quantidade, 0);
+  const totalAprovado = notas.length - totalAbaixo;
   const larguraBarra = 36;
   const espaco = GRAFICO_LARGURA / faixas.length;
 
@@ -245,21 +260,20 @@ export function GraficoNotas({ notas }: { notas: number[] }) {
       <div className="dashboard-chart" role="img" aria-label="Distribuição das notas finais">
         {notas.length > 0 ? (
           <>
-            <p className="small muted">
-              Média geral: {formatadorDecimal.format(media ?? 0)} / 100 · {aprovadas} aprovadas no corte de 70
-            </p>
-            <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((passo) => {
-                const y = EIXO_Y + GRAFICO_ALTURA * (1 - passo / 4);
-                return <line key={passo} className="axis-grid" x1={EIXO_X} x2={LARGURA - 12} y1={y} y2={y} />;
-              })}
+            <div className="legend">
+              <span><i className="sq bar-below-cut" />Abaixo do corte ({formatadorDecimal.format(NOTA_CORTE / 10)}) · {formatadorInteiro.format(totalAbaixo)}</span>
+              <span><i className="sq bar-passed" />Aprovado · {formatadorInteiro.format(totalAprovado)}</span>
+            </div>
+            <p className="viz-subtitulo">Média geral: {formatadorDecimal.format((media ?? 0) / 10)}</p>
+            <svg viewBox={`0 0 ${LARGURA} ${ALTURA + 18}`} aria-hidden="true">
+              {linhaBase()}
               {faixas.map((faixa, indice) => {
                 const altura = GRAFICO_ALTURA * faixa.quantidade / teto;
                 const x = EIXO_X + espaco * indice + (espaco - larguraBarra) / 2;
                 return (
                   <g key={faixa.de}>
                     <rect
-                      className={faixa.ate <= 70 ? 'bar-below-cut' : 'bar-passed'}
+                      className={abaixoDoCorte(faixa) ? 'bar-below-cut' : 'bar-passed'}
                       x={x}
                       y={EIXO_Y + GRAFICO_ALTURA - altura}
                       width={larguraBarra}
@@ -275,17 +289,18 @@ export function GraficoNotas({ notas }: { notas: number[] }) {
                   </g>
                 );
               })}
+              <text x={EIXO_X + GRAFICO_LARGURA / 2} y={ALTURA + 12} textAnchor="middle">Nota final</text>
             </svg>
-            <div className="legend">
-              <span><i className="enrollments" />Abaixo do corte (menos de 70)</span>
-              <span><i className="bar-previous" />Aprovado</span>
-            </div>
           </>
         ) : <div className="viz-vazio">Nenhuma nota registrada para os filtros atuais.</div>}
       </div>
       {tabelaDados(
-        ['Faixa da nota', 'Matrículas'],
-        faixas.map((faixa) => [`${formatadorInteiro.format(faixa.de)}–${formatadorInteiro.format(faixa.ate)}`, faixa.quantidade]),
+        ['Faixa', 'Matrículas', 'Situação'],
+        faixas.map((faixa) => [
+          `${faixa.de / 10}–${faixa.ate / 10}`,
+          faixa.quantidade,
+          abaixoDoCorte(faixa) ? 'Abaixo do corte' : 'Aprovado',
+        ]),
       )}
     </>
   );
