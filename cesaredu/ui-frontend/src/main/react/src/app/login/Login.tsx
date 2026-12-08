@@ -11,9 +11,32 @@ interface Credenciais {
   senha: string;
 }
 
-/** Só aceita retorno para um caminho da própria aplicação, nunca para outro site. */
-function destinoDeRetorno(retorno: string | null, padrao: string): string {
-  return retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : padrao;
+/** Área de cada perfil: quem entra com outro perfil não pode ser levado para o retorno de uma área alheia. */
+const AREAS_POR_PERFIL: ReadonlyArray<readonly [string, string]> = [
+  ['/gestor', 'GESTOR'],
+  ['/aluno', 'SERVIDOR'],
+  ['/professor', 'PROFESSOR'],
+];
+
+function areaPermitida(retorno: string, autorizacoes: readonly string[]): boolean {
+  const area = AREAS_POR_PERFIL.find(
+    ([prefixo]) => retorno === prefixo || retorno.startsWith(`${prefixo}/`) || retorno.startsWith(`${prefixo}?`),
+  );
+  return !area || autorizacoes.includes(area[1]);
+}
+
+/**
+ * Só aceita retorno para um caminho da própria aplicação, nunca para outro site, e só se a área for do perfil de quem
+ * entrou. Sem isso, um gestor que entra depois de a sessão de um servidor expirar (retorno `/aluno/...`) cairia na
+ * tela antiga de início, para onde os guardas das áreas mandam quem não tem o perfil.
+ */
+function destinoDeRetorno(
+  retorno: string | null,
+  padrao: string,
+  autorizacoes: readonly string[],
+): string {
+  const valido = retorno?.startsWith('/') && !retorno.startsWith('//') && areaPermitida(retorno, autorizacoes);
+  return valido && retorno ? retorno : padrao;
 }
 
 /** Tela de entrada, no visual do protótipo (docs/prototipo-telas/login-aluno.html). */
@@ -33,7 +56,11 @@ export function Login() {
     // para a tela de login.
     onSuccess: (usuario) =>
       navegar(
-        destinoDeRetorno(parametros.get('retorno'), destinoPadrao(usuario.autorizacoes ?? [])),
+        destinoDeRetorno(
+          parametros.get('retorno'),
+          destinoPadrao(usuario.autorizacoes ?? []),
+          usuario.autorizacoes ?? [],
+        ),
         {
           replace: true,
         },
