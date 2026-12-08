@@ -17,7 +17,7 @@ Os cenários em português estão em [dashboard-analitico.feature](features/dash
 | RN9 — Métricas por curso | Exibe média final e reprovação | Curso sem tentativas mantém percentuais em zero |
 | RN10 — Evasão e comparativos | Compara todas as trilhas do gestor, mesmo com filtro de trilha | Trilhas de outros gestores ficam excluídas |
 
-Limitações conhecidas: o modelo atual não guarda prazo de conclusão do curso, então a taxa de evasão ainda usa inatividade superior a 15 dias como estimativa; a visualização salva persiste filtros e meta, mas não permite personalizar ordenação ou layout. Ambos os pontos precisam de decisão/modelagem antes de serem considerados cobertura completa da regra.
+Limitações conhecidas: o modelo atual não guarda prazo de conclusão do curso, então a taxa de evasão usa inatividade superior a 15 dias como estimativa. O filtro, a meta mensal e a ordenação da tabela são persistidos nas visualizações; a evasão real antes do prazo continua dependente de modelagem futura do prazo.
 
 ## ERIC-F2 — Cadastro de contas de professores e servidores
 

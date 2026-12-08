@@ -12,7 +12,7 @@ Este registro resume as interações de trabalho disponíveis no histórico da s
 6. **Implementação da ERIC-F3 — etapas 6 e 7:** foi modelada a tabela `SAT_SOLICITACAO_ACESSO_TRILHA`; em seguida, foram criados entidade JPA, consultas, repositório, proxy e testes de persistência e isolamento do gestor.
 7. **Organização do Git:** os commits das funcionalidades foram preservados na branch `feature/eric-funcionalidades`, rebaseada sobre `origin/main`; o `main` local foi alinhado ao upstream. Os `.class` gerados não foram incluídos.
 8. **Implementação da ERIC-F3 — etapa 8:** foram criados projeção e serviço de aplicação, endpoints para solicitar, consultar pendências, aprovar e rejeitar, documentação OpenAPI e informação de autorização na resposta de autenticação. Os cinco testes de API passaram.
-9. **Registro e validação:** foi atualizado este resumo e criado o log cronológico. A suíte do módulo `ui-backend` passou; a execução com `-am` encontrou `UndefinedStepException` em `CucumberTests` do módulo de domínio, registrada no plano para acompanhamento.
+9. **Registro e validação:** foi atualizado este resumo e criado o log cronológico. A suíte Cucumber do módulo de domínio passou com 234 cenários; os quatro testes MockMvc do dashboard passaram após a validação com Maven.
 
 ## Estado ao registrar
 

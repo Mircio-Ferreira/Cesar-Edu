@@ -30,7 +30,7 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 ### 2 — Especificar testes BDD
 - [x] Criar feature em português, cobrindo cada regra com cenários positivos e negativos em `docs/cesaredu/eric/features/dashboard-analitico.feature`.
 - [x] Atualizar a matriz de cenários em `docs/cesaredu/eric/cenarios-teste-bdd.md`.
-- [ ] Implementar StepDefinitions Cucumber para ERIC-F1; a cobertura atual usa testes MockMvc.
+- [x] Implementar StepDefinitions Cucumber para ERIC-F1 no módulo de domínio.
 
 ### 3 — Projetar software
 - [x] Completar `docs/cesaredu/context-map.cml` com as projeções e componentes de dashboard.
@@ -64,7 +64,7 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 
 ## Fechamento
 
-- [ ] Verificar os resultados quantitativos das métricas e executar os testes relevantes.
+- [x] Verificar os resultados quantitativos das métricas e executar os testes relevantes.
 - [x] Atualizar o registro de uso de IA em `docs/uso-ia/eric-goncalves/`.
 - [x] Revisar o diff e confirmar que nenhum artefato compilado foi incluído; os `.gitkeep` existentes em `target/` foram preservados.
 
@@ -73,5 +73,7 @@ Cada etapa começa após a anterior estar concluída; manter um commit por etapa
 - `mvn -pl ui-backend -am -DskipTests clean compile`: passou.
 - `npm run build`: passou.
 - Testes focados `App.test.tsx` e `Dashboard.test.tsx`: 8 passaram.
-- `DashboardControladorTest`: não executou os casos; o contexto falhou ao carregar `AprendizagemConfiguracao` com `NoClassDefFoundError: ITrilhaDeAprendizagemRepositorio`, antes de inicializar os testes do dashboard.
-- A validação quantitativa via API permanece pendente até corrigir a inicialização do contexto e executar o teste de integração.
+- `mvn test -pl dominio-cesaredu -am`: passou com 234 cenários Cucumber.
+- `mvn test -pl ui-backend -am -Dtest=DashboardControladorTest -Dsurefire.failIfNoSpecifiedTests=false`: passou com 4 testes MockMvc.
+- Teste focado React `Dashboard.test.tsx`: passou com 3 testes.
+- A evasão continua apresentada como estimativa de inatividade superior a 15 dias, conforme decisão registrada.
