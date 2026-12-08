@@ -58,10 +58,57 @@ function iniciais(nome: string): string {
   return `${partes[0][0]}${partes.length > 1 ? partes[partes.length - 1][0] : ''}`.toLocaleUpperCase('pt-BR');
 }
 
-function dataFormatada(data: string | null): string {
+function dataRecife(data = new Date()): { ano: number; mes: number; dia: number } {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Recife',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(data);
+  return {
+    ano: Number(partes.find((parte) => parte.type === 'year')?.value),
+    mes: Number(partes.find((parte) => parte.type === 'month')?.value),
+    dia: Number(partes.find((parte) => parte.type === 'day')?.value),
+  };
+}
+
+function dataRelativa(data: string | null): string {
   if (!data) return 'Sem atividade';
   const [ano, mes, dia] = data.split('-').map(Number);
-  return new Intl.DateTimeFormat('pt-BR').format(new Date(ano, mes - 1, dia));
+  if (!ano || !mes || !dia) return '—';
+  const hoje = dataRecife();
+  const diferenca = Math.round(
+    (Date.UTC(hoje.ano, hoje.mes - 1, hoje.dia) - Date.UTC(ano, mes - 1, dia)) / 86_400_000,
+  );
+  if (diferenca === 0) return 'hoje';
+  if (diferenca === 1) return 'há 1 dia';
+  if (diferenca > 1) return `há ${INTEIRO.format(diferenca)} dias`;
+  if (diferenca === -1) return 'amanhã';
+  return `em ${INTEIRO.format(-diferenca)} dias`;
+}
+
+function resumoMeta(evolucao: DashboardDados['evolucao']) {
+  if (evolucao.length === 0) return null;
+  const atual = evolucao[evolucao.length - 1];
+  const [ano, mes] = atual.mes.split('-').map(Number);
+  const mesesAnteriores = evolucao.slice(Math.max(0, evolucao.length - 4), -1);
+  const mediaAnterior = mesesAnteriores.length
+    ? mesesAnteriores.reduce((soma, item) => soma + item.horasConcluidas, 0) / mesesAnteriores.length
+    : 0;
+  const referencia = new Intl.DateTimeFormat('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(ano, mes - 1, 1)));
+  const hoje = dataRecife();
+  const diasNoMes = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+
+  return {
+    referencia,
+    mediaAnterior,
+    diasRestantes: ano === hoje.ano && mes === hoje.mes ? Math.max(0, diasNoMes - hoje.dia) : 0,
+    metaSugerida: Math.max(10, Math.ceil(((mediaAnterior || atual.horasConcluidas || 10) * 1.1) / 10) * 10),
+  };
 }
 
 function classeStatus(status: string): string {
@@ -250,7 +297,8 @@ export function Dashboard() {
       setErroNome('Informe um nome com pelo menos 3 caracteres.');
       return;
     }
-    const metaAtual = metaHoras ?? dados?.metaHorasMensais ?? 0;
+    const metaAtual = metaHoras
+      ?? (dados?.metaHorasMensais || resumoMeta(dados?.evolucao ?? [])?.metaSugerida || 0);
     if (metaAtual < 1) {
       setErroMeta('Defina uma meta mensal de pelo menos 1 hora.');
       return;
@@ -308,10 +356,27 @@ export function Dashboard() {
   const servidoresDaPagina = servidores.slice((paginaAtual - 1) * POR_PAGINA, paginaAtual * POR_PAGINA);
   const secretariaOpcoes = [...new Set((dados?.trilhas ?? []).map((trilha) => trilha.nome))]
     .sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const metaAtual = metaHoras ?? dados?.metaHorasMensais ?? 0;
+  const detalhesMeta = dados ? resumoMeta(dados.evolucao) : null;
+  const metaInicial = dados?.metaHorasMensais || detalhesMeta?.metaSugerida || 0;
+  const metaAtual = metaHoras ?? metaInicial;
   const horasAtuais = dados?.horasConcluidasMes ?? 0;
   const progressoMeta = metaAtual > 0 ? Math.min(100, 100 * horasAtuais / metaAtual) : 0;
   const totalMatriculas = (dados?.resumoCursos ?? []).reduce((soma, curso) => soma + curso.matriculas, 0);
+  const matriculasConcluidas = (dados?.resumoCursos ?? [])
+    .reduce((soma, curso) => soma + curso.concluidas, 0);
+  const horasFaltantes = Math.max(0, metaAtual - horasAtuais);
+  const rodapeMeta = detalhesMeta
+    ? [
+      metaAtual > 0
+        ? horasFaltantes > 0
+          ? `Faltam ${INTEIRO.format(horasFaltantes)} h para a meta`
+          : 'Meta atingida'
+        : 'Defina a meta mensal',
+      `${INTEIRO.format(detalhesMeta.diasRestantes)} dias restantes no mês`,
+      `média dos 3 meses anteriores: ${INTEIRO.format(detalhesMeta.mediaAnterior)} h`,
+      !dados?.metaHorasMensais && metaHoras === null ? '(meta sugerida: média + 10%)' : '',
+    ].filter(Boolean).join(' · ')
+    : '';
   const visualizacaoGeralAtiva = mesmosFiltros(filtros, FILTROS_INICIAIS);
 
   return (
@@ -468,24 +533,24 @@ export function Dashboard() {
                 <Indicador
                   titulo="Conclusão da trilha"
                   valor={`${PERCENTUAL.format(dados.indicadores.taxaConclusao)}%`}
-                  detalhe={`${INTEIRO.format(totalMatriculas)} matrículas no recorte`}
+                  detalhe={`${INTEIRO.format(matriculasConcluidas)} de ${INTEIRO.format(totalMatriculas)} matrículas concluídas`}
                   tom="neu"
                 />
                 <Indicador
                   titulo="Aprovação na 1ª tentativa"
                   valor={`${PERCENTUAL.format(dados.indicadores.aprovacaoPrimeiraTentativa)}%`}
-                  detalhe="A partir das tentativas de prova registradas"
+                  detalhe="Com base nas tentativas registradas"
                   tom={dados.indicadores.aprovacaoPrimeiraTentativa < 60 ? 'neg' : ''}
                 />
                 <Indicador
-                  titulo="Taxa de evasão / inatividade"
+                  titulo="Taxa de evasão"
                   valor={`${PERCENTUAL.format(dados.indicadores.evasao)}%`}
-                  detalhe="Inatividade estimada acima de 15 dias"
+                  detalhe="Inatividade estimada > 15 dias"
                   tom={dados.indicadores.evasao > 10 ? 'neg' : ''}
                 />
               </section>
 
-              <section className="ce-card" aria-label="Meta mensal de horas de capacitação">
+              <section className="ce-card dashboard-meta-card" aria-label="Meta mensal de horas de capacitação">
                 <div className="card-head">
                   <h2>Meta mensal de horas de capacitação</h2>
                   <span className={`ce-badge ${metaAtual > 0 && progressoMeta >= 100 ? 'green' : 'orange'}`}>
@@ -495,14 +560,14 @@ export function Dashboard() {
                 <div className="ce-row between wrap">
                   <h2>{INTEIRO.format(horasAtuais)} h concluídas</h2>
                   <label className="ce-row small muted" htmlFor="dashboard-meta-horas">
-                    <span>Meta do mês:</span>
+                    <span>{detalhesMeta ? `Meta de ${detalhesMeta.referencia}:` : 'Meta do mês:'}</span>
                     <span className="field" style={{ width: 110 }}>
                       <input
                         id="dashboard-meta-horas"
                         type="number"
                         min={1}
                         step={10}
-                        value={metaHoras ?? (dados.metaHorasMensais || '')}
+                        value={metaHoras ?? metaInicial}
                         onChange={(evento) => {
                           setErroMeta('');
                           setMetaHoras(evento.target.value === '' ? 0 : Number(evento.target.value));
@@ -519,7 +584,7 @@ export function Dashboard() {
                   aria-valuemax={100}>
                   <i style={{ width: `${progressoMeta}%` }} />
                 </div>
-                {metaAtual === 0 && <span className="small muted">Defina a meta mensal e salve uma visualização para mantê-la.</span>}
+                <span className="small muted">{rodapeMeta}</span>
               </section>
 
               <section className="dashboard-grid" aria-label="Evolução e horas">
@@ -644,7 +709,7 @@ export function Dashboard() {
                             </div>
                           </td>
                           <td className="strong">{MOEDA.format(servidor.notaFinal)}</td>
-                          <td className="muted">{dataFormatada(servidor.ultimoAcesso)}</td>
+                          <td className="muted">{dataRelativa(servidor.ultimoAcesso)}</td>
                         </tr>
                       ))}
                       {servidoresDaPagina.length === 0 && (

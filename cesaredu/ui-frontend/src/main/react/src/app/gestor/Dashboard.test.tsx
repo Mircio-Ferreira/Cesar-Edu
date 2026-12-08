@@ -15,12 +15,11 @@ function dashboard() {
     },
     horasConcluidasMes: 6,
     metaHorasMensais: 20,
-    evolucao: [{
-      mes: '2026-12',
-      matriculasNovas: 2,
-      aulasConcluidas: 4,
-      horasConcluidas: 6,
-    }],
+    evolucao: [
+      { mes: '2026-10', matriculasNovas: 1, aulasConcluidas: 2, horasConcluidas: 10 },
+      { mes: '2026-11', matriculasNovas: 3, aulasConcluidas: 1, horasConcluidas: 20 },
+      { mes: '2026-12', matriculasNovas: 2, aulasConcluidas: 4, horasConcluidas: 6 },
+    ],
     resumoCursos: [{
       identificador: '12',
       titulo: 'Serviço público',
@@ -66,6 +65,8 @@ describe('Dashboard do gestor', () => {
   });
 
   it('aplica filtros, apresenta indicadores e persiste uma visualização', async () => {
+    const dados = dashboard();
+    dados.metaHorasMensais = 0;
     const fetchSimulado = vi.fn(async (caminho: string, _opcoes?: RequestInit) => {
       if (caminho === '/backend/autenticacao') {
         return Response.json({ usuario: '1', autorizacoes: ['GESTOR'] });
@@ -78,7 +79,7 @@ describe('Dashboard do gestor', () => {
           layout: '{"coluna":"nota","direcao":"desc"}',
         });
       }
-      return Response.json(dashboard());
+      return Response.json(dados);
     });
     vi.stubGlobal('fetch', fetchSimulado);
     const usuario = userEvent.setup();
@@ -88,8 +89,19 @@ describe('Dashboard do gestor', () => {
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
     expect(await screen.findByText('Ana Servidora')).toBeInTheDocument();
     expect(screen.getByText('50%')).toBeInTheDocument();
+    expect(screen.getByText('1 de 3 matrículas concluídas')).toBeInTheDocument();
+    expect(screen.getByText('Taxa de evasão')).toBeInTheDocument();
+    expect(screen.getByText('Meta de dezembro de 2026:')).toBeInTheDocument();
+    const campoMeta = screen.getByRole('spinbutton', { name: /Meta de dezembro de 2026:/ });
+    expect(campoMeta).toHaveValue(20);
+    expect(screen.getByText(/Faltam 14 h para a meta · .*média dos 3 meses anteriores: 15 h .*meta sugerida: média \+ 10%/))
+      .toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Matrículas novas e aulas concluídas nos últimos doze meses' }))
       .toBeInTheDocument();
+    const linhas = document.querySelectorAll('.dashboard-chart path.line-enrollments, .dashboard-chart path.line-completions');
+    expect(linhas).toHaveLength(2);
+    linhas.forEach((linha) => expect(linha.getAttribute('d')).toMatch(/C/));
+    expect(document.querySelectorAll('.dashboard-chart circle')).toHaveLength(0);
     await usuario.selectOptions(screen.getByLabelText('Trilha'), '7');
     await usuario.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
 
@@ -97,6 +109,9 @@ describe('Dashboard do gestor', () => {
       expect(fetchSimulado.mock.calls.some(([url]) => url.includes('trilha=7'))).toBe(true);
     });
 
+    const metaAtualizada = screen.getByRole('spinbutton', { name: /Meta de dezembro de 2026:/ });
+    await usuario.clear(metaAtualizada);
+    await usuario.type(metaAtualizada, '20');
     await usuario.click(screen.getByRole('button', { name: 'Salvar visualização' }));
     await usuario.type(screen.getByLabelText('Nome da visualização'), 'Trimestre');
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }));

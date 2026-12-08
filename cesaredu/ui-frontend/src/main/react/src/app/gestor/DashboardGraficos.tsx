@@ -22,13 +22,32 @@ function rotuloMes(mes: string): string {
 
 function linhaPontos(valores: number[], maximo: number): string {
   if (valores.length === 0) return '';
-  return valores
-    .map((valor, indice) => {
-      const x = EIXO_X + (valores.length === 1 ? GRAFICO_LARGURA / 2 : indice * GRAFICO_LARGURA / (valores.length - 1));
-      const y = EIXO_Y + GRAFICO_ALTURA * (1 - valor / maximo);
-      return `${indice === 0 ? 'M' : 'L'} ${x} ${y}`;
-    })
-    .join(' ');
+  const pontos = valores.map((valor, indice) => ({
+    x: EIXO_X + (valores.length === 1 ? GRAFICO_LARGURA / 2 : indice * GRAFICO_LARGURA / (valores.length - 1)),
+    y: EIXO_Y + GRAFICO_ALTURA * (1 - valor / maximo),
+  }));
+  if (pontos.length === 1) return `M ${pontos[0].x} ${pontos[0].y}`;
+
+  const tensao = 0.7;
+  const segmentos = [`M ${pontos[0].x} ${pontos[0].y}`];
+  for (let indice = 0; indice < pontos.length - 1; indice += 1) {
+    const anterior = pontos[indice - 1] ?? pontos[indice];
+    const atual = pontos[indice];
+    const seguinte = pontos[indice + 1];
+    const depois = pontos[indice + 2] ?? seguinte;
+    const controle1 = {
+      x: atual.x + (seguinte.x - anterior.x) * tensao / 6,
+      y: atual.y + (seguinte.y - anterior.y) * tensao / 6,
+    };
+    const controle2 = {
+      x: seguinte.x - (depois.x - atual.x) * tensao / 6,
+      y: seguinte.y - (depois.y - atual.y) * tensao / 6,
+    };
+    segmentos.push(
+      `C ${controle1.x} ${controle1.y}, ${controle2.x} ${controle2.y}, ${seguinte.x} ${seguinte.y}`,
+    );
+  }
+  return segmentos.join(' ');
 }
 
 function tabelaDados(cabecalhos: string[], linhas: (string | number)[][]) {
@@ -79,12 +98,8 @@ export function GraficoEvolucao({ dados }: { dados: Serie[] }) {
           <path className="line-completions" d={linhaPontos(aulas, teto)} />
           {dados.map((mes, indice) => {
             const x = EIXO_X + (dados.length === 1 ? GRAFICO_LARGURA / 2 : indice * GRAFICO_LARGURA / (dados.length - 1));
-            const yMatriculas = EIXO_Y + GRAFICO_ALTURA * (1 - mes.matriculasNovas / teto);
-            const yAulas = EIXO_Y + GRAFICO_ALTURA * (1 - mes.aulasConcluidas / teto);
             return (
               <g key={mes.mes}>
-                <circle className="dot-enrollments" cx={x} cy={yMatriculas} r="3" />
-                <circle className="dot-completions" cx={x} cy={yAulas} r="3" />
                 {indice % 2 === 0 || indice === dados.length - 1
                   ? <text x={x} y={ALTURA - 8} textAnchor="middle">{rotuloMes(mes.mes)}</text>
                   : null}
