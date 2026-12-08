@@ -36,6 +36,22 @@ function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 }
 
+function leituraOrdenacao(layout: string): Ordenacao {
+  try {
+    const valor = JSON.parse(layout) as Partial<Ordenacao>;
+    if (
+      typeof valor.coluna === 'string'
+      && ['nome', 'secretaria', 'status', 'avanco', 'nota', 'ultimo'].includes(valor.coluna)
+      && (valor.direcao === 'asc' || valor.direcao === 'desc')
+    ) {
+      return { coluna: valor.coluna as ColunaOrdem, direcao: valor.direcao };
+    }
+  } catch {
+    // Layout legado ou inválido: mantém a ordenação padrão.
+  }
+  return { coluna: 'avanco', direcao: 'desc' };
+}
+
 function iniciais(nome: string): string {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
   if (partes.length === 0) return '—';
@@ -130,8 +146,8 @@ export function Dashboard() {
   });
   const cliente = useQueryClient();
   const salvar = useMutation({
-    mutationFn: (dados: { nome: string; filtros: FiltrosDashboard; metaHoras: number }) =>
-      salvarVisualizacao(dados.nome, dados.filtros, dados.metaHoras),
+    mutationFn: (dados: { nome: string; filtros: FiltrosDashboard; metaHoras: number; layout: string }) =>
+      salvarVisualizacao(dados.nome, dados.filtros, dados.metaHoras, dados.layout),
     onSuccess: async () => {
       setNomeVisualizacao('');
       setErroMeta('');
@@ -224,6 +240,7 @@ export function Dashboard() {
     setSecretaria(trilhaSelecionada?.nome ?? '');
     setSecretariaRascunho(trilhaSelecionada?.nome ?? '');
     setMetaHoras(visualizacao.metaHorasMensais);
+    setOrdenacao(leituraOrdenacao(visualizacao.layout));
   }
 
   function enviarVisualizacao(evento: FormEvent) {
@@ -238,7 +255,12 @@ export function Dashboard() {
       setErroMeta('Defina uma meta mensal de pelo menos 1 hora.');
       return;
     }
-    salvar.mutate({ nome, filtros, metaHoras: metaAtual });
+    salvar.mutate({
+      nome,
+      filtros,
+      metaHoras: metaAtual,
+      layout: JSON.stringify(ordenacao),
+    });
   }
 
   function ordenar(coluna: ColunaOrdem) {

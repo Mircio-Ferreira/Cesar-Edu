@@ -69,10 +69,10 @@ public class DashboardControlador {
 	}
 
 	public record SalvarVisualizacaoRequisicao(@NotBlank @Size(max = 60) String nome, String trilha, String curso,
-			String periodo, String status, @Min(0) int metaHorasMensais) {
+			String periodo, String status, @Min(0) int metaHorasMensais, String layout) {
 		DashboardSalvarVisualizacao paraVisualizacao() {
 			return new DashboardSalvarVisualizacao(nome,
-					new DashboardConsulta(trilha, curso, periodo, status), metaHorasMensais);
+					new DashboardConsulta(trilha, curso, periodo, status), metaHorasMensais, layout);
 		}
 	}
 }

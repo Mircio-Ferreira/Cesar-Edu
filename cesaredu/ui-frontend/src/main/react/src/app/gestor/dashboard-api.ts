@@ -65,6 +65,7 @@ export interface DashboardVisualizacao {
   nome: string;
   filtros: FiltrosDashboard;
   metaHorasMensais: number;
+  layout: string;
 }
 
 export interface DashboardAuditoria {
@@ -96,9 +97,10 @@ export function salvarVisualizacao(
   nome: string,
   filtros: FiltrosDashboard,
   metaHorasMensais: number,
+  layout: string,
 ): Promise<DashboardVisualizacao> {
   return chamarApi<DashboardVisualizacao>(`${BASE}/visualizacoes`, {
     method: 'POST',
-    corpo: { nome, ...filtros, metaHorasMensais },
+    corpo: { nome, ...filtros, metaHorasMensais, layout },
   });
 }

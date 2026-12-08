@@ -125,7 +125,8 @@ class DashboardControladorTest {
 				.with(httpBasic("gestor@cesaredu.local", "gestor")).with(csrf())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{"nome":"Minha trilha","trilha":"%s","periodo":"30","metaHorasMensais":12}
+						{"nome":"Minha trilha","trilha":"%s","periodo":"30","metaHorasMensais":12,
+						 "layout":"{\\"coluna\\":\\"nota\\",\\"direcao\\":\\"desc\\"}"}
 						""".formatted(trilha)))
 				.andReturn().getResponse();
 		assertEquals(200, salvar.getStatus(), salvar.getContentAsString());
@@ -135,6 +136,8 @@ class DashboardControladorTest {
 		assertTrue(visualizacoes.getContentAsString().contains("\"nome\":\"Minha trilha\""),
 				visualizacoes.getContentAsString());
 		assertTrue(visualizacoes.getContentAsString().contains("\"metaHorasMensais\":12"),
+				visualizacoes.getContentAsString());
+		assertTrue(visualizacoes.getContentAsString().contains("\\\"coluna\\\":\\\"nota\\\""),
 				visualizacoes.getContentAsString());
 
 		var auditoria = get(BASE + "/auditoria", "gestor@cesaredu.local", "gestor");

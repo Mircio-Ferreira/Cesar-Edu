@@ -71,7 +71,12 @@ describe('Dashboard do gestor', () => {
         return Response.json({ usuario: '1', autorizacoes: ['GESTOR'] });
       }
       if (caminho.startsWith('/backend/cesaredu/dashboard/visualizacoes')) {
-        return Response.json({ nome: 'Trimestre', filtros: {}, metaHorasMensais: 20 });
+        return Response.json({
+          nome: 'Trimestre',
+          filtros: {},
+          metaHorasMensais: 20,
+          layout: '{"coluna":"nota","direcao":"desc"}',
+        });
       }
       return Response.json(dashboard());
     });
@@ -104,6 +109,7 @@ describe('Dashboard do gestor', () => {
         nome: 'Trimestre',
         trilha: '7',
         metaHorasMensais: 20,
+        layout: '{"coluna":"avanco","direcao":"desc"}',
       });
     });
   });

@@ -192,11 +192,11 @@ public class DashboardRepositorio implements IDashboardAplicacaoRepositorio {
 		var entidade = existente
 				.map(configuracao -> new DashboardConfiguracaoJpa(configuracao.getIdentificador(), gestorId,
 						visualizacao.nome(), visualizacao.filtros().trilha(), visualizacao.filtros().curso(),
-						visualizacao.filtros().periodo(), visualizacao.filtros().status(), configuracao.getLayout(),
+						visualizacao.filtros().periodo(), visualizacao.filtros().status(), visualizacao.layout(),
 						visualizacao.metaHorasMensais(), Instant.now()))
 				.orElseGet(() -> new DashboardConfiguracaoJpa(null, gestorId, visualizacao.nome(),
 						visualizacao.filtros().trilha(), visualizacao.filtros().curso(),
-						visualizacao.filtros().periodo(), visualizacao.filtros().status(), "{}",
+						visualizacao.filtros().periodo(), visualizacao.filtros().status(), visualizacao.layout(),
 						visualizacao.metaHorasMensais(), Instant.now()));
 		var salva = configuracoes.save(entidade);
 		gravarAuditoria(gestorId, "acao=salvar_visualizacao&nome=" + codificar(visualizacao.nome()) + "&"
@@ -490,7 +490,8 @@ public class DashboardRepositorio implements IDashboardAplicacaoRepositorio {
 	private DashboardVisualizacao paraVisualizacao(DashboardConfiguracaoJpa configuracao) {
 		var filtros = new DashboardConsulta(configuracao.getTrilha(), configuracao.getCurso(),
 				configuracao.getPeriodo(), configuracao.getStatus());
-		return new DashboardVisualizacao(configuracao.getNome(), filtros, configuracao.getMetaHorasMensais());
+		return new DashboardVisualizacao(configuracao.getNome(), filtros, configuracao.getMetaHorasMensais(),
+				configuracao.getLayout());
 	}
 
 	private void gravarAuditoria(String gestor, String parametros, long duracao) {
