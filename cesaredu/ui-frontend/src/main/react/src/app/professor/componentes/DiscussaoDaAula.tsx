@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router';
 import { mensagemErro, useNotificacoes } from '../../../d5';
 import {
   consultaRespostas,
@@ -174,6 +175,8 @@ export function DiscussaoDaAula({
   nomeDoUsuario,
   comentarios,
   perfil = 'professor',
+  variante = 'completa',
+  curso,
 }: {
   aula: string;
   titulo: string;
@@ -182,7 +185,12 @@ export function DiscussaoDaAula({
   comentarios: ComentarioDaAula[];
   /** Muda só os textos de apoio: o selo "Professor" é do professor responsável, quem quer que esteja lendo. */
   perfil?: 'professor' | 'servidor';
+  /** "resumo" é o card da tela da aula do servidor (aluno-aula.html): título com o total e o link para todos. */
+  variante?: 'completa' | 'resumo';
+  /** Curso da aula; o link "Ver todos os comentários" da variante "resumo" precisa dele. */
+  curso?: string;
 }) {
+  const resumo = variante === 'resumo';
   const professor = perfil === 'professor';
   const { publicar } = useNotificacoes();
   const [aberto, setAberto] = useState<ModalAberto | null>(null);
@@ -225,24 +233,37 @@ export function DiscussaoDaAula({
 
   return (
     <section id="comentarios" className="ce-col">
-      <h2>Comentários e dúvidas</h2>
-      <p className="small muted" style={{ marginTop: -8 }}>
-        {professor
-          ? 'Suas respostas aparecem com o selo “Professor” e fundo destacado.'
-          : 'Tire dúvidas com o professor e com os colegas matriculados no curso.'}
-      </p>
+      {!resumo && (
+        <>
+          <h2>Comentários e dúvidas</h2>
+          <p className="small muted" style={{ marginTop: -8 }}>
+            {professor
+              ? 'Suas respostas aparecem com o selo “Professor” e fundo destacado.'
+              : 'Tire dúvidas com o professor e com os colegas matriculados no curso.'}
+          </p>
+        </>
+      )}
       <div className="ce-card">
-        <div className="ce-row between">
-          <h2>Dúvidas e comentários ({total})</h2>
-          <span className="small muted">Aula {titulo}</span>
-        </div>
+        {resumo ? (
+          <div className="ce-row between">
+            <h2>{total === 1 ? '1 comentário' : `${total} comentários`}</h2>
+            <Link className="ce-btn sec sm" to={`/aluno/cursos/${curso}/aulas/${aula}/comentarios`}>
+              Ver todos os comentários
+            </Link>
+          </div>
+        ) : (
+          <div className="ce-row between">
+            <h2>Dúvidas e comentários ({total})</h2>
+            <span className="small muted">Aula {titulo}</span>
+          </div>
+        )}
         <form
           className="ce-row"
           style={{ alignItems: 'flex-start' }}
           noValidate
           onSubmit={handleSubmit((campos) => novo.mutate(campos.conteudo))}
         >
-          <span className="avatar navy">{iniciais(nomeDoUsuario)}</span>
+          <span className={`avatar ${professor ? 'navy' : ''}`}>{iniciais(nomeDoUsuario)}</span>
           <div className="grow ce-col" style={{ gap: 8 }}>
             <div className="field">
               <textarea

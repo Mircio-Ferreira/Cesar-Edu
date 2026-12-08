@@ -24,6 +24,7 @@ export function CartaoDeCurso({ matricula }: { matricula: MatriculaCursoProjecao
       </span>
       <div className="bar ce-row" style={{ gap: 10 }}>
         <BarraDeProgresso
+          crescer
           percentual={matricula.percentualConclusao}
           rotulo={`Progresso em ${matricula.cursoTitulo}`}
         />

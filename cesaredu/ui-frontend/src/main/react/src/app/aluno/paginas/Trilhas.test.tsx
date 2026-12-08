@@ -74,9 +74,10 @@ describe('Trilhas do servidor', () => {
     renderizarAplicacao('/aluno/trilhas');
 
     expect(await screen.findByRole('heading', { name: 'Mural de avisos' })).toBeInTheDocument();
-    expect(screen.getByText('Prazo do Módulo 2 estendido.')).toBeInTheDocument();
     expect(screen.getByText('Marina Souza')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver todos os avisos' })).toHaveAttribute(
+    expect(screen.getByText('Gestor da Trilha')).toBeInTheDocument();
+    expect(screen.getByText(/Último aviso em 14\/10\/2026/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Marina Souza/ })).toHaveAttribute(
       'href',
       '/aluno/avisos',
     );

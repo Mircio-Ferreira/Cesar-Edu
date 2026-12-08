@@ -26,7 +26,7 @@ export function CartaoDeCursoDisponivel({
         Prof. {curso.professor} · {rotuloDeAulas(curso.totalAulas)}
       </span>
       <div className="bar ce-row" style={{ gap: 10 }}>
-        <BarraDeProgresso percentual={0} rotulo={`Progresso em ${curso.titulo}`} />
+        <BarraDeProgresso crescer percentual={0} rotulo={`Progresso em ${curso.titulo}`} />
         <b className="small">0%</b>
       </div>
     </button>

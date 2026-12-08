@@ -37,7 +37,7 @@ function AcaoDoMaterial({ material }: { material: MaterialProfessor }) {
 /** Materiais da aula (aluno-aula.html), só para ler: o servidor baixa ou abre, quem edita é o professor. */
 export function MateriaisDaAulaDoAluno({ materiais }: { materiais: MaterialProfessor[] }) {
   return (
-    <div className="ce-card">
+    <div className="ce-card compact">
       <h2>Materiais da aula</h2>
       <div className="ce-col" style={{ gap: 10 }}>
         {materiais.length === 0 && <p className="muted">Esta aula não tem materiais.</p>}

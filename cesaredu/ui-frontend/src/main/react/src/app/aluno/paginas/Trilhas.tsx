@@ -6,7 +6,7 @@ import { CartaoDeCurso } from '../componentes/CartaoDeCurso';
 import { CartaoDeCursoDisponivel } from '../componentes/CartaoDeCursoDisponivel';
 import { Carregando, ErroDaConsulta } from '../componentes/Estados';
 import { ModalIniciarCurso } from '../componentes/ModalIniciarCurso';
-import { MuralDeAvisos } from '../componentes/MuralDeAvisos';
+import { MuralDeAvisos, useUltimosAvisos } from '../componentes/MuralDeAvisos';
 import { OutrasTrilhas } from '../componentes/OutrasTrilhas';
 import { useCursosDisponiveis } from '../hooks/useCursosDisponiveis';
 import { useMatricular } from '../hooks/useMatricular';
@@ -21,6 +21,7 @@ export function Trilhas() {
   const meusCursos = useMeusCursos();
   const disponiveis = useCursosDisponiveis();
   const sequencia = useSequenciaDeEstudo();
+  const ultimos = useUltimosAvisos();
   const matricular = useMatricular();
   const navegar = useNavigate();
   const [escolhido, setEscolhido] = useState<CursoDisponivelProjecao | null>(null);
@@ -61,33 +62,40 @@ export function Trilhas() {
         </div>
       </div>
 
-      <MuralDeAvisos />
-
-      {meusCursos.isSuccess && matriculas.length > 0 && (
-        <div className="grid3" style={{ gridTemplateColumns: '2fr 1fr', alignItems: 'stretch' }}>
-          <div className="ce-card">
-            <div className="ce-row between">
-              <div>
-                <span className="ce-badge navy">Seu progresso</span>
-                <h2 style={{ marginTop: 8 }}>Meus cursos</h2>
-                <span className="small muted">
-                  {concluidos} de {matriculas.length}{' '}
-                  {matriculas.length === 1 ? 'curso concluído' : 'cursos concluídos'} ·{' '}
-                  {emAndamento} em andamento
-                </span>
+      {(ultimos.length > 0 || (meusCursos.isSuccess && matriculas.length > 0)) && (
+        <div
+          className="grid3"
+          style={{
+            gridTemplateColumns: ultimos.length > 0 && matriculas.length > 0 ? '1fr 2fr' : '1fr',
+            alignItems: 'stretch',
+          }}
+        >
+          {ultimos.length > 0 && <MuralDeAvisos ultimos={ultimos} />}
+          {meusCursos.isSuccess && matriculas.length > 0 && (
+            <div className="ce-card">
+              <div className="ce-row between">
+                <div>
+                  <span className="ce-badge navy">Seu progresso</span>
+                  <h2 style={{ marginTop: 8 }}>Meus cursos</h2>
+                  <span className="small muted">
+                    {concluidos} de {matriculas.length}{' '}
+                    {matriculas.length === 1 ? 'curso concluído' : 'cursos concluídos'} ·{' '}
+                    {emAndamento} em andamento
+                  </span>
+                </div>
+                <b style={{ fontSize: 28 }}>{media}%</b>
               </div>
-              <b style={{ fontSize: 28 }}>{media}%</b>
+              <BarraDeProgresso
+                percentual={media}
+                grande
+                rotulo="Progresso médio nos meus cursos"
+              />
+              <span className="small muted">
+                Sequência de estudo: <b>{dias}</b> {dias === 1 ? 'dia' : 'dias'} seguidos concluindo
+                ao menos uma aula.
+              </span>
             </div>
-            <BarraDeProgresso percentual={media} grande rotulo="Progresso médio nos meus cursos" />
-          </div>
-          <div className="ce-card compact" style={{ gap: 12, justifyContent: 'center' }}>
-            <h2>Sequência de estudo</h2>
-            <div>
-              <b style={{ fontSize: 28 }}>{dias}</b>{' '}
-              <span className="muted">{dias === 1 ? 'dia' : 'dias'}</span>
-            </div>
-            <span className="small muted">Dias seguidos concluindo ao menos uma aula.</span>
-          </div>
+          )}
         </div>
       )}
 

@@ -131,21 +131,9 @@ export function Aula() {
             <span className="small muted">Duração: {formatarDuracao(aula.duracaoMinutos)}</span>
           </div>
 
-          {materiais.isError && <ErroDaConsulta erro={materiais.error} />}
-          {materiais.isSuccess && <MateriaisDaAulaDoAluno materiais={materiais.data} />}
-
           {comentarios.isError && <ErroDaConsulta erro={comentarios.error} />}
           {comentarios.isSuccess && (
             <>
-              <div className="ce-row between">
-                <span className="small muted">Comentários desta aula</span>
-                <Link
-                  className="small"
-                  to={`/aluno/cursos/${curso}/aulas/${aula.aula}/comentarios`}
-                >
-                  Ver todos os comentários
-                </Link>
-              </div>
               <DiscussaoDaAula
                 aula={aula.aula}
                 titulo={`${aula.numero} ${aula.aulaTitulo}`}
@@ -153,6 +141,8 @@ export function Aula() {
                 nomeDoUsuario={autenticacao.data?.nome ?? autenticacao.data?.usuario ?? ''}
                 comentarios={comentarios.data}
                 perfil="servidor"
+                variante="resumo"
+                curso={curso}
               />
             </>
           )}
@@ -170,6 +160,8 @@ export function Aula() {
             />
             <ListaDeEtapas aulas={organizado.aulas} curso={curso} atual={aula.aula} />
           </div>
+          {materiais.isError && <ErroDaConsulta erro={materiais.error} />}
+          {materiais.isSuccess && <MateriaisDaAulaDoAluno materiais={materiais.data} />}
         </div>
       </div>
 
