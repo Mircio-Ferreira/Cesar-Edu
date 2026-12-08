@@ -96,7 +96,7 @@ describe('Dashboard do gestor', () => {
     expect(campoMeta).toHaveValue(20);
     expect(screen.getByText(/Faltam 14 h para a meta · .*média dos 3 meses anteriores: 15 h .*meta sugerida: média \+ 10%/))
       .toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Matrículas novas e aulas concluídas nos últimos doze meses' }))
+    expect(screen.getByRole('img', { name: 'Matrículas e conclusões por mês' }))
       .toBeInTheDocument();
     const linhas = document.querySelectorAll('.dashboard-chart path.line-enrollments, .dashboard-chart path.line-completions');
     expect(linhas).toHaveLength(2);

@@ -13,6 +13,8 @@ export function LayoutGestor() {
     queryFn: () => consultarDashboard(FILTROS_GESTOR_INICIAIS),
   });
 
+  const pendentes = dashboard.data?.solicitacoesPendentes.length ?? 0;
+
   async function sairDaConta() {
     await sair();
     navegar('/');
@@ -32,16 +34,11 @@ export function LayoutGestor() {
             <NavLink to="homologacao" className={({ isActive }) => (isActive ? 'on' : '')}>
               <i aria-hidden="true" />
               Homologação
-              <span
-                className="cnt"
-                aria-label={
-                  dashboard.isError
-                    ? 'Não foi possível carregar as solicitações pendentes'
-                    : `${dashboard.data?.solicitacoesPendentes.length ?? '—'} solicitações pendentes`
-                }
-              >
-                {dashboard.isError ? '!' : (dashboard.data?.solicitacoesPendentes.length ?? '—')}
-              </span>
+              {pendentes > 0 && (
+                <span className="cnt" aria-label={`${pendentes} solicitações pendentes`}>
+                  {pendentes}
+                </span>
+              )}
             </NavLink>
             <NavLink to="avisos" className={({ isActive }) => (isActive ? 'on' : '')}>
               <i aria-hidden="true" />
