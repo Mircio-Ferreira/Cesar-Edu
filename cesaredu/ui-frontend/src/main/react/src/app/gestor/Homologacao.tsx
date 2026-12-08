@@ -196,12 +196,37 @@ export function Homologacao() {
                   </div>
                   <span className="ce-badge orange">{pedido.trilhaNome}</span>
                 </div>
-                <div className="notice blue">
-                  <b className="small">Solicitação de acesso</b>
-                  <p>
-                    Área solicitada: {pedido.trilhaNome} · Identificador {pedido.identificador}
+                <div
+                  className="notice blue"
+                  style={{ gap: 6, padding: '16px 18px' }}
+                >
+                  <b
+                    className="small"
+                    style={{ textTransform: 'uppercase', letterSpacing: '0.05em', opacity: 0.65 }}
+                  >
+                    Solicitação de acesso
+                  </b>
+                  <p style={{ fontSize: 15, fontWeight: 600, lineHeight: '22px' }}>
+                    Área solicitada: {pedido.trilhaNome}
                   </p>
-                  <p>{pedido.justificativa}</p>
+                  <p style={{ fontSize: 12, lineHeight: '16px', opacity: 0.65 }}>
+                    Identificador {pedido.identificador}
+                  </p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 4,
+                      marginTop: 6,
+                      paddingTop: 12,
+                      borderTop: '1px solid var(--creme2)',
+                    }}
+                  >
+                    <span className="small" style={{ fontWeight: 600, opacity: 0.65 }}>
+                      Justificativa
+                    </span>
+                    <p style={{ fontSize: 14, lineHeight: '22px' }}>{pedido.justificativa}</p>
+                  </div>
                 </div>
                 <div className="ce-row end">
                   <button

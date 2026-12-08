@@ -20,7 +20,6 @@
   --vermelho: #c23b3b;
   --vermelho-claro: #f8dede;
   --amarelo: #fbf0cc;
-  --amarelo-escuro: #7a5b00;
 }
 
 .ce * {
@@ -351,12 +350,12 @@
 
 .ce .ce-badge.yellow {
   background: var(--amarelo);
-  color: var(--amarelo-escuro);
+  color: var(--navy);
 }
 
 .ce .ce-badge.blue {
-  background: #dde6f0;
-  color: #1f4e79;
+  background: var(--creme2);
+  color: var(--navy);
 }
 
 .ce .ce-progress {
@@ -416,7 +415,7 @@
   padding: 14px 16px;
   border-radius: 10px;
   background: var(--amarelo);
-  color: var(--amarelo-escuro);
+  color: var(--navy);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -442,8 +441,8 @@
 }
 
 .ce .notice.blue {
-  background: #dde6f0;
-  color: #1f4e79;
+  background: var(--creme2);
+  color: var(--navy);
 }
 
 .ce .chip {
