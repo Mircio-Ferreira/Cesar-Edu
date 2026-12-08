@@ -147,3 +147,6 @@ Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 
+
+# --- Prints do protótipo e logo para a apresentação (não vão para o repositório) ---
+prints-apresentacao/
